@@ -567,6 +567,25 @@ a.toTop:before {
     margin-left: auto;
 }
 
+.topbar-right > .quiqqer-frontendUsers-userIcon {
+    margin-inline-start: 20px;
+}
+
+.topbar-right .quiqqer-account__trigger {
+    color: inherit;
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+    border-color: #aaa;
+}
+
+.topbar-right .quiqqer-account__trigger > span {
+    font-size: var(--font-size-sm);
+}
+
+.topbar-right .quiqqer-account__trigger:is(:hover, :focus-visible) {
+    background-color: color-mix(in srgb, currentColor 16%, transparent);
+    border-color: currentColor;
+}
+
 .topbar-mobile-menu {
     padding: 0 10px;
     width: 100%;
@@ -1357,94 +1376,6 @@ a.toTop:before {
     border-bottom: none;
 }
 
-/*********************/
-/* user icon top bar */
-/*********************/
-.cologne-header-control-user {
-    cursor: pointer;
-    margin-left: 20px;
-    position: relative;
-}
-
-.cologne-header-control-user > .fa {
-    border-radius: 100px;
-    box-shadow: 0 0 0 1px #aaa;
-    line-height: 30px;
-    text-align: center;
-    width: 30px;
-}
-
-.quiqqer-frontendUsers-userIcon {
-    border-radius: 100px;
-    box-shadow: 0 0 0 1px;
-    height: 30px;
-    line-height: 30px;
-    text-align: center;
-    width: 30px;
-}
-
-.quiqqer-frontendUsers-userIcon-icon {
-    font-size: 16px !important;
-    height: 100% !important;
-    width: 100% !important;
-}
-
-.quiqqer-frontendUsers-userIcon-letter {
-    height: 30px !important;
-    line-height: 30px !important;
-    width: 30px !important;
-}
-
-.cologne-header-control-user-loader {
-    align-items: center;
-    background: #fff;
-    border-radius: 100%;
-    cursor: default;
-    display: flex;
-    height: 100%;
-    justify-content: center;
-    left: 0;
-    position: absolute;
-    top: 0;
-    width: 100%;
-}
-
-/* user drop down */
-.cologne-header-control-user .qui-contextmenu {
-    right: 0 !important;
-}
-
-.cologne-header-control-user .qui-contextmenu-container {
-    border: 1px solid #e1e7ec;
-    box-shadow: 0 7px 22px -5px rgba(48, 60, 72, 0.2);
-    padding: 0;
-}
-
-.cologne-header-control-user .qui-contextitem {
-    padding: 0;
-}
-
-.cologne-header-control-user .qui-contextitem,
-.cologne-header-control-user .qui-contextitem-container {
-    font-size: inherit;
-}
-
-.cologne-header-control-user .qui-contextitem-container .qui-contextitem-icon {
-    line-height: inherit;
-    width: 40px;
-}
-
-.cologne-header-control-user .qui-contextitem-container .qui-contextitem-text {
-    color: #606975;
-    font-weight: 500;
-    line-height: inherit;
-    width: calc(100% - 40px);
-}
-
-.cologne-header-control-user .qui-contextmenu:after {
-    display: none;
-}
-
 /*********/
 /* Popup */
 /*********/
@@ -1495,55 +1426,6 @@ a.toTop:before {
     }
 }
 
-/** Login / logout popup
- ===================================== */
-/* login */
-.cologne-login-dialog {
-    outline: none;
-}
-
-.cologne-login-dialog .message-information {
-    padding: 10px;
-}
-
-.cologne-login-dialog .qui-window-popup-title {
-    background: none;
-    padding: 0;
-}
-
-.cologne-login-dialog .quiqqer-frontendUsers-loginWindow-close {
-    border-radius: 0;
-    height: 40px;
-    line-height: 40px;
-    width: 40px;
-}
-
-.cologne-login-dialog .quiqqer-frontendUsers-loginWindow-logo {
-    margin: 2rem auto;
-    max-height: 100px;
-    max-width: calc(100% - 100px);
-}
-
-.cologne-login-dialog .qui-window-popup-content {
-    padding: 20px 40px;
-    display: grid;
-    grid-template-areas:
-        'logo'
-        'body'
-        'reset';
-    grid-template-rows: auto 1fr;
-}
-
-.quiqqer-frontendUsers-loginWindow .quiqqer-frontendUsers-login {
-    height: auto !important;
-}
-
-.cologne-login-dialog .quiqqer-frontendUsers-login .quiqqer-fu-login-container {
-    background: none;
-    border: none;
-    padding: 0;
-}
-
 .quiqqer-fu-login-container h2:first-child,
 .quiqqer-fu-registrationSignUp-registration-content h2:first-child {
     position: relative;
@@ -1575,61 +1457,6 @@ a.toTop:before {
 .quiqqer-fu-login-email input[type="text"]:focus,
 .quiqqer-fu-login-email input[type="password"]:focus {
     box-shadow: 0 0 0 30px #f5f5f5 inset;
-}
-
-/* logout */
-/* show close button */
-.cologne-logout-dialog .qui-window-popup-title {
-    background: none !important;
-    display: block !important;
-    padding: 0 !important;
-}
-
-.cologne-logout-dialog .qui-window-popup-title-close {
-    align-items: center;
-    border-radius: 0;
-    color: inherit;
-    display: flex;
-    font-size: 1.5em !important;
-    justify-content: center;
-    line-height: 0 !important;
-    padding: 0 !important;
-    position: relative !important;
-}
-
-.cologne-logout-dialog .qui-window-popup {
-    display: flex;
-    flex-direction: column;
-}
-
-.cologne-logout-dialog .qui-window-popup-content {
-    padding-top: 0 !important;
-}
-
-.cologne-logout-dialog .submit-body {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    text-align: center;
-}
-
-.cologne-logout-dialog .submit-body .textbody {
-    width: 100% !important;
-}
-
-.cologne-logout-dialog .qui-window-popup-content .texticon {
-    float: none !important;
-    margin: 0 auto 30px !important;
-}
-
-/* sing up / registration in link */
-.login-popup-create-account-wrapper {
-    text-align: center;
-    width: 100%;
-    grid-area: reset;
-    margin-top: 1rem;
-    z-index: 1;
-    position: relative;
 }
 
 /*************************/

@@ -1,9 +1,6 @@
 window.addEvent('domready', function() {
     'use strict';
 
-    const lg = 'quiqqer/template-cologne';
-    let userButtonClicked = false;
-
     require([
         'qui/QUI',
         'qui/utils/System'
@@ -70,6 +67,22 @@ window.addEvent('domready', function() {
          */
         const Menu = document.getElement('.cologne-header');
         const TopBar = document.getElement('.topbar');
+        const accountButton = TopBar?.querySelector('[data-name="account"][aria-haspopup="menu"]');
+
+        function closeAccountMenu() {
+            if (accountButton?.getAttribute('aria-expanded') === 'true') {
+                accountButton.click();
+            }
+        }
+
+        if (accountButton) {
+            const observer = new IntersectionObserver(entries => {
+                if (!entries[entries.length - 1].isIntersecting) {
+                    closeAccountMenu();
+                }
+            });
+            observer.observe(accountButton);
+        }
 
         if (Menu) {
             initMenu(Menu, TopBar);
@@ -80,85 +93,6 @@ window.addEvent('domready', function() {
          */
         if (document.getElement('.cologne-header-control-basket')) {
             initBasket();
-        }
-
-        /**
-         * User icon
-         */
-        if (TopBar) {
-            require([
-                'Locale',
-                'package/quiqqer/tooltips/bin/html5tooltips'
-            ], function(QUILocale, html5tooltips) {
-                const Logo = Menu ? Menu.getElement('.logo') : null;
-                const UserButton = document.getElement('.cologne-header-control-user');
-
-                if (!UserButton) {
-                    return;
-                }
-
-                const UserButtonLoader = UserButton.getElement('.cologne-header-control-user-loader');
-
-                /**
-                 * Login
-                 */
-                require([
-                    'utils/Controls'
-                ], function(QUIControlUtils) {
-                    if (QUIQQER_USER.id) {
-                        const UserIcon = document.getElement(
-                            '[data-qui="package/quiqqer/frontend-users/bin/frontend/controls/UserIcon"]'
-                        );
-
-                        QUIControlUtils.getControlByElement(UserIcon).then(function(UserIconControl) {
-                            UserIconControl.addEvent('load', function() {
-                                userIconLoadEvent(UserIconControl, QUILocale);
-                            });
-                        });
-                    }
-
-                    UserButton.addEvents({
-                        click: function(event) {
-                            if (event) {
-                                event.stop();
-                            }
-
-                            if (!QUIQQER_USER.id) {
-                                if (userButtonClicked) {
-                                    return;
-                                }
-
-                                userButtonClicked = true;
-                                createLoginWindow();
-                            }
-                        }
-                    });
-
-                    if (UserButtonLoader) {
-                        moofx(UserButtonLoader).animate({
-                            opacity: 0
-                        }, {
-                            callback: function() {
-                                UserButtonLoader.destroy();
-                            }
-                        });
-                    }
-
-                    if ('QUIQQER_LOGIN_FAILED' in window && window.QUIQQER_LOGIN_FAILED) {
-                        new LoginWindow({
-                            maxHeight: 380,
-                            social: false,
-                            registration: false,
-                            logo: Logo ? Logo.src : '',
-                            events: {
-                                onSuccess: function() {
-                                    window.location.reload();
-                                }
-                            }
-                        }).open();
-                    }
-                });
-            });
         }
 
         // region functions
@@ -227,6 +161,7 @@ window.addEvent('domready', function() {
                 }
 
                 Menu.addClass('cologne-header-fixed');
+                closeAccountMenu();
                 document.body.addClass('header-fixed');
                 isMenuSticky = true;
             }
@@ -416,107 +351,6 @@ window.addEvent('domready', function() {
                         }
                     }
                 }).inject(document.getElement('.cologne-header-control-basket'));
-            });
-        }
-
-        /**
-         * UserIcon load event
-         *
-         * @param UserIconControl
-         * @param QUILocale
-         */
-        function userIconLoadEvent(UserIconControl, QUILocale)
-        {
-            const Menu = UserIconControl.$Menu;
-
-            require([
-                'controls/users/LogoutWindow',
-                'qui/controls/contextmenu/Item',
-                'qui/controls/contextmenu/Separator'
-            ], function(LogoutWindow, Item, Separator) {
-                Menu.appendChild(new Separator());
-                // own logout entry
-                Menu.appendChild(
-                    new Item({
-                        icon: 'fa fa-sign-out',
-                        text: QUILocale.get(lg, 'frontend.usericon.menuentry.logout.label'),
-                        events: {
-                            click: function() {
-                                createLogoutWindow(LogoutWindow);
-                            }
-                        }
-                    })
-                );
-            });
-
-            UserIconControl.addEvent('onMenuShow', function(UserIconControl, MenuNode) {
-                MenuNode.setStyles({
-                    left: null,
-                    right: -25
-                });
-            });
-        }
-
-        /**
-         * Create and open logout window
-         *
-         * @param LogoutWindow
-         */
-        function createLogoutWindow(LogoutWindow)
-        {
-            new LogoutWindow({
-                class: 'cologne-logout-dialog',
-                title: false,
-                icon: false,
-                maxHeight: 350,
-                maxWidth: 400
-            }).open();
-        }
-
-        /**
-         * Create and open login popup
-         */
-        function createLoginWindow(onlyLogin = false)
-        {
-            userButtonClicked = false;
-
-            require([
-                'Locale',
-                'utils/Controls',
-                'package/quiqqer/frontend-users/bin/frontend/controls/login/Window'
-            ], function(QUILocale, QUIControlUtils, LoginWindow) {
-                new LoginWindow({
-                    class: 'cologne-login-dialog',
-                    title: false,
-                    maxHeight: 550,
-                    maxWidth: 400,
-                    events: {
-                        onOpen: function(LoginWindow) {
-                            if (!REGISTER_URL && !onlyLogin) {
-                                return;
-                            }
-
-                            if (onlyLogin) {
-                                return;
-                            }
-
-                            const Elm = LoginWindow.getElm();
-                            const CreateAccountWrapper = new Element('div', {
-                                'class': 'login-popup-create-account-wrapper'
-                            });
-
-                            new Element('a', {
-                                href: REGISTER_URL,
-                                html: QUILocale.get(lg, 'template.popup.login.registration.button')
-                            }).inject(CreateAccountWrapper);
-
-                            CreateAccountWrapper.inject(Elm.getElement('.qui-window-popup-content'));
-                        },
-                        onSuccess: function() {
-                            window.location.reload();
-                        }
-                    }
-                }).open();
             });
         }
 
