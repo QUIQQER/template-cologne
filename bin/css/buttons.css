@@ -77,6 +77,13 @@ button:active,
     outline: none;
 }
 
+.quiqqer-account-menu .quiqqer-account__login {
+    --qui-btn-primary-bg: #3986dd;
+    --qui-btn-primary-color: #fff;
+    --qui-btn-primary-bg--hover: #2976cd;
+    --qui-btn-primary-color--hover: #fff;
+}
+
 /* outline */
 input[type="submit"].btn-outline,
 input[type="button"].btn-outline,

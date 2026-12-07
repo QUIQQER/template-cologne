@@ -26,7 +26,7 @@
         "quiqqer/order": "^2.21.0",
         "quiqqer/product-bricks": "^2",
         "quiqqer/productsearch": "^2.6",
-        "quiqqer/frontend-users": "^2",
+        "quiqqer/frontend-users": "^2.20",
         "quiqqer/menu": "^3.9",
         "quiqqer/sitetypes": "^2",
         "quiqqer/unsemantic": "^2",
