@@ -110,12 +110,6 @@ $templateSettings['logoWidth'] = $logoWidth;
 $templateSettings['initialBasketPrice'] = $InitialBasketPrice->getDisplayPrice();
 $templateSettings['createBasketButton'] = $createBasketButton;
 
-/* user avatar */
-$Avatar = new QUI\FrontendUsers\Controls\UserIcon([
-    'showLogout' => false, // template cologne use own logout popup (see bin/javascript/init.js)
-    'User' => QUI::getUserBySession()
-]);
-
 /* product page - for layouts */
 $productPage = false;
 switch ($Site->getAttribute('type')) {
@@ -141,40 +135,10 @@ $Flags = new QUI\Bricks\Controls\LanguageSwitches\Flags([
 //$LangCurrencySwitch = new \QUI\TemplateCologne\Controls\LangCurrencySwitch();
 $LangCurrencySwitch = null;
 
-/**
- * Sign up / registration page
- */
-$registerSiteUrl = false;
-
-$registerSiteTypes = [
-    'quiqqer/frontend-users:types/registrationSignUp',
-    'quiqqer/frontend-users:types/registration',
-];
-
-$registerSite = $Project->getSites([
-    'where' => [
-        'type' => [
-            'type' => 'IN',
-            'value' => $registerSiteTypes
-        ]
-    ],
-    'limit' => 1
-]);
-
-
-if (is_array($registerSite)) {
-    $RegistrationSite = reset($registerSite);
-
-    if ($RegistrationSite instanceof QUI\Interfaces\Projects\Site) {
-        $registerSiteUrl = $RegistrationSite->getUrlRewritten();
-    }
-}
-
 // array to assign
 $templateSettings['BricksManager'] = QUI\Bricks\Manager::init();
 $templateSettings['Project'] = $Project;
 $templateSettings['Menu'] = $Menu;
-$templateSettings['Avatar'] = $Avatar;
 $templateSettings['productPage'] = $productPage;
 $templateSettings['Flags'] = $Flags;
 $templateSettings['LangCurrencySwitch'] = $LangCurrencySwitch;
@@ -182,7 +146,6 @@ $templateSettings['countLanguages'] = \count($Project->getLanguages());
 $templateSettings['Search'] = new QUI\ERP\Products\Search\Controls\SuggestLazy([
     'globalsearch' => true
 ]);
-$templateSettings['registerSiteUrl'] = $registerSiteUrl;
 
 $Template->setAttributes($templateSettings);
 
