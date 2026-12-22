@@ -20,7 +20,7 @@
     "require": {
         "php": "^8.2",
         "quiqqer/core": "^2.24",
-        "quiqqer/bricks": "^2.47",
+        "quiqqer/bricks": "^2.46",
         "quiqqer/gallery": "^2",
         "quiqqer/products": "^2",
         "quiqqer/order": "^2.21.0",
