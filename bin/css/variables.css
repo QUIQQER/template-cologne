@@ -1,4 +1,10 @@
 :root {
+    --_qui-cologne-card-bg: var(--qui-cologne-card-bg, #fff);
+    --_qui-cologne-card-text: var(--qui-cologne-card-text, #202938);
+    --_qui-cologne-card-border: var(--qui-cologne-card-border, var(--_qui-cologne-theme-border-color));
+    --_qui-cologne-card-action: var(--qui-cologne-card-action, var(--qui-colors-primary, #2164ae));
+    --_qui-cologne-card-action-text: var(--qui-cologne-card-action-text, #fff);
+
     --font-size-sm: 12px;
     --font-size: 14px; /* default */
     --font-size-lg: 16px;

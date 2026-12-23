@@ -590,15 +590,17 @@
 
 .cologne-products-productGallery-products-product {
     align-items: center;
-    background: #fff;
-    border: 1px solid #ddd;
+    background: var(--_qui-cologne-card-bg);
+    border: 1px solid var(--_qui-cologne-card-border);
+    border-radius: 0.5rem;
+    color: var(--_qui-cologne-card-text);
     box-shadow: 0 0 10px rgba(0, 0, 0, 0);
     cursor: pointer;
     display: flex;
     flex-direction: column;
     min-width: 0;
     padding: 20px;
-    transition: 0.2s all;
+    transition: box-shadow 0.2s;
 }
 
 .cologne-products-productGallery-products-product:hover {
@@ -608,7 +610,7 @@
 .cologne-products-productGallery-products-product-image {
     height: 150px;
     justify-content: center;
-    margin-bottom: 2em;
+    margin-bottom: 1em;
     text-align: center;
     width: 100%;
 }
@@ -616,11 +618,15 @@
 .cologne-products-productGallery-products-product-image img {
     height: auto;
     max-height: 100%;
+    max-width: 100%;
     width: auto;
 }
 
 .cologne-products-productGallery-products-product-title {
-    margin: 1em 0;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    margin: 0 0 1em;
     max-width: 100%;
     text-align: center;
 }
@@ -628,6 +634,28 @@
 .cologne-products-productGallery-products-product-price {
     margin: auto 0 1em;
     text-align: center;
+}
+
+.cologne-products-productGallery-products-product-buttons .btn-primary:not(.btn-outline) {
+    background-color: var(--_qui-cologne-card-action);
+    border-color: var(--_qui-cologne-card-action);
+    color: var(--_qui-cologne-card-action-text);
+}
+
+.cologne-products-productGallery-products-product-buttons .btn-primary:not(.btn-outline):hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.cologne-products-productGallery-products-product :is(a, button):focus-visible {
+    outline: 3px solid var(--_qui-cologne-card-text);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cologne-products-productGallery-products-product {
+        transition: none;
+    }
 }
 
 .cologne-products-productGallery-products-product-price-old {
