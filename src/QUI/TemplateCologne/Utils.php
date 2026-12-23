@@ -473,23 +473,39 @@ class Utils
 
             if ($Project->getConfig('templateCologne.settings.predefinedFooter.urlList.showStandardSites')) {
                 /** productSearch */
-                $productSearch = $Project->getSites([
-                    'where' => [
-                        'type' => [
-                            'type' => 'IN',
-                            'value' => 'quiqqer/products:types/search'
-                        ]
-                    ],
-                    'limit' => 1
-                ]);
+                $searchTypes = [
+                    'quiqqer/productsearch:types/search',
+                    'quiqqer/products:types/search'
+                ];
 
-                $ProductSearchSite = self::getFirstSite($productSearch);
+                foreach ($searchTypes as $searchType) {
+                    $productSearch = $Project->getSites([
+                        'where' => [
+                            'type' => [
+                                'type' => 'IN',
+                                'value' => $searchType
+                            ]
+                        ],
+                        'limit' => 1
+                    ]);
 
-                if ($ProductSearchSite) {
+                    $ProductSearchSite = self::getFirstSite($productSearch);
+
+                    if ($ProductSearchSite === null) {
+                        continue;
+                    }
+
+                    $url = $ProductSearchSite->getUrlRewritten();
+
+                    if ($url === '') {
+                        continue;
+                    }
+
                     $urlList['productSearch'] = [
                         'title' => $ProductSearchSite->getAttribute('title'),
-                        'url' => $ProductSearchSite->getUrlRewritten()
+                        'url' => $url
                     ];
+                    break;
                 }
 
                 /** legal notes (Impressum) */
