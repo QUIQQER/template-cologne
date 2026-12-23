@@ -16,6 +16,15 @@ final class DemoReferencesTest extends TestCase
         $xpath = new DOMXPath($demo);
         self::assertTrue($xpath->evaluate('boolean(/data/project)'));
         self::assertSame([], $this->problems($xpath));
+
+        // The demo importer replaces boolean settings with an empty string.
+        $footer = $xpath->query('//site[@identifier="home"]/bricks/area[@type="footer"]/brick');
+        self::assertCount(4, $footer);
+        foreach ($footer as $brick) {
+            $json = $xpath->evaluate('string(attributes/attribute[@name="settings"])', $brick);
+            $settings = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+            self::assertSame(1, $settings['inheritance'] ?? null, $brick->getAttribute('identifier'));
+        }
     }
 
     public function testReferenceScope(): void
@@ -25,9 +34,9 @@ final class DemoReferencesTest extends TestCase
             <data><project>
               <media><file identifier="logo" path="acme-logo.svg"/></media>
               <settings><setting name="logo" value="${media:logo}"/></settings>
-              <!-- ${media:ignored} -->
+              <!-- ${media:ignored} ${siteurl:ignored} -->
               <sites><site><attributes><attribute name="layout">layout/startPage</attribute></attributes>
-                <children><site><bricks>
+                <children><site identifier="contact"><bricks>
                   <area type="footer"><brick/></area>
                   <area type="contentPrefix"><brick/></area>
                   <area type="extension"><brick/></area>
@@ -38,12 +47,14 @@ final class DemoReferencesTest extends TestCase
             </project><bricks><brick><attributes>
               <attribute name="areas">,footer, extension, typo,</attribute>
               <attribute name="settings"><![CDATA[${media:logo} ${media:missing}]]></attribute>
+              <attribute name="content"><![CDATA[${siteurl:contact} ${siteurl:missing}]]></attribute>
             </attributes></brick></bricks></data>
             XML;
         self::assertTrue($demo->loadXML($xml, LIBXML_NONET));
 
         self::assertSame([
             'media:missing',
+            'siteurl:missing',
             'placement:leftSidebar',
             'areas:typo'
         ], $this->problems(new DOMXPath($demo), ['extension']));
@@ -71,11 +82,17 @@ final class DemoReferencesTest extends TestCase
             }
         }
 
+        $sites = [];
+        foreach ($demo->query('/data/project/sites//site/@identifier') as $identifier) {
+            $sites[$identifier->nodeValue] = true;
+        }
+
         foreach ($demo->query('//@* | //text()') as $node) {
-            preg_match_all('/\$\{media:([^}]+)\}/', $node->nodeValue, $matches);
-            foreach ($matches[1] as $id) {
-                if (!isset($media[$id])) {
-                    $errors[] = 'media:' . $id;
+            preg_match_all('/\$\{(media|siteurl|site):([^}]+)\}/', $node->nodeValue, $matches, PREG_SET_ORDER);
+            foreach ($matches as [, $kind, $id]) {
+                $known = $kind === 'media' ? isset($media[$id]) : isset($sites[$id]);
+                if (!$known) {
+                    $errors[] = $kind . ':' . $id;
                 }
             }
         }

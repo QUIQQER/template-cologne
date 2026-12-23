@@ -219,28 +219,28 @@
                         <brick identifier="brick.footer.logoAndSocial">
                             <attributes>
                                 <attribute name="settings">
-                                    <![CDATA[{"inheritance":true}]]>
+                                    <![CDATA[{"inheritance":1}]]>
                                 </attribute>
                             </attributes>
                         </brick>
                         <brick identifier="brick.footer.aboutUs">
                             <attributes>
                                 <attribute name="settings">
-                                    <![CDATA[{"inheritance":true}]]>
+                                    <![CDATA[{"inheritance":1}]]>
                                 </attribute>
                             </attributes>
                         </brick>
                         <brick identifier="brick.footer.urlList">
                             <attributes>
                                 <attribute name="settings">
-                                    <![CDATA[{"inheritance":true}]]>
+                                    <![CDATA[{"inheritance":1}]]>
                                 </attribute>
                             </attributes>
                         </brick>
                         <brick identifier="brick.footer.contact">
                             <attributes>
                                 <attribute name="settings">
-                                    <![CDATA[{"inheritance":true}]]>
+                                    <![CDATA[{"inheritance":1}]]>
                                 </attribute>
                             </attributes>
                         </brick>
@@ -301,7 +301,7 @@
                 <attribute name="title">Startseite  - Unsere Vorteile</attribute>
                 <attribute name="type">\QUI\Bricks\Controls\BoxContentAdvanced</attribute>
                 <attribute name="settings">
-                    <![CDATA[{"classes":[],"width":"","height":"","template":"standard","centerText":true,"entriesPerLine":"3","entries":"[{\"entryTitle\":\"Einfach zum Managen\",\"entrySubTitle\":\"\",\"entryImage\":\"fa fa-area-chart\",\"entryUrl\":\"\",\"entryOrder\":\"\",\"entryContent\":\"<p>Etiam imperdiet imperdiet orci. Sed fringilla mauris sit amet nibh. Vestibulum fringilla pede sit amet augue. Proin faucibus arcu quis ante. Maecenas malesuada.<\/p>\\n\"},{\"entryTitle\":\"Sparen Sie Zeit\",\"entrySubTitle\":\"\",\"entryImage\":\"fa fa-clock-o\",\"entryUrl\":\"\",\"entryOrder\":\"\",\"entryContent\":\"<p>Cras id dui. Suspendisse feugiat. Phasellus accumsan cursus velit. Pellentesque libero tortor, tincidunt et, tincidunt eget, semper nec, quam. Pellentesque commodo eros a enim.<\/p>\\n\"},{\"entryTitle\":\"Entdecken Sie neues\",\"entrySubTitle\":\"\",\"entryImage\":\"fa fa-map-o\",\"entryUrl\":\"\",\"entryOrder\":\"\",\"entryContent\":\"<p>Maecenas malesuada. Phasellus dolor. Aenean vulputate eleifend tellus. Curabitur at lacus ac velit ornare lobortis. Curabitur nisi.<\/p>\\n\"}]","brickFullWidth":false,"navText":"Ihre Vorteile","navTarget":""}]]>
+                    <![CDATA[{"classes":[],"width":"","height":"","template":"standard","centerText":1,"entriesPerLine":"3","entries":"[{\"entryTitle\":\"Einfach zum Managen\",\"entrySubTitle\":\"\",\"entryImage\":\"fa fa-area-chart\",\"entryUrl\":\"\",\"entryOrder\":\"\",\"entryContent\":\"<p>Etiam imperdiet imperdiet orci. Sed fringilla mauris sit amet nibh. Vestibulum fringilla pede sit amet augue. Proin faucibus arcu quis ante. Maecenas malesuada.<\/p>\\n\"},{\"entryTitle\":\"Sparen Sie Zeit\",\"entrySubTitle\":\"\",\"entryImage\":\"fa fa-clock-o\",\"entryUrl\":\"\",\"entryOrder\":\"\",\"entryContent\":\"<p>Cras id dui. Suspendisse feugiat. Phasellus accumsan cursus velit. Pellentesque libero tortor, tincidunt et, tincidunt eget, semper nec, quam. Pellentesque commodo eros a enim.<\/p>\\n\"},{\"entryTitle\":\"Entdecken Sie neues\",\"entrySubTitle\":\"\",\"entryImage\":\"fa fa-map-o\",\"entryUrl\":\"\",\"entryOrder\":\"\",\"entryContent\":\"<p>Maecenas malesuada. Phasellus dolor. Aenean vulputate eleifend tellus. Curabitur at lacus ac velit ornare lobortis. Curabitur nisi.<\/p>\\n\"}]","brickFullWidth":false,"navText":"Ihre Vorteile","navTarget":""}]]>
                 </attribute>
                 <attribute name="customfields">
                     <![CDATA[]]>
@@ -324,7 +324,7 @@
                 <attribute name="title">Startseite - Kontaktformular</attribute>
                 <attribute name="type">\QUI\Bricks\Controls\SimpleContact</attribute>
                 <attribute name="settings">
-                    <![CDATA[{"classes":["max-w-full","mx-auto"],"width":"700","height":"","mailTo":"","showPrivacyPolicyCheckbox":true,"useCaptcha":false,"brickFullWidth":false,"navText":"Kontakt","navTarget":""}]]>
+                    <![CDATA[{"classes":["max-w-full","mx-auto"],"width":"700","height":"","mailTo":"","showPrivacyPolicyCheckbox":1,"useCaptcha":false,"brickFullWidth":false,"navText":"Kontakt","navTarget":""}]]>
                 </attribute>
                 <attribute name="customfields">
                     <![CDATA[]]>
@@ -351,7 +351,7 @@
                 <attribute name="title">Startseite - Google Map</attribute>
                 <attribute name="type">\QUI\Bricks\Controls\SimpleGoogleMaps</attribute>
                 <attribute name="settings">
-                    <![CDATA[{"classes":[],"width":"","height":"","preventLoadMap":true,"template":"standard","place":"","street":"","zip":"","city":"","zoom":"15","api":"","brickFullWidth":false,"navText":"Anfahrt","navTarget":""}]]>
+                    <![CDATA[{"classes":[],"width":"","height":"","preventLoadMap":1,"template":"standard","place":"","street":"","zip":"","city":"","zoom":"15","api":"","brickFullWidth":false,"navText":"Anfahrt","navTarget":""}]]>
                 </attribute>
                 <attribute name="customfields">
                     <![CDATA[]]>
@@ -370,7 +370,7 @@
                 <attribute name="title">Startpage header</attribute>
                 <attribute name="type">\QUI\PresentationBricks\Controls\WallpaperText</attribute>
                 <attribute name="settings">
-                    <![CDATA[{"classes":[],"width":"","height":"70vh","image-background":"","image-background-fixed":false,"bg-color":"#f5f5f5","content-position":"flex-start","brickFullWidth":true,"navText":"Home","navTarget":false}]]>
+                    <![CDATA[{"classes":[],"width":"","height":"","minHeight":"70vh","image-background":"","image-background-fixed":false,"bg-color":"#f5f5f5","content-position":"flex-start","general.fullWidth":1,"navText":"Home","navTarget":false}]]>
                 </attribute>
                 <attribute name="customfields">
                     <![CDATA[]]>
@@ -384,7 +384,7 @@
 
                     <p>Fusce fermentum. Sed fringilla mauris sit amet nibh. Nullam tincidunt adipiscing enim. Proin faucibus arcu quis ante. Vivamus elementum semper nisi.&nbsp;Nullam cursus lacinia erat. Aenean massa. Nunc nec neque. Cras non dolor.</p>
 
-                    <p><a class="btn btn-large" href="#">Kontakt <span class="fa fa-envelope-o">&nbsp;</span></a></p>
+                    <p><a class="btn btn-large" href="${siteurl:contact}">Kontakt <span class="fa fa-envelope-o" aria-hidden="true">&nbsp;</span></a></p>
                     ]]>
                 </attribute>
             </attributes>
@@ -396,7 +396,7 @@
                 <attribute name="title">Seitenliste</attribute>
                 <attribute name="type">\QUI\Bricks\Controls\Children\Listing</attribute>
                 <attribute name="settings">
-                    <![CDATA[{"classes":[],"width":"","height":"","site":"p${site:home}","order":"c_date DESC","template":"childrenList","max":"","showImages":true,"showShort":true,"showCreator":false,"showDate":false,"showTime":false,"showSheets":false,"brickFullWidth":false,"navText":"","navTarget":""}]]>
+                    <![CDATA[{"classes":[],"width":"","height":"","site":"p${site:home}","order":"c_date DESC","template":"childrenList","max":"","showImages":1,"showShort":1,"showCreator":false,"showDate":false,"showTime":false,"showSheets":false,"brickFullWidth":false,"navText":"","navTarget":""}]]>
                 </attribute>
                 <attribute name="customfields">
                     <![CDATA[]]>
@@ -479,10 +479,7 @@
                     <h2>Support</h2>
 
                     <ul class="fa-ul">
-                        <li><span class="fa-li fa fa-caret-right">&nbsp;</span><a href="${siteurl:aboutUs}">Über uns</a></li>
-                        <li><span class="fa-li fa fa-caret-right">&nbsp;</span><a href="${siteurl:gallery}">Galerie</a></li>
                         <li><span class="fa-li fa fa-caret-right">&nbsp;</span><a href="${siteurl:contact}">Kontakt</a></li>
-                        <li><span class="fa-li fa fa-caret-right">&nbsp;</span><a href="#">Leistungen</a></li>
                     </ul>
 
                     ]]>
