@@ -6,7 +6,7 @@
 {assign var=pageShort value=$Template->getAttribute('settings.pageShortDesc')}
 
 <div class="main-right-sidebar">
-    <div class="page-multiple-left template-column" role="main">
+    <main class="page-multiple-left template-column">
 
         {if !empty( $prefixContentBricks )}
         {foreach from=$prefixContentBricks item=Brick}
@@ -75,9 +75,9 @@
             </section>
         {/foreach}
         {/if}
-    </div>
+    </main>
 
-    <div class="page-multiple-right template-column">
+    <aside class="page-multiple-right template-column">
         {foreach from=$rightSideBar item=Brick}
         <section class="template-brick-container template-brick-rightSidebar brick-id-{$Brick->getAttribute('id')}">
             <div class="template-grid-row">
@@ -93,5 +93,5 @@
             </div>
         </section>
         {/foreach}
-    </div>
+    </aside>
 </div>

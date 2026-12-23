@@ -35,11 +35,21 @@
 {/foreach}
 
 {template_event name="quiqqer::template-cologne::body::beforeMain" Template=$Template}
+{assign var=layoutType value=$Template->getLayoutType()}
+{assign var=hasSidebarLayout value=($layoutType == 'layout/leftSidebar' || $layoutType == 'layout/rightSidebar')}
+{if $hasSidebarLayout}
+<div class="cologne-main">
+{else}
 <main class="cologne-main">
+{/if}
     <div class="cologne-grid-container">
         {$Template->getLayout()}
     </div>
+{if $hasSidebarLayout}
+</div>
+{else}
 </main>
+{/if}
 {template_event name="quiqqer::template-cologne::body::afterMain" Template=$Template}
 
 {assign var=footerPrefix value=$BricksManager->getBricksByArea('footerPrefix', $Site)}
