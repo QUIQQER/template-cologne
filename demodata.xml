@@ -427,7 +427,7 @@
                 <attribute name="content">
                     <![CDATA[
                     <p style="text-align: center; margin-bottom: 3rem;"><a href="/"><img src="${media:logo}" style="height: 50px; width: 150px;" /></a></p>
-                    <p style="text-align: center; margin-bottom: 4rem;"><a href="http://www.facebook.com"><span class="fa fa-facebook" style="font-size: 1.125rem; width: 3rem; opacity: 0.5;">&nbsp;</span> </a> <a href="http://www.twitter.com"> <span class="fa fa-twitter" style="font-size: 1.125rem; width: 3rem; opacity: 0.5;">&nbsp; </span></a> <a href="http://www.instagram.com"> <span class="fa fa-instagram" style="font-size: 1.125rem; width: 3rem; opacity: 0.5;">&nbsp;</span> </a></p>
+                    <p style="text-align: center; margin-bottom: 4rem;"><a href="http://www.facebook.com"><span class="fa fa-facebook" style="font-size: 1.125rem; width: 3rem; opacity: 0.5;">&nbsp;</span> </a> <a href="https://x.com"> <span class="fa-brands fa-x-twitter" style="font-size: 1.125rem; width: 3rem; opacity: 0.5;">&nbsp; </span></a> <a href="http://www.instagram.com"> <span class="fa fa-instagram" style="font-size: 1.125rem; width: 3rem; opacity: 0.5;">&nbsp;</span> </a></p>
                     ]]>
                 </attribute>
             </attributes>

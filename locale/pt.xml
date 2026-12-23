@@ -139,7 +139,7 @@
                     </span>
 
                     <a href="#" class="topbar-social-link"><span class="fa fa-facebook">&nbsp;</span></a>
-                    <a href="#" class="topbar-social-link"><span class="fa fa-twitter">&nbsp;</span></a>
+                    <a href="#" class="topbar-social-link"><span class="fa-brands fa-x-twitter">&nbsp;</span></a>
 
 ]]></pt>
         </locale>
@@ -547,7 +547,7 @@
 
             <p>
             <a class="font-icon" href="#"><span class="fa fa-facebook">&nbsp;</span></a>
-            <a class="font-icon" href="#"><span class="fa fa-twitter">&nbsp;</span></a>
+            <a class="font-icon" href="#"><span class="fa-brands fa-x-twitter">&nbsp;</span></a>
             </p>
 
 ]]></pt>
