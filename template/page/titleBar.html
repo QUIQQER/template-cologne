@@ -1,8 +1,20 @@
 <div class="cologne-titleBar cologne-breadcrumb">
     <div class="grid-container">
-        <a href="{$Project->get(1)->getUrlRewritten()}" class="cologne-header-logo-link">
-            {image image=$Template->getAttribute('Logo') class="logo" width="{$Template->getAttribute('logoWidth')}" height="{$Template->getAttribute('logoHeight')}"}
-        </a>
+        {assign var=Logo value=$Template->getAttribute('Logo')}
+        {if $Logo}
+            {image image=$Logo class="logo" alt="" title="" aria-hidden="true"
+                   width=$Template->getAttribute('logoWidth')|escape:'html'|default:false
+                   height=$Template->getAttribute('logoHeight')|escape:'html'|default:false
+                   assign=logoHtml}
+            {assign var=Home value=$Project->get(1)}
+            {assign var=homeUrl value=$Home->getUrlRewritten()}
+            {if $logoHtml && $homeUrl}
+                <a href="{$homeUrl|escape:'html'}" class="cologne-header-logo-link"
+                   aria-label="{$Home->getAttribute('title')|trim|default:$Project->getTitle()|escape:'html'}">
+                    {$logoHtml}
+                </a>
+            {/if}
+        {/if}
         <h1 class="page-title">
             {$Site->getAttribute('title')}
         </h1>

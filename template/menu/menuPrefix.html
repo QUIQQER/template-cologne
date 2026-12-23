@@ -8,7 +8,18 @@
 
 {* <!-- Logo --> *}
 <div class="cologne-header-logo template-column">
-    <a href="{$Project->get(1)->getUrlRewritten()}" class="cologne-header-logo-link">
-        {image image=$Logo class="cologne-header-logo__img logo" width="{$Template->getAttribute('logoWidth')}" height="{$Template->getAttribute('logoHeight')}"}
-    </a>
+    {if $Logo}
+        {image image=$Logo class="cologne-header-logo__img logo" alt="" title="" aria-hidden="true"
+               width=$Template->getAttribute('logoWidth')|escape:'html'|default:false
+               height=$Template->getAttribute('logoHeight')|escape:'html'|default:false
+               assign=logoHtml}
+        {assign var=Home value=$Project->get(1)}
+        {assign var=homeUrl value=$Home->getUrlRewritten()}
+        {if $logoHtml && $homeUrl}
+            <a href="{$homeUrl|escape:'html'}" class="cologne-header-logo-link"
+               aria-label="{$Home->getAttribute('title')|trim|default:$Project->getTitle()|escape:'html'}">
+                {$logoHtml}
+            </a>
+        {/if}
+    {/if}
 </div>

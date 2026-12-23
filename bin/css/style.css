@@ -793,10 +793,10 @@ a.toTop:before {
     z-index: 2;
 }
 
-@media screen and (min-width: 768px) {
-    .cologne-header-logo {
-        flex-shrink: 0;
-    }
+.cologne-header-logo,
+.cologne-header-logo-link,
+.cologne-header-logo-link picture {
+    min-width: 0;
 }
 
 .cologne-header-logo-link {
@@ -804,6 +804,11 @@ a.toTop:before {
     display: flex;
     height: 100%;
     padding: 10px 0;
+}
+
+.cologne-header-logo-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
 }
 
 .cologne-header-logo-link picture {
@@ -818,6 +823,7 @@ a.toTop:before {
     display: block;
     width: auto;
     height: var(--qui-nav-height);
+    object-fit: contain;
 }
 
 .cologne-breadcrumb,
