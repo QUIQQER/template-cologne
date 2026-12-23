@@ -147,6 +147,22 @@ $templateSettings['Search'] = new QUI\ERP\Products\Search\Controls\SuggestLazy([
     'globalsearch' => true
 ]);
 
+if (!empty($templateSettings['showTopBar'])) {
+    $searchSites = $Project->getSites([
+        'where' => ['type' => QUI\ERP\Products\Search\FrontendSearch::SITETYPE_SEARCH],
+        'limit' => 1
+    ]);
+    $SearchSite = $searchSites[0] ?? null;
+
+    // Suggest falls back to the project root when no search site exists.
+    $templateSettings['hideProductSearch'] = !($SearchSite instanceof QUI\Interfaces\Projects\Site)
+        || $SearchSite->getAttribute('quiqqer.products.settings.showFreeText');
+
+    if (!$templateSettings['hideProductSearch']) {
+        $templateSettings['Search']->setAttribute('Site', $SearchSite);
+    }
+}
+
 $Template->setAttributes($templateSettings);
 
 $Engine->assign($templateSettings);

@@ -105,8 +105,11 @@ window.addEvent('domready', function() {
         {
             let showMenuFrom = TopBar ? TopBar.getSize().y : 0;
             let isMenuSticky = false;
-            const SearchBtn = Menu.getElement('.search-button');
-            const SearchInput = TopBar ? TopBar.getElement('.template-search input[type="search"]') : null;
+            const search = TopBar?.querySelector('[data-name="productSearch"]');
+            const form = (search ?? TopBar)?.querySelector('[data-name="suggestForm"]');
+            const input = form?.querySelector('[data-name="suggestInput"]');
+            const action = form?.querySelector('[data-name="suggestButton"]');
+            let trigger = Menu.querySelector('[data-name="searchTrigger"]');
             const MenuWrapper = document.querySelector('.cologne-header-menu-wrapper');
             const menuPos = MenuWrapper ? MenuWrapper.offsetTop : 0;
 
@@ -114,37 +117,35 @@ window.addEvent('domready', function() {
                 showMenuFrom = SHOW_MENU_AFTER_SCROLL_POS.toInt();
             }
 
-            if (SearchBtn && SearchInput) {
-                const ActionSearchBtn = document.getElement('.quiqqer-products-search-suggest-form-button');
+            if (search && form && !input) {
+                search.hidden = true;
+            } else if (search && form && !action) {
+                search.classList.add('hide-on-mobile');
+            }
 
-                if (!ActionSearchBtn) {
-                    return;
+            // Older menuSuffix copies only expose the original trigger class.
+            if (!trigger) {
+                trigger = Menu.querySelector('.search-button');
+                if (trigger) {
+                    trigger.hidden = true;
+                    trigger.type = 'button';
+                    trigger.style.removeProperty('opacity');
+                    trigger.setAttribute('aria-label', trigger.title);
                 }
+            }
 
-                let clickEvent = function() {
-                    Motion.scroll(window, 0, true, function() {
-                        if (window.pageYOffset !== 0) {
-                            return;
-                        }
+            const hasSearch = Boolean(trigger && input && action);
+            if (hasSearch) {
+                trigger.addEventListener('click', () => {
+                    // Match Productsearch's breakpoint, independent of the menu setting.
+                    if (QUI.getWindowSize().x < 768) {
+                        action.click();
+                        return;
+                    }
 
-                        if (isMenuSticky) {
-                            removeMenuFixed();
-                            hideSearchBtn();
-                        }
-                        SearchInput.focus({preventScroll: true});
-                    });
-                };
-
-                if (QUI.getWindowSize().x <= MENU_BREAK_POINT) {
-                    // https://dev.quiqqer.com/quiqqer/template-cologne/-/issues/104
-                    ActionSearchBtn.removeAttribute('type');
-
-                    clickEvent = function() {
-                        ActionSearchBtn.click();
-                    };
-                }
-
-                SearchBtn.addEvent('click', clickEvent);
+                    Motion.scroll(window, 0, false);
+                    removeMenuFixed(true);
+                });
             }
 
             /**
@@ -167,54 +168,34 @@ window.addEvent('domready', function() {
                 closeAccountMenu();
                 document.body.addClass('header-fixed');
                 isMenuSticky = true;
+
+                if (hasSearch) {
+                    trigger.hidden = false;
+
+                    if (form.contains(document.activeElement)) {
+                        trigger.focus({preventScroll: true});
+                    }
+                }
             }
-
-            /**
-             * Show search button
-             */
-            const showSearchBtn = function() {
-                if (!SearchBtn) {
-                    return;
-                }
-
-                Motion.animate(SearchBtn, {
-                    opacity: 1,
-                    transform: 'scale(1)'
-                }, {
-                    duration: 300,
-                    equation: 'cubic-bezier(0.6, -0.4, 0.2, 2.11)'
-                });
-            };
-
-            /**
-             * Hide search button
-             */
-            const hideSearchBtn = function() {
-                if (!SearchBtn) {
-                    return;
-                }
-
-                if (document.activeElement === SearchBtn && SearchInput) {
-                    SearchInput.focus({preventScroll: true});
-                }
-
-                Motion.animate(SearchBtn, {
-                    opacity: 0,
-                    transform: 'scale(0)'
-                }, {
-                    duration: 300
-                });
-            };
 
             /**
              * Set menu position to initial
              */
-            const removeMenuFixed = function() {
+            const removeMenuFixed = function(focusSearch = false) {
                 Motion.cancel(Menu);
                 Menu.removeClass('cologne-header-fixed');
                 Menu.setStyle('position', null);
                 document.body.removeClass('header-fixed');
                 isMenuSticky = false;
+
+                if (hasSearch) {
+                    if (focusSearch || document.activeElement === trigger) {
+                        const target = QUI.getWindowSize().x < 768 ? action : input;
+                        target.focus();
+                    }
+
+                    trigger.hidden = true;
+                }
             };
 
             // check on page load if menu should stick to the top
@@ -232,7 +213,6 @@ window.addEvent('domready', function() {
                     }
 
                     setMenuFixed(showMenuSmooth);
-                    showSearchBtn();
                 }
             }, 500);
 
@@ -243,7 +223,6 @@ window.addEvent('domready', function() {
                     }
 
                     setMenuFixed(SHOW_MENU_SMOOTH);
-                    showSearchBtn();
                     return;
                 }
 
@@ -255,10 +234,7 @@ window.addEvent('domready', function() {
                 // set menu position back on menu initial position
                 if (SET_MENU_POS_BACK_ON_INIT === true) {
                     if (QUI.getScroll().y <= menuPos) {
-
                         removeMenuFixed();
-                        hideSearchBtn();
-
                     }
 
                     return;
@@ -266,7 +242,6 @@ window.addEvent('domready', function() {
 
                 // set menu position back depend on "show menu from" setting
                 removeMenuFixed();
-                hideSearchBtn();
             });
         }
 

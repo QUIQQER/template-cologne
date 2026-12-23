@@ -5,9 +5,11 @@
 
     <div class="topbar-right template-column">
         {* product search *}
-        <div class="template-search">
-            {$Search->create()}
-        </div>
+        {if !$Template->getAttribute('hideProductSearch')}
+            <div class="template-search" data-name="productSearch">
+                {$Search->create()}
+            </div>
+        {/if}
 
         {* language & currency switch *}
         {if $Template->getAttribute('showTopbarLanguageSwitch')}

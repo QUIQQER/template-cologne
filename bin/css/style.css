@@ -716,7 +716,6 @@ a.toTop:before {
     height: calc(100% - 2px);
     justify-content: center;
     margin: 1px 1px 1px 0;
-    outline: none;
     position: absolute;
     right: 0;
     top: 0;
@@ -1218,8 +1217,18 @@ a.toTop:before {
     border: none;
     color: inherit;
     font-size: 1.5rem;
-    outline: none;
-    transform: scale(0);
+}
+
+.tpl-btn.search-button[hidden],
+.template-search[hidden] {
+    display: none;
+}
+
+.tpl-btn.search-button:focus-visible,
+.template-search .quiqqer-products-search-suggest-form-button:focus-visible,
+.template-search .quiqqer-products-search-suggest-form-input:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
 }
 
 /* user & basket container */

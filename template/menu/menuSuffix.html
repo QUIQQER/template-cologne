@@ -1,7 +1,8 @@
 <div class="template-column cologne-header-control">
-    <button class="tpl-btn search-button" style="opacity: 0"
-            title="{locale group='quiqqer/template-cologne' var='template.button.search'}">
-        <span class="fa fa-search"></span>
+    {locale group="quiqqer/template-cologne" var="template.button.search" assign="searchLabel"}
+    <button class="tpl-btn search-button" type="button" data-name="searchTrigger" hidden
+            aria-label="{$searchLabel|escape:'html'}" title="{$searchLabel|escape:'html'}">
+        <span class="fa fa-search" aria-hidden="true"></span>
     </button>
 
     {if $createBasketButton}

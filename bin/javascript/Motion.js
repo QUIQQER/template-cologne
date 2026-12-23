@@ -59,7 +59,7 @@ define('package/quiqqer/template-cologne/bin/javascript/Motion', [], function() 
         pending.set(node, finish);
     }
 
-    function scroll(target, top, smooth = true, onComplete) {
+    function scroll(target, top, smooth = true) {
         cancel(target);
         let timer;
 
@@ -67,7 +67,6 @@ define('package/quiqqer/template-cologne/bin/javascript/Motion', [], function() 
             clearTimeout(timer);
             target.removeEventListener('scroll', waitForEnd);
             pending.delete(target);
-            onComplete?.();
         }
 
         function waitForEnd() {
@@ -76,14 +75,18 @@ define('package/quiqqer/template-cologne/bin/javascript/Motion', [], function() 
         }
 
         function finish(cancelled) {
+            done();
             if (cancelled) {
-                onComplete = null;
+                return;
+            }
+
+            if (typeof target.scroll === 'function' && 'scrollBehavior' in document.documentElement.style) {
+                target.scroll({top, behavior: 'instant'});
             } else if (target === window) {
                 window.scrollTo(window.pageXOffset, top);
             } else {
                 target.scrollTop = top;
             }
-            done();
         }
 
         if (
