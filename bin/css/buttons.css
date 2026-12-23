@@ -31,6 +31,18 @@ a.qui-button,
     float: none; /* qui-button reset */
 }
 
+@media not all and (prefers-reduced-motion: no-preference) {
+    input[type="submit"],
+    input[type="button"],
+    input[type="reset"],
+    button.qui-button,
+    button,
+    a.qui-button,
+    .btn {
+        transition: none;
+    }
+}
+
 /*****************************/
 /* button primary & standard */
 /*****************************/

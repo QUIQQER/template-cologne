@@ -11,9 +11,10 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
     'qui/controls/Control',
     'Locale',
     'package/quiqqer/menu/bin/SlideOut',
-    'package/quiqqer/order/bin/frontend/controls/basket/Button'
+    'package/quiqqer/order/bin/frontend/controls/basket/Button',
+    'package/quiqqer/template-cologne/bin/javascript/Motion'
 
-], function (QUI, QUIControl, QUILocale, SlideOut, BasketBtn) {
+], function (QUI, QUIControl, QUILocale, SlideOut, BasketBtn, Motion) {
     "use strict";
 
     return new Class({
@@ -173,20 +174,14 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
 
             NextLevel.setStyle('display', 'block');
 
-            // required to animate the scroll bar
-            moofx(this.FirstLevel).animate({
-                height: NextLevel.getSize().y
-            }, {
-                duration: 500
-            });
-
             // scroll menu to top if needed
             if (this.getElm().getPosition(this.Wrapper).y !== 0) {
-                var myFx = new Fx.Scroll(this.Wrapper).toTop();
+                Motion.scroll(this.Wrapper, 0);
             }
 
             // slide to show next level
-            moofx(this.FirstLevel).animate({
+            Motion.animate(this.FirstLevel, {
+                height: NextLevel.getSize().y + 'px',
                 transform: offset
             }, {
                 duration: 500,
@@ -227,15 +222,9 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
             ParentLevel.setStyle('height', currentHeight);
             // end workaround
 
-            // required to animate the scroll bar
-            moofx(this.FirstLevel).animate({
-                height: originalHeight
-            }, {
-                duration: 500
-            });
-
             // slide to show previous level
-            moofx(this.FirstLevel).animate({
+            Motion.animate(this.FirstLevel, {
+                height: originalHeight + 'px',
                 transform: offset
             }, {
                 duration: 500,
@@ -251,6 +240,9 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
          * Restore menu to the initial state
          */
         resetMenu: function () {
+            Motion.cancel(this.FirstLevel);
+            Motion.cancel(this.Wrapper);
+            this.animate = false;
             this.menuDepth = 0;
 
             this.getElm().getElements('ul').each(function (Menu) {

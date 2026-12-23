@@ -3,8 +3,9 @@ window.addEvent('domready', function() {
 
     require([
         'qui/QUI',
-        'qui/utils/System'
-    ], function(QUI, QUISystemUtils) {
+        'qui/utils/System',
+        'package/quiqqer/template-cologne/bin/javascript/Motion'
+    ], function(QUI, QUISystemUtils, Motion) {
 
         // change default loader
         QUI.setAttribute('control-loader-type', 'fa-circle-o-notch');
@@ -54,7 +55,7 @@ window.addEvent('domready', function() {
             // scroll to top
             toTop.addEvent('click', function(event) {
                 event.stop();
-                new Fx.Scroll(window).toTop();
+                Motion.scroll(window, 0);
             });
         }
 
@@ -75,7 +76,7 @@ window.addEvent('domready', function() {
             }
         }
 
-        if (accountButton) {
+        if (accountButton && typeof window.IntersectionObserver === 'function') {
             const observer = new IntersectionObserver(entries => {
                 if (!entries[entries.length - 1].isIntersecting) {
                     closeAccountMenu();
@@ -121,11 +122,17 @@ window.addEvent('domready', function() {
                 }
 
                 let clickEvent = function() {
-                    new Fx.Scroll(window, {
-                        onComplete: function() {
-                            SearchInput.focus();
+                    Motion.scroll(window, 0, true, function() {
+                        if (window.pageYOffset !== 0) {
+                            return;
                         }
-                    }).toTop();
+
+                        if (isMenuSticky) {
+                            removeMenuFixed();
+                            hideSearchBtn();
+                        }
+                        SearchInput.focus({preventScroll: true});
+                    });
                 };
 
                 if (QUI.getWindowSize().x <= MENU_BREAK_POINT) {
@@ -147,15 +154,11 @@ window.addEvent('domready', function() {
              */
             function setMenuFixed(smooth)
             {
-                smooth = !!smooth;
+                if (smooth && Motion.allowed()) {
+                    Menu.style.position = 'fixed';
+                    Menu.style.transform = 'translateY(-150px)';
 
-                if (smooth === true) {
-                    Menu.setStyles({
-                        position: 'fixed',
-                        transform: 'translateY(-150px)'
-                    });
-
-                    moofx(Menu).animate({
+                    Motion.animate(Menu, {
                         transform: 'translateY(0)'
                     });
                 }
@@ -174,7 +177,7 @@ window.addEvent('domready', function() {
                     return;
                 }
 
-                moofx(SearchBtn).animate({
+                Motion.animate(SearchBtn, {
                     opacity: 1,
                     transform: 'scale(1)'
                 }, {
@@ -191,7 +194,11 @@ window.addEvent('domready', function() {
                     return;
                 }
 
-                moofx(SearchBtn).animate({
+                if (document.activeElement === SearchBtn && SearchInput) {
+                    SearchInput.focus({preventScroll: true});
+                }
+
+                Motion.animate(SearchBtn, {
                     opacity: 0,
                     transform: 'scale(0)'
                 }, {
@@ -203,6 +210,7 @@ window.addEvent('domready', function() {
              * Set menu position to initial
              */
             const removeMenuFixed = function() {
+                Motion.cancel(Menu);
                 Menu.removeClass('cologne-header-fixed');
                 Menu.setStyle('position', null);
                 document.body.removeClass('header-fixed');
@@ -430,24 +438,30 @@ window.addEvent('domready', function() {
                 return;
             }
 
-            (function() {
-                Button.setStyle('display', null);
+            function showButton() {
+                Button.style.display = '';
 
-                moofx(Button).animate({
+                Motion.animate(Button, {
                     opacity: 1
                 }, {
                     duration: 200
                 });
-            }).delay(500);
+            }
+
+            if (Motion.allowed()) {
+                setTimeout(showButton, 500);
+            } else {
+                showButton();
+            }
 
             Button.addEvent('click', function(event) {
                 event.stop();
 
-                moofx(Wrapper).animate({
-                    maxHeight: realHeight
+                Motion.animate(Wrapper, {
+                    maxHeight: realHeight + 'px'
                 }, {
                     callback: function() {
-                        moofx(ButtonContainer).animate({
+                        Motion.animate(ButtonContainer, {
                             opacity: 0
                         }, {
                             duration: 200,
@@ -457,7 +471,7 @@ window.addEvent('domready', function() {
                         });
 
                         if (Bg) {
-                            moofx(Bg).animate({
+                            Motion.animate(Bg, {
                                 opacity: 0
                             }, {
                                 duration: 200,
@@ -499,7 +513,6 @@ window.addEvent('domready', function() {
         function initScrollToAnchor()
         {
             const Menu = document.querySelector('[data-name="main-menu"]');
-            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
             let initialScrollCancelled = false;
 
             function cancelInitialScroll() {
@@ -561,10 +574,7 @@ window.addEvent('domready', function() {
                     }
                 }
 
-                window.scrollTo({
-                    top: Math.max(0, top),
-                    behavior: smooth && !reducedMotion.matches ? 'smooth' : 'instant'
-                });
+                Motion.scroll(window, Math.max(0, top), smooth);
             }
 
             document.addEventListener('click', function(event) {

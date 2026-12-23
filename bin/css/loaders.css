@@ -11,10 +11,8 @@
 .skeleton-loader,
 .qui-skeleton,
 .qui-skeleton-form {
-    --bg: rgb(0 0 0 / 5%);
-    --bg: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 5%));
-    --shine-color: rgb(255 255 255 / 40%);
-    --shine-color: light-dark(rgb(255 255 255 / 40%), rgb(255 255 255 / 5%));
+    --bg: rgba(0, 0, 0, 0.05);
+    --shine-color: rgba(255, 255, 255, 0.4);
     --anim-delay: 1s;
     --anim-duration: 1.5s;
 }
@@ -75,7 +73,11 @@
     pointer-events: none;
 }
 
-.qui-skeleton-form :is(label, input, button, select, textarea) {
+.qui-skeleton-form label,
+.qui-skeleton-form input,
+.qui-skeleton-form button,
+.qui-skeleton-form select,
+.qui-skeleton-form textarea {
     color: transparent !important;
     border-color: transparent !important;
     box-shadow: none !important;
@@ -95,6 +97,33 @@
 
 .qui-skeleton-form ::placeholder {
     color: transparent;
+}
+
+@supports (color: light-dark(black, white)) {
+    .skeleton-loader,
+    .qui-skeleton,
+    .qui-skeleton-form {
+        --bg: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 5%));
+        --shine-color: light-dark(rgb(255 255 255 / 40%), rgb(255 255 255 / 5%));
+    }
+}
+
+@media not all and (prefers-reduced-motion: no-preference) {
+    .skeleton-loader,
+    .qui-skeleton,
+    .qui-skeleton-form {
+        --shine-color: transparent;
+    }
+
+    .skeleton-loader,
+    .qui-skeleton,
+    .qui-skeleton-form label,
+    .qui-skeleton-form input,
+    .qui-skeleton-form button,
+    .qui-skeleton-form select,
+    .qui-skeleton-form textarea {
+        animation: none;
+    }
 }
 
 @keyframes qui-skeleton-shine {

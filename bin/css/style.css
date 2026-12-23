@@ -771,6 +771,22 @@ a.toTop:before {
     transition: 0.25s height;
 }
 
+@media not all and (prefers-reduced-motion: no-preference) {
+    .cologne-header,
+    .toTop,
+    a.toTop:before,
+    .qui-control-input-range .noUi-handle:before,
+    .qui-control-input-range .noUi-handle:after {
+        transition: none;
+    }
+
+    .toTop:hover:before,
+    .noUi-handle:hover:before,
+    .noUi-handle:active:before {
+        transform: none;
+    }
+}
+
 .cologne-header-fixed {
     --_qui-cologne-header-height: 60px;
 

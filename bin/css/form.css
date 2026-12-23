@@ -274,6 +274,12 @@ input[type="radio"]:after {
     width: 12px;
 }
 
+@media not all and (prefers-reduced-motion: no-preference) {
+    select,
+    input[type="radio"]:after {
+        transition: none;
+    }
+}
 
 input[type="radio"]:checked:after {
     transform: scale(1);
