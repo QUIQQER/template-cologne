@@ -267,6 +267,10 @@ window.addEvent('domready', function() {
          */
         function initBasket()
         {
+            if (globalThis.QUIQQER_SITE?.type === 'quiqqer/order-simple-checkout:types/simpleCheckout') {
+                return;
+            }
+
             require([
                 'package/quiqqer/order/bin/frontend/controls/basket/Button'
             ], function(Basket) {

@@ -4,8 +4,8 @@
         <span class="fa fa-search"></span>
     </button>
 
+    {if $createBasketButton}
     <div class="cologne-header-control-basket">
-        {if $createBasketButton}
         {if $basketStyle == 'compact'}
         <button disabled class="quiqqer-order-basketButton button--callToAction tpl-btn basket-style-{$basketStyle}"
                 style="float: right;"><span class="quiqqer-order-basketButton-icon-custom"><span
@@ -28,6 +28,6 @@
                 </span>
         </button>
         {/if}
-        {/if}
     </div>
+    {/if}
 </div>

@@ -65,7 +65,11 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
 
             this.Slideout.on('beforeopen', function () {
 
-                if (!showBasket || basketButtonExist) {
+                if (
+                    !showBasket ||
+                    basketButtonExist ||
+                    globalThis.QUIQQER_SITE?.type === 'quiqqer/order-simple-checkout:types/simpleCheckout'
+                ) {
                     return;
                 }
 

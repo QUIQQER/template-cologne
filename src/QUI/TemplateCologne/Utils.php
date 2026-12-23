@@ -179,7 +179,9 @@ class Utils
             'quiqqer/order-simple-checkout:types/simpleCheckout'
         ];
 
-        if (in_array($Site->getAttribute('type'), $orderSiteTypes)) {
+        $isOrderSite = in_array($Site->getAttribute('type'), $orderSiteTypes, true);
+
+        if ($isOrderSite) {
             switch ($Project->getConfig('templateCologne.settings.checkoutAppearance')) {
                 case 'compact':
                     $showBreadcrumb = false;
@@ -269,7 +271,8 @@ class Utils
             $CategoriesMenu = new QUI\TemplateCologne\Controls\Menu\Categories([
                 'showDescFor' => $Project->getConfig('templateCologne.settings.showCategoryShortFor'),
                 'startId' => $Project->getConfig('templateCologne.settings.categoryStartId'),
-                'showBasketButton' => $Project->getConfig('templateCologne.settings.showBasketButton')
+                'showBasketButton' => !$isOrderSite
+                    && $Project->getConfig('templateCologne.settings.showBasketButton')
             ]);
 
             $config['CategoriesMenu'] = QUI\ControlUtils::parse($CategoriesMenu);
