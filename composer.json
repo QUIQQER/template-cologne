@@ -39,6 +39,7 @@
         "quiqqer/smarty4": "^2.0.7"
     },
     "suggest": {
+        "quiqqer/ai-mcp": "Exposes the Cologne developer and editorial skills through QUIQQER MCP.",
         "quiqqer/order-cancellation-policy": "Adds a cancellation form link to the predefined footer.",
         "quiqqer/presentation-bricks": "Provides the WallpaperText control used by Cologne demo data.",
         "quiqqer/shipping": "Displays product shipping times when configured.",

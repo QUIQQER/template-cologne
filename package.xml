@@ -32,5 +32,9 @@
             <name><![CDATA[PCSG - Computer & Internet Service OHG]]></name>
             <license><![CDATA[GPL-3.0-or-later]]></license>
         </copyright>
+
+        <provider>
+            <mcpSkill src="\QUI\TemplateCologne\MCP\SkillProvider"/>
+        </provider>
     </package>
 </quiqqer>
