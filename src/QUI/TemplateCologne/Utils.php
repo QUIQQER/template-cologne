@@ -88,7 +88,10 @@ class Utils
         /** @var QUI\Template $Template */
         $Template = $params['Template'];
 
+        $showNav = (bool)$Template->getAttribute('template-header');
+        $showFooter = (bool)$Template->getAttribute('template-footer');
         $cacheName = md5($Site->getId() . $Project->getName() . $Project->getLang());
+        $cacheName .= '/h' . (int)$showNav . 'f' . (int)$showFooter;
 
         try {
             $cachedConfig = QUI\Cache\Manager::get(
@@ -125,9 +128,7 @@ class Utils
         $pageTitle = 'breadcrumb'; // where to show page title: in header, in breadcrumb or both?
         $pageShortDesc = false;
         $showBreadcrumb = false;
-        $showTopBar = true;
-        $showNav = true;
-        $showFooter = true;
+        $showTopBar = $showNav;
         $minimalDesign = false;
         $siteType = 'no-sidebar';
 
@@ -202,16 +203,6 @@ class Utils
             }
         }
 
-        // Show header & footer only if requested (support for quiqqer/app)
-        if (!$Template->getAttribute('template-header')) {
-            $showTopBar = false;
-            $showNav = false;
-        }
-
-        if (!$Template->getAttribute('template-footer')) {
-            $showFooter = false;
-        }
-
         /* site own show header */
         switch ($Site->getAttribute('templateCologne.header')) {
             case 'afterNav':
@@ -261,11 +252,7 @@ class Utils
         /**
          * Categories Menu
          */
-        $showCategoryMenu = false;
-
-        if (!$minimalDesign && $Project->getConfig('templateCologne.settings.showCategoryMenu')) {
-            $showCategoryMenu = $Project->getConfig('templateCologne.settings.showCategoryMenu');
-        }
+        $showCategoryMenu = $showNav && $Project->getConfig('templateCologne.settings.showCategoryMenu');
 
         if ($showCategoryMenu) {
             $CategoriesMenu = new QUI\TemplateCologne\Controls\Menu\Categories([

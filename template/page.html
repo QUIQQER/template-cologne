@@ -1,4 +1,4 @@
-{if $header == 'afterNav' && $Site->getAttribute('image_emotion')}
+{if $header == 'afterNav' && $Template->getAttribute('showNav') && $Site->getAttribute('image_emotion')}
     {fetch template="template/page/pageHeader.html" pageTitle=$pageTitle}
 {/if}
 
