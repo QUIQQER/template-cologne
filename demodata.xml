@@ -112,7 +112,7 @@
                             <attribute name="title">Kontakt</attribute>
                             <attribute name="short">Donec interdum, metus et hendrerit aliquet, dolor diam sagittis ligula, eget egestas libero turpis vel mi. Praesent nec nisl a purus blandit viverra. Duis arcu tortor.</attribute>
                             <attribute name="type">quiqqer/sitetypes:types/contact</attribute>
-                            <attribute name="layout">layout/noSidebarSlim</attribute>
+                            <attribute name="layout">layout/noSidebarThin</attribute>
                             <attribute name="content"><![CDATA[
                                 <p>Haben Sie Fragen, Anregungen oder m&ouml;chten Sie uns einfach eine nette Nachricht schicken? Kein Problem! Benutzen Sie den unten stehenden Kontaktformular oder setzen Sie sich mit uns in direkter Verbindungn. Nutzen Sie dazu unsere Telefonnumer oder E-Mail Adresse.</p>
 
@@ -212,10 +212,8 @@
                     </site>
                 </children>
                 <bricks>
-                    <area type="startpageHeader">
+                    <area type="headerSuffix">
                         <brick identifier="brick.startpageHeader"></brick>
-                    </area>
-                    <area type="startpageContent">
                     </area>
                     <area type="footer">
                         <brick identifier="brick.footer.logoAndSocial">
@@ -263,7 +261,7 @@
             </file>
 
             <!-- categories -->
-            <file path="category/category-main.svg" identifier="categoryMain">
+            <file path="category/category-main.jpg" identifier="categoryMain">
                 <name>category-main</name>
                 <description><![CDATA[{"de":"<p>A beautiful abstract wallpaper for a web page.<\/p>\n"}]]></description>
                 <title><![CDATA[{"de":"Main product category"}]]></title>
@@ -285,7 +283,7 @@
                     <![CDATA[]]>
                 </attribute>
                 <attribute name="areas">
-                    <![CDATA[,startpageHeader,startpageContent,headerSuffix,footerPrefix,footer,]]>
+                    <![CDATA[,contentPrefix,contentSuffix,headerSuffix,footerPrefix,footer,]]>
                 </attribute>
                 <attribute name="content">
                     <![CDATA[
@@ -309,7 +307,7 @@
                     <![CDATA[]]>
                 </attribute>
                 <attribute name="areas">
-                    <![CDATA[,startpageContent,]]>
+                    <![CDATA[,contentPrefix,contentSuffix,]]>
                 </attribute>
                 <attribute name="classes">
                     <![CDATA[]]>
@@ -332,7 +330,7 @@
                     <![CDATA[]]>
                 </attribute>
                 <attribute name="areas">
-                    <![CDATA[,startpageContent,]]>
+                    <![CDATA[,contentPrefix,contentSuffix,]]>
                 </attribute>
                 <attribute name="classes">
                     <![CDATA[["max-w-full","mx-auto"]]]>
@@ -359,7 +357,7 @@
                     <![CDATA[]]>
                 </attribute>
                 <attribute name="areas">
-                    <![CDATA[,startpageContent,]]>
+                    <![CDATA[,contentPrefix,contentSuffix,]]>
                 </attribute>
                 <attribute name="content">
                     <![CDATA[]]>
@@ -372,13 +370,13 @@
                 <attribute name="title">Startpage header</attribute>
                 <attribute name="type">\QUI\PresentationBricks\Controls\WallpaperText</attribute>
                 <attribute name="settings">
-                    <![CDATA[{"classes":[],"width":"","height":"70vh","image-background":"${media:pageBackground}","image-background-fixed":false,"bg-color":"#f5f5f5","content-position":"flex-start","brickFullWidth":true,"navText":"Home","navTarget":false}]]>
+                    <![CDATA[{"classes":[],"width":"","height":"70vh","image-background":"","image-background-fixed":false,"bg-color":"#f5f5f5","content-position":"flex-start","brickFullWidth":true,"navText":"Home","navTarget":false}]]>
                 </attribute>
                 <attribute name="customfields">
                     <![CDATA[]]>
                 </attribute>
                 <attribute name="areas">
-                    <![CDATA[,startpageHeader,]]>
+                    <![CDATA[,headerSuffix,]]>
                 </attribute>
                 <attribute name="content">
                     <![CDATA[
@@ -404,7 +402,7 @@
                     <![CDATA[]]>
                 </attribute>
                 <attribute name="areas">
-                    <![CDATA[,startpageContent,]]>
+                    <![CDATA[,contentPrefix,contentSuffix,]]>
                 </attribute>
                 <attribute name="content">
                     <![CDATA[]]>
