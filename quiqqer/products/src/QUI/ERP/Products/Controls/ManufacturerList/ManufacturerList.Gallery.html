@@ -1,33 +1,39 @@
+{locale group='quiqqer/product-bricks' var='brick.control.categoryBox.viewProduct' assign=viewProductLabel}
 {foreach $manufacturerUsers as $userId}
 <article class="cologne-products-manufacturerList-entry"
-         data-mid="{$userId}"
+         data-mid="{$userId|escape:'html'}"
 >
     {assign var=title value=\QUI\ERP\Products\Handler\Manufacturers::getManufacturerTitle($userId)}
+    {assign var=manufacturerUrl value=\QUI\ERP\Products\Handler\Manufacturers::getManufacturerUrl($userId)}
 
     {strip}
     <div class="cologne-products-manufacturerList-entry-image">
-        <a href="{\QUI\ERP\Products\Handler\Manufacturers::getManufacturerUrl($userId)}" title="{$title|escape:'html'}"
+        <a href="{$manufacturerUrl|escape:'html'}" title="{$title|escape:'html'}"
            class="cologne-products-manufacturerList-entry-image-link">
-            {image image=\QUI\ERP\Products\Handler\Manufacturers::getManufacturerImage($userId) title=$title width=400}
+            {image
+                image=\QUI\ERP\Products\Handler\Manufacturers::getManufacturerImage($userId)
+                title=$title|escape:'html'
+                alt=$title|escape:'html'
+                width=400
+            }
         </a>
     </div>
     <div class="cologne-products-manufacturerList-entry-content">
         <header class="cologne-products-manufacturerList-entry-content-header">
             <h3 class="cologne-products-manufacturerList-entry-content-header-title">
-                {$title}
+                {$title|escape:'html'}
             </h3>
         </header>
 
         <div class="cologne-products-manufacturerList-entry-content-short"></div>
 
         <div class="cologne-products-manufacturerList-entry-content-buttonContainer">
-            <a href="{\QUI\ERP\Products\Handler\Manufacturers::getManufacturerUrl($userId)}" title="{$title|escape:'html'}"
+            <a href="{$manufacturerUrl|escape:'html'}" title="{$title|escape:'html'}"
                class="btn btn-primary btn-outline cologne-products-manufacturerList-entry-content-button">
-                {locale group='quiqqer/product-bricks' var='brick.control.categoryBox.viewProduct'}
+                {$viewProductLabel|escape:'html'}
             </a>
         </div>
     </div>
-    </a>
     {/strip}
 </article>
 {/foreach}
