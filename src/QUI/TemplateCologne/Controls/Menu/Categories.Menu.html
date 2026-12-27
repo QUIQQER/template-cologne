@@ -33,23 +33,26 @@
         {assign var=subChildren value=$Child->getNavigation()}
 
         <li class="categories-menu-list-entry">
-            <a href="{url site=$Child}"
+            {capture assign=categoryUrl}{url site=$Child}{/capture}
+            <a href="{$categoryUrl|escape:'html'}"
                class="categories-menu-list-entry-link
                       {if count($subChildren)}categories-menu-list-entry-link__hasChildren{/if}"
-                title="{$Child->getAttribute('title')}">
+                title="{$Child->getAttribute('title')|escape:'html'}">
                 <span class="categories-menu-list-entry-title">
-                    {$Child->getAttribute('title')}
+                    {$Child->getAttribute('title')|escape:'html'}
                 </span>
                 {if $Child->getAttribute('short') && $showDesc}
                 <p class="categories-menu-list-entry-short">
-                    {$Child->getAttribute('short')}
+                    {$Child->getAttribute('short')|escape:'html'}
                 </p>
                 {/if}
             </a>
 
             {if count($subChildren)}
+                {locale group="quiqqer/template-cologne" var="categoryMenu.button.nextCat.title"
+                        assign=nextCategoryTitle title=$Child->getAttribute('title')}
                 <span class="fa fa-angle-right categories-menu-list-entry-next"
-                    title="{locale group='quiqqer/template-cologne' var='categoryMenu.button.nextCat.title' title=$Child->getAttribute('title')}"></span>
+                    title="{$nextCategoryTitle|escape:'html'}"></span>
                 {include file="`$menuFile`"
                     Site=$Child
                     ActiveSite=$ActiveSite
