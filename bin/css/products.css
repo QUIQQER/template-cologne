@@ -503,9 +503,13 @@
 .quiqqer-products-productList-sort {
     align-items: center;
     border: none !important;
-    display: flex !important;
     margin-bottom: 2em;
     overflow: visible !important;
+}
+
+/* Override Products' inline-block while leaving its inline display: none in control. */
+.quiqqer-products-productList-products .quiqqer-products-productList-sort {
+    display: flex;
 }
 
 .quiqqer-products-productList-sort-sorting .qui-select {
@@ -551,6 +555,12 @@
 @media (max-width: 767px) {
     .quiqqer-products-productList-sort-filter {
         display: none;
+    }
+}
+
+@media (max-width: 500px) {
+    .quiqqer-products-productList-sort-sorting {
+        flex-grow: 1;
     }
 }
 
