@@ -9,6 +9,7 @@
         <div class="grid-children">
             {foreach from=$categories item=Category}
 
+            {capture assign=faqCategoryUrl}{url site=$Category}{/capture}
             {assign var=nextCategoryLevel value=false}
             {if $Category->getAttribute('type') == 'quiqqer/faq:types/list'}
             {assign var=nextCategoryLevel value=true}
@@ -19,17 +20,17 @@
                      itemscope itemtype="http://schema.org/ItemList"
             >
                 <h2 class="control-color">
-                    <a itemprop="mainEntityOfPage" href="{url site=$Category}">
-                        <span itemprop="name">{$Category->getAttribute('title')}</span>
+                    <a itemprop="mainEntityOfPage" href="{$faqCategoryUrl|escape:'html'}">
+                        <span itemprop="name">{$Category->getAttribute('title')|escape:'html'}</span>
                     </a>
                 </h2>
 
                 <div class="content-short">
-                    {$Category->getAttribute('short')}
+                    {$Category->getAttribute('short')|escape:'html'}
                 </div>
 
                 {if !$nextCategoryLevel}
-                    <a itemprop="url" href="{url site=$Category}" class="btn btn-link">
+                    <a itemprop="url" href="{$faqCategoryUrl|escape:'html'}" class="btn btn-link">
                         {locale group="quiqqer/faq" value="more"}
                     </a>
                 {/if}
@@ -43,12 +44,13 @@
                         <li itemscope itemprop="itemListElement" itemtype="http://schema.org/ListItem">
 
                             {if $Faq->getAttribute('type') == 'quiqqer/faq:types/entry'}
-                            <a itemprop="url" href="{url site=$Category}#faq{$Faq->getId()}">
+                            <a itemprop="url" href="{$faqCategoryUrl|escape:'html'}#faq{$Faq->getId()|escape:'html'}">
                             {else}
-                            <a itemprop="url" href="{url site=$Faq}">
+                            {capture assign=faqChildUrl}{url site=$Faq}{/capture}
+                            <a itemprop="url" href="{$faqChildUrl|escape:'html'}">
                             {/if}
                                 <span class="fa fa-file-text-o"></span>
-                                <span itemprop="name">{$Faq->getAttribute('title')}</span>
+                                <span itemprop="name">{$Faq->getAttribute('title')|escape:'html'}</span>
                                 <meta itemprop="position" content="{$position}" />
                                 {assign var=position value=$position+1}
                             </a>

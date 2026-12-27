@@ -13,12 +13,13 @@
              {if $offset}style="--_qui-faq-scrollOffset: var(--qui-faq-scrollOffset, {$offset}px);"{/if}
     >
         {if count($entries)}
+            {capture assign=faqSiteUrl}{url site=$Site}{/capture}
             <ul class="quiqqer-faq-list" id="faqList">
                 {foreach $entries as $Faq}
                     <li>
-                        <a href="{url site=$Site}#faq{$Faq->getId()}">
+                        <a href="{$faqSiteUrl|escape:'html'}#faq{$Faq->getId()|escape:'html'}">
                             <span class="fa fa-file-text-o"></span>
-                            {$Faq->getAttribute('title')}
+                            {$Faq->getAttribute('title')|escape:'html'}
                         </a>
                     </li>
                 {/foreach}
@@ -26,14 +27,14 @@
         {/if}
 
         {foreach $entries as $Faq}
-            <article id="faq{$Faq->getId()}" class="quiqqer-faq__entry">
+            <article id="faq{$Faq->getId()|escape:'html'}" class="quiqqer-faq__entry">
                 <header>
-                    <h2><span class="fa fa-file-text"></span> {$Faq->getAttribute('title')}</h2>
+                    <h2><span class="fa fa-file-text"></span> {$Faq->getAttribute('title')|escape:'html'}</h2>
                 </header>
 
                 {if $Faq->getAttribute('short')}
                     <div class="content-short">
-                        {$Faq->getAttribute('short')|nl2br}
+                        {$Faq->getAttribute('short')|escape:'html'|nl2br}
                     </div>
                 {/if}
 
