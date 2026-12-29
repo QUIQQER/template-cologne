@@ -17,6 +17,10 @@
                         <defaultvalue>60</defaultvalue>
                     </conf>
 
+                    <conf name="typography.contentTablesScrollable">
+                        <type><![CDATA[bool]]></type>
+                        <defaultvalue>0</defaultvalue>
+                    </conf>
                     <!-- currency and language switch -->
                     <conf name="currencyLangSwitch.controlType">
                         <type><![CDATA[string]]></type>
@@ -330,6 +334,18 @@
                                 <description>
                                     <locale group="quiqqer/template-cologne"
                                             var="settings.general.logoHeight.desc"
+                                    />
+                                </description>
+                            </input>
+                            <input conf="templateCologne.settings.typography.contentTablesScrollable" type="checkbox">
+                                <text>
+                                    <locale group="quiqqer/template-cologne"
+                                            var="settings.typography.contentTablesScrollable.title"
+                                    />
+                                </text>
+                                <description>
+                                    <locale group="quiqqer/template-cologne"
+                                            var="settings.typography.contentTablesScrollable.desc"
                                     />
                                 </description>
                             </input>

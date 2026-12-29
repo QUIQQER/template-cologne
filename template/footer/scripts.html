@@ -1,1 +1,4 @@
+{if $Template->getAttribute('contentTablesScrollable') === true}
+<script src="{$Template->getTemplateUrl('bin/javascript/contentTables.js')|escape:'html'}"></script>
+{/if}
 <script src="{$Template->getTemplateUrl('bin/javascript/init.js')}"></script>

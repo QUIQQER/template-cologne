@@ -1636,6 +1636,56 @@ table tr:last-child th {
     background: #f8f8f8;
 }
 
+@scope (.default-content) to (
+    [data-brickid],
+    .quiqqer-brick-footer,
+    [data-qui],
+    table[class*="quiqqer-order-"],
+    table.articles-article,
+    table.articles-sum,
+    table.product-data-more-details-table
+) {
+    .template-table-scroll {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+    }
+
+    .template-table-scroll:where([data-table-scroll-left], [data-table-scroll-right]) {
+        --_fade: var(--scrollable-mask-size, 1.5rem);
+        /* Move the unused part of the gradient outside the visible edge. */
+        --_hideLeft: var(--_fade);
+        --_hideRight: var(--_fade);
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            black var(--_fade),
+            black calc(100% - var(--_fade)),
+            transparent
+        );
+        mask-position: calc(0px - var(--_hideLeft)) 0;
+        mask-size: calc(100% + var(--_hideLeft) + var(--_hideRight)) 100%;
+    }
+
+    .template-table-scroll[data-table-scroll-left] {
+        --_hideLeft: 0px;
+    }
+
+    .template-table-scroll[data-table-scroll-right] {
+        --_hideRight: 0px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .template-table-scroll:where([data-table-scroll-left], [data-table-scroll-right]) {
+            transition: mask-position 0.2s, mask-size 0.2s;
+        }
+    }
+
+    .template-table-scroll:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -2px;
+    }
+}
+
 /*********************/
 /* messages / alerts */
 /*********************/

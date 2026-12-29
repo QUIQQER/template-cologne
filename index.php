@@ -143,6 +143,12 @@ $templateSettings['productPage'] = $productPage;
 $templateSettings['Flags'] = $Flags;
 $templateSettings['LangCurrencySwitch'] = $LangCurrencySwitch;
 $templateSettings['countLanguages'] = \count($Project->getLanguages());
+$templateSettings['contentTablesScrollable'] = in_array(
+    $Project->getConfig('templateCologne.settings.typography.contentTablesScrollable'),
+    [true, 1, '1'],
+    true
+);
+
 $templateSettings['Search'] = new QUI\ERP\Products\Search\Controls\SuggestLazy([
     'globalsearch' => true
 ]);

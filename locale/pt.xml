@@ -237,6 +237,12 @@
         <locale name="settings.general.logoHeight.desc">
             <pt><![CDATA[Altura máxima do logótipo. Nunca ultrapassa a altura do menu.]]></pt>
         </locale>
+        <locale name="settings.typography.contentTablesScrollable.title" context="administration">
+            <pt><![CDATA[Permitir a deslocação horizontal das tabelas no conteúdo editorial]]></pt>
+        </locale>
+        <locale name="settings.typography.contentTablesScrollable.desc" context="administration" html="true">
+            <pt><![CDATA[Para desativar a deslocação numa tabela, adicione a classe <code>no-table-scroll</code> ou o atributo <code>data-qui-disable-table-scroll="1"</code>.]]></pt>
+        </locale>
         <locale name="settings.general.currencyLangSwitch.title">
             <pt><![CDATA[Seleção de idioma e moeda]]></pt>
         </locale>

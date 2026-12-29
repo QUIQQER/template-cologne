@@ -237,6 +237,12 @@
         <locale name="settings.general.logoHeight.desc">
             <en><![CDATA[Maximum logo height. Please note the logo will never be higher than the menu height.]]></en>
         </locale>
+        <locale name="settings.typography.contentTablesScrollable.title" context="administration">
+            <en><![CDATA[Allow horizontal scrolling for tables in editorial content]]></en>
+        </locale>
+        <locale name="settings.typography.contentTablesScrollable.desc" context="administration" html="true">
+            <en><![CDATA[To disable scrolling for a table, add the class <code>no-table-scroll</code> or the attribute <code>data-qui-disable-table-scroll="1"</code> to it.]]></en>
+        </locale>
         <locale name="settings.general.currencyLangSwitch.title">
             <en><![CDATA[Lang and currency select]]></en>
         </locale>

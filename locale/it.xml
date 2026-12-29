@@ -237,6 +237,12 @@
         <locale name="settings.general.logoHeight.desc">
             <it><![CDATA[Altezza massima del logo. Non supererà mai l’altezza del menu.]]></it>
         </locale>
+        <locale name="settings.typography.contentTablesScrollable.title" context="administration">
+            <it><![CDATA[Consentire lo scorrimento orizzontale delle tabelle nei contenuti editoriali]]></it>
+        </locale>
+        <locale name="settings.typography.contentTablesScrollable.desc" context="administration" html="true">
+            <it><![CDATA[Per disattivare lo scorrimento di una tabella, aggiungi la classe <code>no-table-scroll</code> o l’attributo <code>data-qui-disable-table-scroll="1"</code>.]]></it>
+        </locale>
         <locale name="settings.general.currencyLangSwitch.title">
             <it><![CDATA[Selezione di lingua e valuta]]></it>
         </locale>

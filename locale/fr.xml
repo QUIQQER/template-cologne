@@ -237,6 +237,12 @@
         <locale name="settings.general.logoHeight.desc">
             <fr><![CDATA[Hauteur maximale du logo. Elle ne dépassera jamais celle du menu.]]></fr>
         </locale>
+        <locale name="settings.typography.contentTablesScrollable.title" context="administration">
+            <fr><![CDATA[Autoriser le défilement horizontal des tableaux dans le contenu éditorial]]></fr>
+        </locale>
+        <locale name="settings.typography.contentTablesScrollable.desc" context="administration" html="true">
+            <fr><![CDATA[Pour désactiver le défilement sur un tableau, ajoutez-lui la classe <code>no-table-scroll</code> ou l’attribut <code>data-qui-disable-table-scroll="1"</code>.]]></fr>
+        </locale>
         <locale name="settings.general.currencyLangSwitch.title">
             <fr><![CDATA[Sélection de la langue et de la devise]]></fr>
         </locale>
