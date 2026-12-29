@@ -21,10 +21,11 @@
     {/foreach}
     {/if}
 
+    {capture assign=cologneBody}{$Template->getBody()}{/capture}
     {* $productPage manages header, page title and desc by itself *}
     {* $productPage means "quiqqer/products:types/category" or "quiqqer/productsearch:types/search" *}
     {* Template Cologne overrides this 2 site types *}
-    {if !$productPage && ($header == 'beforeContent' || $header == 'hide')}
+    {if $cologneBody|trim !== '' && !$productPage && ($header == 'beforeContent' || $header == 'hide')}
         {if $Site->getAttribute('image_emotion') &&  $header == 'beforeContent' }
         <header class="page-content-header page-content-header-emotion"
                 style="background-image: url('{image src=$Site->getAttribute('image_emotion') width=1160 onlysrc=1 rewrited=1}')"
@@ -54,7 +55,7 @@
         {/if}
     {/if}
 
-    {$Template->getBody()}
+    {$cologneBody}
 
     {if !empty( $suffixContentBricks )}
     {foreach from=$suffixContentBricks item=Brick}
