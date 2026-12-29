@@ -162,7 +162,9 @@ class UtilsBehaviorTest extends TestCase
         $Products->setValue(null, [1003 => $Product]);
 
         $Packages = $this->createMock(PackageManager::class);
-        $Packages->expects($this->once())
+        // StockManager takes precedence over the optional shipping package.
+        $hasStock = class_exists(QUI\ERP\StockManagement\StockManager::class);
+        $Packages->expects($hasStock ? $this->never() : $this->once())
             ->method('isInstalled')
             ->with('quiqqer/shipping')
             ->willReturn(false);
