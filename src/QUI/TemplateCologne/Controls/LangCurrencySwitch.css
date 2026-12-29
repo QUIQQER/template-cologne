@@ -130,6 +130,17 @@
     padding: 5px 0;
 }
 
+.lcs-menu-list-entry-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+/* A child may still load the v2 style.css that dims .current-lang. */
+.lcs-menu-list-entry-link.current-lang[aria-current="true"] {
+    font-weight: 700;
+    opacity: 1;
+}
+
 .lcs-menu-list-entry-link-icon {
     margin-right: 1rem;
 }

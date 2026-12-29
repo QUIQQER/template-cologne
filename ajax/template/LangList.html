@@ -2,20 +2,30 @@
 <ul class="lcs-menu-list">
     {foreach from=$langs item=lang}
     <li class="lcs-menu-list-entry" style="color: #333">
-        {if $Site->existLang($lang)}
-        <a class="lcs-menu-list-entry-link {if $projectLang === $lang}current-lang{/if}" href="{url id=$Site->getId($lang) lang=$lang}">
+        {if $projectLang === $lang}
+        <span class="lcs-menu-list-entry-link current-lang" aria-current="true">
         {else}
-        <a class="lcs-menu-list-entry-link" href="{url id=1 lang=$lang}">
+            {if $Site->existLang($lang)}
+                {capture assign=languageUrl}{url id=$Site->getId($lang) lang=$lang}{/capture}
+            {else}
+                {capture assign=languageUrl}{url id=1 lang=$lang}{/capture}
+            {/if}
+        <a class="lcs-menu-list-entry-link"{if $languageUrl !== ''} href="{$languageUrl|escape:'html'}"{/if}>
         {/if}
 
             <span class="lcs-menu-list-entry-link-icon">
-                <img src="{$path}{$lang}.png"/>
+                <img alt="" src="{$path|escape:'html'}{$lang|escape:'html'}.png"/>
             </span>
             <span class="lcs-menu-list-entry-link-text ">
                 {locale group="quiqqer/core" var="language.$lang"}
             </span>
 
+        {if $projectLang === $lang}
+            <span aria-hidden="true">&#160;✓</span>
+        </span>
+        {else}
         </a>
+        {/if}
     </li>
     {/foreach}
 </ul>

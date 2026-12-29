@@ -1,12 +1,12 @@
 <div class="lcs-button">
     <span class="lcs-button-flag">
-        <img alt="{$imgAltText}" src="{$flagFolderPath}{$projectLang}.png"/>
+        <img alt="{$imgAltText|escape:'html'}" src="{$flagFolderPath|escape:'html'}{$projectLang|escape:'html'}.png"/>
     </span>
 
     {if $currencySwitch}
-    <span class="lcs-button-currency" title="{$DefaultCurrency->getText()}">
-        <span class="lcs-button-currency-sign">{$DefaultCurrency->getSign()}</span>
-        <span class="lcs-button-currency-code text-muted">{$DefaultCurrency->getCode()}</span>
+    <span class="lcs-button-currency" title="{$DefaultCurrency->getText()|escape:'html'}">
+        <span class="lcs-button-currency-sign">{$DefaultCurrency->getSign()|escape:'html':'UTF-8':false}</span>
+        <span class="lcs-button-currency-code text-muted">{$DefaultCurrency->getCode()|escape:'html'}</span>
     </span>
     {/if}
 
