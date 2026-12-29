@@ -25,36 +25,50 @@ window.addEvent('domready', function() {
         /**
          * toTop button
          */
-        if (document.getElements('[href=#top]')) {
-            const toTop = document.getElements('[href=#top]');
-            let buttonVisible = false;
+        // Child footers predating data-name have only the .toTop class.
+        const toTop = document.querySelector('a[data-name="toTop"][href="#top"]') ||
+            document.querySelector('a.toTop[href="#top"]');
+        if (toTop) {
+            let buttonVisible;
 
-            // show on load after 1s delay
-            if (QUI.getScroll().y > 300) {
-                toTop.addClass('toTop__show');
-                buttonVisible = true;
+            function updateToTop() {
+                const visible = QUI.getScroll().y > 300;
+                if (buttonVisible === visible) {
+                    return;
+                }
+
+                buttonVisible = visible;
+                if (!visible && document.activeElement === toTop) {
+                    toTop.blur();
+                }
+                toTop.classList.toggle('toTop__show', visible);
+                toTop.setAttribute('aria-hidden', String(!visible));
+                if (visible) {
+                    toTop.removeAttribute('tabindex');
+                } else {
+                    toTop.setAttribute('tabindex', '-1');
+                }
             }
 
-            // show button toTop after scrolling down
-            QUI.addEvent('scroll', function() {
-                if (QUI.getScroll().y > 300) {
-                    if (!buttonVisible) {
-                        toTop.addClass('toTop__show');
-                        buttonVisible = true;
-                    }
+            updateToTop();
+            QUI.addEvent('scroll', updateToTop);
+            toTop.addEventListener('click', function(event) {
+                const target = toTop.getAttribute('target');
+                if (
+                    event.defaultPrevented ||
+                    event.button !== 0 ||
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    event.shiftKey ||
+                    event.altKey ||
+                    toTop.getAttribute('data-qui-disableTemplateScroll') === '1' ||
+                    toTop.hasAttribute('download') ||
+                    (target && target.toLowerCase() !== '_self')
+                ) {
                     return;
                 }
 
-                if (!buttonVisible) {
-                    return;
-                }
-                toTop.removeClass('toTop__show');
-                buttonVisible = false;
-            });
-
-            // scroll to top
-            toTop.addEvent('click', function(event) {
-                event.stop();
+                event.preventDefault();
                 Motion.scroll(window, 0);
             });
         }
