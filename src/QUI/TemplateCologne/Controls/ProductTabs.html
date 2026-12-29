@@ -1,0 +1,65 @@
+<div class="product-data-more" data-qui="package/quiqqer/template-cologne/bin/javascript/controls/ProductTabs">
+    {locale group="quiqqer/bricks" var="controls.pagination.back" assign="previousLabel"}
+    {locale group="quiqqer/bricks" var="controls.pagination.next" assign="nextLabel"}
+    <button type="button" class="product-data-more-prev btn-link-dark" data-name="previous" style="padding: 0"
+            aria-label="{$previousLabel|escape:'html'}">
+        <span class="fa fa-angle-left" aria-hidden="true"></span>
+    </button>
+    <div class="product-data-more-tabsContainer">
+        <div class="product-data-more-tabs" role="tablist" data-name="tabs"
+             aria-label="{$tabListLabel|escape:'html'}">
+            {foreach $tabs as $key => $tab}
+            <button type="button" class="product-data-more-tabs-tab btn-link-dark{if $tab@first} active{/if}"
+                    role="tab" data-name="tab"
+                    id="{$prefix|escape:'html'}-tab{$key|escape:'html'}"
+                    aria-controls="{$prefix|escape:'html'}-panel{$key|escape:'html'}"
+                    aria-selected="{if $tab@first}true{else}false{/if}"
+                    tabindex="{if $tab@first}0{else}-1{/if}">
+                {$tab.title|escape:'html'}
+            </button>
+            {/foreach}
+        </div>
+    </div>
+    <button type="button" class="product-data-more-next btn-link-dark" data-name="next" style="padding: 0"
+            aria-label="{$nextLabel|escape:'html'}">
+        <span class="fa fa-angle-right" aria-hidden="true"></span>
+    </button>
+
+    <div class="product-data-more-sheets" data-name="panels">
+        {foreach $tabs as $key => $tab}
+        <section class="product-data-more-sheet{if $tab.editorial} default-content{/if}{if !$tab@first} hide{/if}"
+                 role="tabpanel" data-name="panel"
+                 id="{$prefix|escape:'html'}-panel{$key|escape:'html'}"
+                 aria-labelledby="{$prefix|escape:'html'}-tab{$key|escape:'html'}"
+                 aria-hidden="{if $tab@first}false{else}true{/if}"
+                 tabindex="{if $tab@first}0{else}-1{/if}">
+            {if $key == 'Description'}
+            {$content}
+            {elseif $key == 'Details'}
+            <table class="product-data-more-details-table">
+                {foreach $details as $Field}
+                <tr>
+                    <td>
+                        {if !empty($Field->getValue()) || is_numeric($Field->getValue())}
+                        {$Field->getValueView()->create()}
+                        {else}
+                        <div class="quiqqer-product-field-title">
+                            {$Field->getTitle()|escape:'html'}
+                        </div>
+                        <div class="quiqqer-product-field-value">---</div>
+                        {/if}
+                    </td>
+                </tr>
+                {/foreach}
+            </table>
+            {elseif $key == 'Files'}
+            {$Files->create()}
+            {elseif $tab.localizedZero}
+            0
+            {else}
+            {control control="QUI\ERP\Products\Controls\Products\ProductFieldDetails" Field=$tab.Field Product=$Product}
+            {/if}
+        </section>
+        {/foreach}
+    </div>
+</div>

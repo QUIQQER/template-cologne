@@ -1338,17 +1338,43 @@ article .product-data-more {
     width: auto;
 }
 
-li.product-data-more-tabs-tab {
+li.product-data-more-tabs-tab,
+button.product-data-more-tabs-tab {
     background: #fff;
     border-color: transparent;
     margin-bottom: -1px;
-    outline: none;
 }
 
-li.product-data-more-tabs-tab.active {
+button.product-data-more-tabs-tab {
+    border-radius: 0;
+    color: inherit;
+}
+
+li.product-data-more-tabs-tab.active,
+button.product-data-more-tabs-tab.active {
     border: 1px solid #ddd;
     border-bottom-color: #fff;
     color: inherit;
+}
+
+.product-data-more button.product-data-more-tabs-tab.active {
+    color: var(--qui-colors-text, #333);
+}
+
+button.product-data-more-prev,
+button.product-data-more-next {
+    background: none;
+    border: 0;
+    color: inherit;
+    padding: 0;
+}
+
+.product-data-more button.product-data-more-tabs-tab:focus-visible,
+.product-data-more button.product-data-more-prev:focus-visible,
+.product-data-more button.product-data-more-next:focus-visible,
+.product-data-more-sheet:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
 }
 
 .product-data-more-tabs-tab a {
