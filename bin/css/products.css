@@ -405,6 +405,34 @@
 /***********************/
 /* product list filter */
 /***********************/
+/* Keep the toolbar's own colors and spacing when using native buttons. */
+.quiqqer-products-productList-sort-filter > button.button,
+button.quiqqer-products-productList-sort-filter-mobile,
+.quiqqer-products-productList-sort-display > button.button,
+button.quiqqer-products-productList-resultInfo-clearbtn {
+    background-color: transparent;
+    color: inherit;
+    font-size: inherit;
+}
+
+.quiqqer-products-productList-sort-filter > button.button,
+button.quiqqer-products-productList-resultInfo-clearbtn {
+    display: block;
+}
+
+button.quiqqer-products-productList-resultInfo-clearbtn {
+    border: none;
+    line-height: inherit;
+}
+
+.quiqqer-products-productList-sort-filter > button.button:focus-visible,
+button.quiqqer-products-productList-sort-filter-mobile:focus-visible,
+.quiqqer-products-productList-sort-display > button.button:focus-visible,
+button.quiqqer-products-productList-resultInfo-clearbtn:focus-visible {
+    outline: 2px solid var(--qui-colors-focus-ring, #174f91);
+    outline-offset: 3px;
+}
+
 .quiqqer-products-productList-fl {
     border-bottom: none !important;
     display: flex !important;

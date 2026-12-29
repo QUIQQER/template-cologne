@@ -36,19 +36,21 @@
             {locale group="quiqqer/products" var="category.control.productlist.javascript"}
         </noscript>
 
+        {locale group="quiqqer/products" var="category.control.productlist.filter" assign=filterLabel}
         {if $this->getAttribute('showFilter') && !empty($filter)}
         <div class="quiqqer-products-productList-sort-filter" style="display: none">
-            <div class="button">
-                <span class="fa fa-filter"></span>
-                <span>{locale group="quiqqer/products" var="category.control.productlist.filter"}</span>
-                <span class="fa fa-angle-down quiqqer-products-productList-sort-filter-opener"></span>
-            </div>
+            <button type="button" class="button">
+                <span class="fa fa-filter" aria-hidden="true"></span>
+                <span>{$filterLabel|escape:'html'}</span>
+                <span class="fa fa-angle-down quiqqer-products-productList-sort-filter-opener" aria-hidden="true"></span>
+            </button>
         </div>
         {/if}
         {if !empty($filter) || $this->getAttribute('forceMobileFilter')}
-        <div class="quiqqer-products-productList-sort-filter-mobile button">
-            <span class="fa fa-filter"></span>
-        </div>
+        <button type="button" class="quiqqer-products-productList-sort-filter-mobile button"
+                aria-label="{$filterLabel|escape:'html'}">
+            <span class="fa fa-filter" aria-hidden="true"></span>
+        </button>
         {/if}
         <div class="quiqqer-products-productList-sort-sorting" style="display: none">
             <label>
@@ -61,15 +63,18 @@
             </label>
         </div>
         <div class="quiqqer-products-productList-sort-display" style="display: none">
-            <span class="fa fa-th button quiqqer-products-productList-sort-display-gallery"
-                  data-tooltip="{locale group='quiqqer/products' var='category.control.productlist.view.gallery'}"
-            ></span>
-            <span class="fa fa-list-ul button quiqqer-products-productList-sort-display-details"
-                  data-tooltip="{locale group='quiqqer/products' var='category.control.productlist.view.details'}"
-            ></span>
-            <span class="fa fa-align-justify button quiqqer-products-productList-sort-display-list"
-                  data-tooltip="{locale group='quiqqer/products' var='category.control.productlist.view.list'}"
-            ></span>
+            {locale group="quiqqer/products" var="category.control.productlist.view.gallery" assign=viewGallery}
+            <button type="button" class="fa fa-th button quiqqer-products-productList-sort-display-gallery"
+                    aria-label="{$viewGallery|escape:'html'}"
+                    data-tooltip="{$viewGallery|escape:'html'}"></button>
+            {locale group="quiqqer/products" var="category.control.productlist.view.details" assign=viewDetails}
+            <button type="button" class="fa fa-list-ul button quiqqer-products-productList-sort-display-details"
+                    aria-label="{$viewDetails|escape:'html'}"
+                    data-tooltip="{$viewDetails|escape:'html'}"></button>
+            {locale group="quiqqer/products" var="category.control.productlist.view.list" assign=viewList}
+            <button type="button" class="fa fa-align-justify button quiqqer-products-productList-sort-display-list"
+                    aria-label="{$viewList|escape:'html'}"
+                    data-tooltip="{$viewList|escape:'html'}"></button>
         </div>
     </div>
 
@@ -92,14 +97,12 @@
             <div class="quiqqer-products-productList-resultInfo-text text-muted">
                 {locale group="quiqqer/products" var="product.list.result.count" count=$count}
             </div>
-            <div class="button quiqqer-products-productList-resultInfo-clearbtn"
-                 style="opacity: 0; display: none"
-            >
-                <span class="fa fa-remove"></span>
-                <span>
-                    {locale group="quiqqer/products" var="category.control.productlist.clearFilter"}
-                </span>
-            </div>
+            {locale group="quiqqer/products" var="category.control.productlist.clearFilter" assign=clearFilterLabel}
+            <button type="button" class="button quiqqer-products-productList-resultInfo-clearbtn"
+                    style="opacity: 0; display: none">
+                <span class="fa fa-remove" aria-hidden="true"></span>
+                <span>{$clearFilterLabel|escape:'html'}</span>
+            </button>
         </div>
     </div>
     {else}
