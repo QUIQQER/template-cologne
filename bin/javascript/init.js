@@ -1,6 +1,24 @@
 window.addEvent('domready', function() {
     'use strict';
 
+    const initialHash = window.location.hash;
+    const inputEvents = ['pointerdown', 'wheel', 'keydown', 'hashchange', 'popstate'];
+    let initialScrollCancelled = false;
+
+    function cancelInitialScroll() {
+        initialScrollCancelled = true;
+        for (const name of inputEvents) {
+            window.removeEventListener(name, cancelInitialScroll, true);
+        }
+    }
+
+    // Observe input while QUI loads and until the first frame after load.
+    if (initialHash && initialHash !== '#top') {
+        for (const name of inputEvents) {
+            window.addEventListener(name, cancelInitialScroll, {capture: true, passive: true});
+        }
+    }
+
     require([
         'qui/QUI',
         'qui/utils/System',
@@ -11,14 +29,14 @@ window.addEvent('domready', function() {
         QUI.setAttribute('control-loader-type', 'fa-circle-o-notch');
 
         initMobileMenu();
-        initScrollToAnchor();
 
         if (QUISystemUtils.iOSversion()) {
             document.body.classList.add('iosFix');
         }
 
+        let revealCategoryTarget;
         if (document.body.hasClass('type-quiqqer-products-types-category')) {
-            initExpandCategoryContent();
+            revealCategoryTarget = initExpandCategoryContent();
             setSidebarPosition();
         }
 
@@ -74,6 +92,7 @@ window.addEvent('domready', function() {
         }
 
         const Header = document.getElement('.cologne-header');
+        initScrollToAnchor(document.querySelector('[data-name="main-menu"]') || Header, revealCategoryTarget);
 
 
         /**
@@ -404,26 +423,39 @@ window.addEvent('domready', function() {
             const Body = document.getElement('.quiqqer-category-content-inner-body');
             const Bg = document.getElement('.quiqqer-category-content-inner-body__bg');
 
-            if (!ButtonContainer || !Wrapper || !Body) {
+            if (!Wrapper) {
                 return;
             }
 
-            const Button = ButtonContainer.getElement('button');
-            const realHeight = Body.getSize().y;
-
-            if (!Button) {
-                return;
-            }
-
-            if (Wrapper.getSize().y >= realHeight) {
-                // content is small, no button needed
-                Wrapper.setStyle('max-height', null);
-                Button.destroy();
-
-                if (Bg) {
-                    Bg.destroy();
+            const Button = Body && ButtonContainer?.querySelector('button');
+            let showTimer;
+            function revealTarget(Target) {
+                if (!Wrapper.contains(Target)) {
+                    return;
                 }
 
+                clearTimeout(showTimer);
+                Motion.cancel(Wrapper);
+                Wrapper.style.maxHeight = '';
+                if (Button) {
+                    Motion.cancel(Button);
+                    Motion.cancel(ButtonContainer);
+                    ButtonContainer.remove();
+                }
+
+                if (Bg) {
+                    Motion.cancel(Bg);
+                    Bg.remove();
+                }
+            }
+
+            // A child template may supply its own category action.
+            if (!Button) {
+                return revealTarget;
+            }
+
+            if (Body.offsetHeight <= Wrapper.offsetHeight) {
+                revealTarget(Wrapper);
                 return;
             }
 
@@ -438,16 +470,18 @@ window.addEvent('domready', function() {
             }
 
             if (Motion.allowed()) {
-                setTimeout(showButton, 500);
+                showTimer = setTimeout(showButton, 500);
             } else {
                 showButton();
             }
 
-            Button.addEvent('click', function(event) {
-                event.stop();
+            Button.addEventListener('click', function(event) {
+                event.preventDefault();
+                event.stopPropagation();
+                clearTimeout(showTimer);
 
                 Motion.animate(Wrapper, {
-                    maxHeight: realHeight + 'px'
+                    maxHeight: Body.offsetHeight + 'px'
                 }, {
                     callback: function() {
                         Motion.animate(ButtonContainer, {
@@ -455,7 +489,7 @@ window.addEvent('domready', function() {
                         }, {
                             duration: 200,
                             callback: function() {
-                                ButtonContainer.destroy();
+                                ButtonContainer.remove();
                             }
                         });
 
@@ -465,15 +499,17 @@ window.addEvent('domready', function() {
                             }, {
                                 duration: 200,
                                 callback: function() {
-                                    Bg.destroy();
+                                    Bg.remove();
                                 }
                             });
                         }
 
-                        Wrapper.setStyle('maxHeight', null);
+                        Wrapper.style.maxHeight = '';
                     }
                 });
-            });
+            }, {once: true});
+
+            return revealTarget;
         }
 
         /**
@@ -495,40 +531,80 @@ window.addEvent('domready', function() {
             }
         }
 
+        function focusTarget(Target, focusRedirected) {
+            // A child can keep the SlideOut panel locked, including both footer links.
+            if (typeof Target.focus !== 'function' || Target.closest?.('[inert]')) {
+                return;
+            }
+
+            Target.focus({preventScroll: true});
+            if (
+                document.activeElement === Target ||
+                Target.hasAttribute('tabindex') ||
+                Target.closest?.('[inert]') ||
+                focusRedirected?.()
+            ) {
+                return;
+            }
+
+            Target.setAttribute('tabindex', '-1');
+            Target.addEventListener('blur', function() {
+                if (Target.getAttribute('tabindex') === '-1') {
+                    Target.removeAttribute('tabindex');
+                }
+            }, {once: true});
+            Target.focus({preventScroll: true});
+        }
+
         /**
          * Scroll same-page links automatically. Keep scrollToLink and data-qui-target
          * for existing controls; data-qui-offset overrides the measured menu height.
          */
-        function initScrollToAnchor()
+        function initScrollToAnchor(Menu, revealCategoryTarget)
         {
-            const Menu = document.querySelector('[data-name="main-menu"]');
-            let initialScrollCancelled = false;
-
-            function cancelInitialScroll() {
-                initialScrollCancelled = true;
-            }
-
-            function getHashTarget(hash) {
-                if (!hash || hash === '#') {
-                    return null;
-                }
-
+            function getAnchorTarget(hash, selector) {
                 try {
-                    return document.getElementById(decodeURIComponent(hash.substring(1)));
+                    if (selector) {
+                        return document.querySelector(selector);
+                    }
+                    if (!hash || hash === '#') {
+                        return null;
+                    }
+
+                    const id = decodeURIComponent(hash.substring(1));
+                    const exact = document.getElementById(id);
+                    if (exact || !id.startsWith('go_')) {
+                        return exact;
+                    }
+                    return document.getElementById(id.slice(3));
                 } catch (error) {
                     return null;
                 }
             }
 
+            // A child const can follow the head script. Preserve an explicit window override.
+            const usingDefault = typeof COLOGNE_DEFAULT_SCROLL_OFFSET === 'number' &&
+                window.SCROLL_OFFSET === COLOGNE_DEFAULT_SCROLL_OFFSET;
+            if (
+                typeof SCROLL_OFFSET !== 'undefined' &&
+                SCROLL_OFFSET !== null &&
+                (usingDefault || window.SCROLL_OFFSET == null)
+            ) {
+                window.SCROLL_OFFSET = SCROLL_OFFSET;
+            }
+
             function getOffset(Target, Link) {
                 const offsets = [
                     Link ? Link.getAttribute('data-qui-offset') : null,
-                    Target.getAttribute('data-qui-offset'),
+                    Target?.getAttribute('data-qui-offset'),
                     window.SCROLL_OFFSET
                 ];
 
                 for (const value of offsets) {
-                    if (value === null || typeof value === 'undefined' || String(value).trim() === '') {
+                    if (
+                        typeof value !== 'number' &&
+                        (typeof value !== 'string' || !value.trim())
+                    ) {
                         continue;
                     }
 
@@ -546,27 +622,99 @@ window.addEvent('domready', function() {
                 return menuHeight > 0 ? menuHeight + 20 : 0;
             }
 
-            function scrollToTarget(Target, Link, smooth) {
-                const top = Target.getBoundingClientRect().top + window.scrollY - getOffset(Target, Link);
+            const closingClass = 'quiqqer-accordion-item--closing';
 
-                if (typeof Target.focus === 'function') {
-                    Target.focus({preventScroll: true});
+            function revealAccordionTarget(Target) {
+                const selector = 'details[data-name="item"]';
 
-                    if (document.activeElement !== Target && !Target.hasAttribute('tabindex')) {
-                        Target.setAttribute('tabindex', '-1');
-                        Target.addEventListener('blur', function() {
-                            if (Target.getAttribute('tabindex') === '-1') {
-                                Target.removeAttribute('tabindex');
+                // pushState and repeat clicks don't fire hashchange. Use the same native
+                // state as Bricks, without openFromHash's additional scrollIntoView.
+                for (let item = Target.closest?.(selector); item; item = item.parentElement?.closest(selector)) {
+                    const accordion = item.closest('[data-qui]');
+                    if (accordion?.dataset.qui !== 'package/quiqqer/bricks/bin/Controls/Accordion') {
+                        continue;
+                    }
+
+                    // Bricks clears open only at the end of the collapse animation.
+                    if (item.classList?.contains(closingClass)) {
+                        return item;
+                    }
+                    if (item.open) {
+                        continue;
+                    }
+
+                    const id = accordion.dataset.quiid;
+                    const control = id && QUI.Controls.getById(id);
+                    const stayOpen = control
+                        ? control.getAttribute('stayopen')
+                        : accordion.hasAttribute('data-qui-options-stayopen');
+
+                    if (stayOpen === false) {
+                        for (const other of accordion.querySelectorAll(selector + '[open]')) {
+                            if (other.closest('[data-qui]') === accordion) {
+                                other.open = false;
                             }
-                        }, {once: true});
-                        Target.focus({preventScroll: true});
+                        }
+                    }
+                    item.open = true;
+                }
+            }
+
+            function revealNativeDetails(Target) {
+                const controls = '[data-qui], [data-brickid], .quiqqer-brick-footer';
+
+                for (let node = Target.parentElement; node; node = node.parentElement) {
+                    if (node.tagName !== 'DETAILS' || node.open) {
+                        continue;
+                    }
+
+                    // A control can contain an editorial field as well as its own disclosures.
+                    const owner = node.closest(controls + ', .default-content');
+                    if (!owner?.matches(controls)) {
+                        node.open = true;
                     }
                 }
+            }
 
+            function scrollToTarget(Target, Link, smooth) {
+                const closing = revealAccordionTarget(Target);
+                if (closing) {
+                    const events = [...inputEvents, 'click'];
+                    const options = {capture: true, passive: true};
+                    const observer = new MutationObserver(() => {
+                        if (closing.classList.contains(closingClass)) {
+                            return;
+                        }
+
+                        cancel();
+                        if (Target.isConnected) {
+                            scrollToTarget(Target, Link, smooth);
+                        }
+                    });
+
+                    function cancel() {
+                        observer.disconnect();
+                        for (const name of events) {
+                            window.removeEventListener(name, cancel, options);
+                        }
+                    }
+
+                    observer.observe(closing, {attributes: true, attributeFilter: ['class']});
+                    for (const name of events) {
+                        window.addEventListener(name, cancel, options);
+                    }
+                    return;
+                }
+
+                revealNativeDetails(Target);
+                revealCategoryTarget?.(Target);
+                const top = Target.getBoundingClientRect().top + window.scrollY - getOffset(Target, Link);
+
+                focusTarget(Target);
                 Motion.scroll(window, Math.max(0, top), smooth);
             }
 
-            document.addEventListener('click', function(event) {
+            function handleAnchor(event) {
                 if (
                     event.defaultPrevented ||
                     event.button !== 0 ||
@@ -609,18 +757,16 @@ window.addEvent('domready', function() {
                         return;
                     }
                 }
-
-                let Target = url ? getHashTarget(url.hash) : null;
-                const selector = Link.getAttribute('data-qui-target');
-
-                if (Link.classList.contains('scrollToLink') && selector) {
-                    try {
-                        Target = document.querySelector(selector);
-                    } catch (error) {
+                const selector = Link.classList.contains('scrollToLink') && Link.getAttribute('data-qui-target');
+                if (url?.hash === '#top') {
+                    if (!selector) {
                         return;
                     }
+                    // Legacy scrollToLink controls may use #top as a placeholder.
+                    url = null;
                 }
 
+                const Target = getAnchorTarget(url?.hash, selector);
                 if (!Target) {
                     return;
                 }
@@ -633,44 +779,36 @@ window.addEvent('domready', function() {
                 }
 
                 scrollToTarget(Target, Link, true);
-            });
+                return true;
+            }
+
+            document.addEventListener('click', handleAnchor);
 
             function scrollToInitialHash() {
-                for (const eventName of ['pointerdown', 'wheel', 'keydown']) {
-                    window.removeEventListener(eventName, cancelInitialScroll);
-                }
-
                 const navigation = performance.getEntriesByType('navigation')[0];
+                const shouldScroll = !initialScrollCancelled &&
+                    window.location.hash === initialHash &&
+                    (!navigation || navigation.type === 'navigate');
 
-                // Reload and back/forward navigation keep the browser's saved position.
-                if (initialScrollCancelled || (navigation && navigation.type !== 'navigate')) {
-                    return;
-                }
-
-                const Target = getHashTarget(window.location.hash);
-
-                if (Target) {
-                    window.requestAnimationFrame(function() {
-                        if (!initialScrollCancelled) {
-                            scrollToTarget(Target, null, false);
-                        }
-                    });
+                cancelInitialScroll();
+                if (shouldScroll) {
+                    const target = getAnchorTarget(initialHash);
+                    if (target) {
+                        scrollToTarget(target, null, false);
+                    }
                 }
             }
 
-            if (!window.location.hash) {
-                return;
-            }
-
-            if (document.readyState === 'complete') {
-                scrollToInitialHash();
-            } else {
-                for (const eventName of ['pointerdown', 'wheel', 'keydown']) {
-                    window.addEventListener(eventName, cancelInitialScroll, {passive: true, once: true});
+            if (initialHash && initialHash !== '#top' && !initialScrollCancelled) {
+                const schedule = () => window.requestAnimationFrame(scrollToInitialHash);
+                if (document.readyState === 'complete') {
+                    schedule();
+                } else {
+                    window.addEventListener('load', schedule, {once: true});
                 }
-
-                window.addEventListener('load', scrollToInitialHash, {once: true});
             }
+
+            return handleAnchor;
         }
 
         // end region functions
