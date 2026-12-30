@@ -1640,6 +1640,11 @@ table tr:last-child th {
     table.articles-sum,
     table.product-data-more-details-table
 ) {
+    video {
+        max-width: 100%;
+        height: auto;
+    }
+
     .template-table-scroll {
         overflow-x: auto;
         overscroll-behavior-x: contain;
