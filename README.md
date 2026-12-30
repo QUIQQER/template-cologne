@@ -16,6 +16,11 @@ navigation, language and currency controls, and predefined footer content.
 - Optional predefined footer with legal links, featured products, and payments
 - Smooth scrolling for page anchors
 
+## Upgrading a child template
+
+Follow the [Cologne 2 to 3 migration guide](docs/child-template-upgrade.md)
+to review overrides, check product tabs and dark themes, and verify rollback.
+
 ## Installation
 
 Install the package through the QUIQQER package manager or Composer:
