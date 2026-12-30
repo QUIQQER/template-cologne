@@ -160,7 +160,7 @@ class Utils
             case 'layout/rightSidebar':
                 $header = $Project->getConfig('templateCologne.settings.headerRightSidebar');
                 $pageTitle = $Project->getConfig('templateCologne.settings.pageTitleRightSidebar');
-                $pageShortDesc = $Project->getConfig('templateCologne.settings.shortDescLeftSidebar');
+                $pageShortDesc = $Project->getConfig('templateCologne.settings.shortDescRightSidebar');
                 $showBreadcrumb = $Project->getConfig('templateCologne.settings.showBreadcrumbRightSidebar');
                 $siteType = 'layout-right-sidebar';
                 break;
@@ -168,7 +168,7 @@ class Utils
             case 'layout/leftSidebar':
                 $header = $Project->getConfig('templateCologne.settings.headerLeftSidebar');
                 $pageTitle = $Project->getConfig('templateCologne.settings.pageTitleLeftSidebar');
-                $pageShortDesc = $Project->getConfig('templateCologne.settings.shortDescRightSidebar');
+                $pageShortDesc = $Project->getConfig('templateCologne.settings.shortDescLeftSidebar');
                 $showBreadcrumb = $Project->getConfig('templateCologne.settings.showBreadcrumbLeftSidebar');
                 $siteType = 'layout-left-sidebar';
                 break;

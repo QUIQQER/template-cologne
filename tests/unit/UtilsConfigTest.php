@@ -53,6 +53,21 @@ class UtilsConfigTest extends TestCase
         self::assertStringContainsString('max-width: 900px', $config['settingsCSS']);
     }
 
+    public function testEachSidebarInheritsItsOwnShortDescriptionSetting(): void
+    {
+        $settings = [
+            'templateCologne.settings.shortDescLeftSidebar' => true,
+            'templateCologne.settings.shortDescRightSidebar' => false
+        ];
+        $attributes = ['templateCologne.pageDesc' => 'default'];
+
+        $left = $this->getConfig('layout/leftSidebar', $settings, $attributes);
+        $right = $this->getConfig('layout/rightSidebar', $settings, $attributes);
+
+        self::assertTrue($left['settings.pageShortDesc']);
+        self::assertFalse($right['settings.pageShortDesc']);
+    }
+
     /**
      * @return iterable<string, array{string, bool, bool, bool, bool}>
      */
@@ -225,11 +240,11 @@ class UtilsConfigTest extends TestCase
             'templateCologne.settings.showBreadcrumbNoSidebarThin' => true,
             'templateCologne.settings.headerRightSidebar' => 'beforeContent',
             'templateCologne.settings.pageTitleRightSidebar' => 'header',
-            'templateCologne.settings.shortDescLeftSidebar' => true,
+            'templateCologne.settings.shortDescRightSidebar' => true,
             'templateCologne.settings.showBreadcrumbRightSidebar' => true,
             'templateCologne.settings.headerLeftSidebar' => 'beforeContent',
             'templateCologne.settings.pageTitleLeftSidebar' => 'header',
-            'templateCologne.settings.shortDescRightSidebar' => true,
+            'templateCologne.settings.shortDescLeftSidebar' => true,
             'templateCologne.settings.showBreadcrumbLeftSidebar' => true,
             'templateCologne.settings.basketAction' => 'invalid-action',
             'mobileMenu.settings.breakPoint' => 900,
