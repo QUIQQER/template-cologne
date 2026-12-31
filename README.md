@@ -95,9 +95,8 @@ composer test
 
 The checks include PHPStan at level 8, PHPCS with PSR-12, and PHPUnit.
 
-Template events are available around the main header, navigation, page, and
-footer regions. Their names are defined in `index.html` and the partial
-templates. Package-specific development notes are documented in
+See [template events](docs/template-events.md) for hook order, optional
+sections and listener registration. Package-specific development notes are documented in
 [`ECOMMERCE-dev.md`](ECOMMERCE-dev.md).
 
 ## Contributing
