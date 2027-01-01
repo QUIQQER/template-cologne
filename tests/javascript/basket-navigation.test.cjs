@@ -125,7 +125,19 @@ test('parallel clicks share a request and return the resolved destination', asyn
     assert.deepEqual(f.messages, []);
 });
 
-for (const failure of ['missing destination', 'network error']) {
+test('mobile and desktop requests retain separate destinations across a viewport change', async () => {
+    const f = fixture();
+    const desktop = f.navigation.getNavigationUrl(false);
+    const mobile = f.navigation.getNavigationUrl(true);
+    assert.deepEqual(f.requests.map(r => r.options.mobile), ['0', '1']);
+    f.requests[1].resolve('/order');
+    assert.equal(await mobile, '/order');
+    assert.equal(f.navigation.getNavigationUrl(false), desktop);
+    f.requests[0].resolve('/cart');
+    assert.equal(await desktop, '/cart');
+});
+
+for (const failure of ['missing destination', 'network error', 'cancelled']) {
     test(`${failure} shows one message, resolves without navigation and allows retry`, async () => {
         const f = fixture();
         const first = f.navigation.getNavigationUrl(false);
@@ -133,6 +145,7 @@ for (const failure of ['missing destination', 'network error']) {
         const request = f.requests[0];
         assert.equal(request.options.showError, false);
         if (failure === 'network error') request.options.onError(new Error('offline'));
+        else if (failure === 'cancelled') request.options.onCancel();
         else request.resolve(null);
         assert.deepEqual(await Promise.all([first, second]), [null, null]);
         assert.deepEqual(f.messages, ['basket.navigation.unavailable']);

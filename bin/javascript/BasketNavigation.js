@@ -8,19 +8,21 @@ define('package/quiqqer/template-cologne/bin/javascript/BasketNavigation', [
 ], function(QUI, QUIAjax, QUILocale) {
     'use strict';
 
-    let pending = null;
+    const pending = {mobile: null, desktop: null};
 
     const getNavigationUrl = function(mobile) {
-        if (pending) {
-            return pending;
+        const device = mobile ? 'mobile' : 'desktop';
+        if (pending[device]) {
+            return pending[device];
         }
 
-        pending = new Promise(function(resolve, reject) {
+        pending[device] = new Promise(function(resolve, reject) {
             QUIAjax.get('package_quiqqer_template-cologne_ajax_getNavigationUrl', resolve, {
                 'package': 'quiqqer/template-cologne',
                 mobile: mobile ? '1' : '0',
                 showError: false,
-                onError: reject
+                onError: reject,
+                onCancel: reject
             });
         }).then(function(url) {
             if (typeof url !== 'string' || !url) {
@@ -34,10 +36,10 @@ define('package/quiqqer/template-cologne/bin/javascript/BasketNavigation', [
                 return null;
             });
         }).finally(function() {
-            pending = null;
+            pending[device] = null;
         });
 
-        return pending;
+        return pending[device];
     };
 
     return {
