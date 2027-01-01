@@ -16,7 +16,9 @@ define('package/quiqqer/template-cologne/bin/javascript/BasketNavigation', [
             return pending[device];
         }
 
+        let timer;
         pending[device] = new Promise(function(resolve, reject) {
+            timer = setTimeout(() => reject(new Error('Basket navigation timed out')), 30000);
             QUIAjax.get('package_quiqqer_template-cologne_ajax_getNavigationUrl', resolve, {
                 'package': 'quiqqer/template-cologne',
                 mobile: mobile ? '1' : '0',
@@ -31,11 +33,14 @@ define('package/quiqqer/template-cologne/bin/javascript/BasketNavigation', [
 
             return url;
         }).catch(function() {
-            return QUI.getMessageHandler().then(function(Messages) {
+            QUI.getMessageHandler().then(function(Messages) {
                 Messages.addAttention(QUILocale.get('quiqqer/template-cologne', 'basket.navigation.unavailable'));
-                return null;
+            }).catch(function(error) {
+                console.error('Basket navigation message unavailable', error);
             });
+            return null;
         }).finally(function() {
+            clearTimeout(timer);
             pending[device] = null;
         });
 

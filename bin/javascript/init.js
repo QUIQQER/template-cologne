@@ -281,15 +281,27 @@ window.addEvent('domready', function() {
         /**
          * Basket
          */
+        function isOrderPage() {
+            return [
+                'quiqqer/order:types/orderingProcess',
+                'quiqqer/order:types/shoppingCart',
+                'quiqqer/order-simple-checkout:types/simpleCheckout'
+            ].includes(globalThis.QUIQQER_SITE?.type);
+        }
+
         function initBasket()
         {
-            if (globalThis.QUIQQER_SITE?.type === 'quiqqer/order-simple-checkout:types/simpleCheckout') {
+            if (isOrderPage()) {
                 return;
             }
 
             require([
                 'package/quiqqer/order/bin/frontend/controls/basket/Button'
             ], function(Basket) {
+                if (isOrderPage()) {
+                    return;
+                }
+
                 new Basket({
                     action: typeof BASKET_ACTION === 'string' ? BASKET_ACTION : 'openSmallBasket',
                     mobileAction: typeof BASKET_MOBILE_ACTION === 'string' ? BASKET_MOBILE_ACTION : 'openShoppingCart',

@@ -17,6 +17,12 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
 ], function (QUI, QUIControl, QUILocale, SlideOut, BasketBtn, Motion) {
     "use strict";
 
+    const orderSiteTypes = [
+        'quiqqer/order:types/orderingProcess',
+        'quiqqer/order:types/shoppingCart',
+        'quiqqer/order-simple-checkout:types/simpleCheckout'
+    ];
+
     return new Class({
 
         Extends: SlideOut,
@@ -69,7 +75,7 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
                 if (
                     !showBasket ||
                     basketButtonExist ||
-                    globalThis.QUIQQER_SITE?.type === 'quiqqer/order-simple-checkout:types/simpleCheckout'
+                    orderSiteTypes.includes(globalThis.QUIQQER_SITE?.type)
                 ) {
                     return;
                 }

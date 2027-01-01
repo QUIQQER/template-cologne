@@ -5,7 +5,7 @@ const {test} = require('node:test');
 const vm = require('node:vm');
 const source = readFileSync(path.join(__dirname, '../../bin/javascript/BasketNavigation.js'), 'utf8');
 
-function fixture() {
+function fixture(overrides = {}) {
     const requests = [];
     const messages = [];
     let navigation;
@@ -15,6 +15,7 @@ function fixture() {
         Locale: {get: (group, key) => key}
     };
     vm.runInNewContext(source, {
+        setTimeout, clearTimeout, ...overrides,
         define: (name, names, factory) => { navigation = factory(...names.map(name => dependencies[name])); }
     });
     return {navigation, requests, messages};
@@ -156,6 +157,30 @@ for (const failure of ['missing destination', 'network error', 'cancelled']) {
     });
 }
 
+test('an unanswered basket request expires and a late response cannot replace the retry', async () => {
+    let expire;
+    const f = fixture({setTimeout: callback => { expire = callback; }});
+    const first = f.navigation.getNavigationUrl(false);
+    expire();
+    assert.equal(await first, null);
+    const retry = f.navigation.getNavigationUrl(false);
+    f.requests[0].resolve('/stale');
+    f.requests[1].resolve('/cart');
+    assert.equal(await retry, '/cart');
+});
+
+const orderTypes = [
+    'quiqqer/order:types/orderingProcess',
+    'quiqqer/order:types/shoppingCart',
+    'quiqqer/order-simple-checkout:types/simpleCheckout'
+];
+
+for (const type of orderTypes) {
+    test('legacy header skips the basket on ' + type, () => {
+        assert.equal(buttonFixture('header', {QUIQQER_SITE: {type}}).options, undefined);
+    });
+}
+
 for (const target of ['button', 'icon', 'container']) {
     test(`category basket ${target} click performs exactly one action`, () => {
         const categorySource = readFileSync(path.join(__dirname, '../../bin/javascript/controls/Menu/Categories.js'), 'utf8');
@@ -174,7 +199,9 @@ for (const target of ['button', 'icon', 'container']) {
         };
         const basket = {mayBeDisplayed: () => true, getElm: () => button, inject() {}};
         const dependencies = {Locale: {get: () => 'Warenkorb'}};
+        const site = {};
         vm.runInNewContext(categorySource, {
+            QUIQQER_SITE: site,
             document: {getElements: () => null},
             Class: function(options) { return options; },
             Element: function(tag, options) {
@@ -191,6 +218,12 @@ for (const target of ['button', 'icon', 'container']) {
             createBasketButton: () => basket
         });
         instance.$onImport();
+        for (const type of orderTypes) {
+            site.type = type;
+            slideoutEvents.beforeopen();
+            assert.equal(container, undefined);
+        }
+        site.type = 'quiqqer/products:types/product';
         slideoutEvents.beforeopen();
         const clicked = {button, icon, container}[target];
         if (target !== 'container') actions++;
