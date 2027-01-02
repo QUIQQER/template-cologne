@@ -74,10 +74,15 @@ class Utils
 
         try {
             $Image = QUI\Projects\Media\Utils::getImageByUrl($source);
-            return $Image instanceof QUI\Projects\Media\Image && $Image->isActive() ? $Image : null;
+            return self::activeLogo($Image);
         } catch (QUI\Exception) {
             return null;
         }
+    }
+
+    private static function activeLogo(?QUI\Projects\Media\Image $Image): ?QUI\Projects\Media\Image
+    {
+        return $Image?->isActive() ? $Image : null;
     }
 
     public static function getConfiguredLogoWidth(Project $Project): int|false
@@ -1113,6 +1118,10 @@ class Utils
         return $style;
     }
 
+    /**
+     * @param array<array-key, array{url: string, ...}> $links
+     * @return array<array-key, array{url: string, ...}>
+     */
     public static function filterFooterSocialLinks(array $links, string $html): array
     {
         if (!$links || trim($html) === '') {
@@ -1196,12 +1205,17 @@ class Utils
             return '';
         }
 
-        if (method_exists(Colors::class, 'toCss')) {
+        if (self::supportsCssColors(Colors::class)) {
             return Colors::toCss($value);
         }
 
         // Older Core versions only support plain hex colors.
         return preg_match('/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/iD', $value) ? $value : '';
+    }
+
+    private static function supportsCssColors(string $class): bool
+    {
+        return method_exists($class, 'toCss');
     }
 
     /**
