@@ -1,5 +1,16 @@
-window.addEvent('domready', function() {
+(() => {
     'use strict';
+
+    // A child footer may include the parent script a second time.
+    const started = Symbol.for('quiqqer/template-cologne/init');
+    const site = globalThis.QUIQQER_SITE;
+    const previous = document[started];
+    if (previous && previous.id === site?.id && previous.type === site?.type) {
+        return;
+    }
+    previous?.releaseBasket?.();
+    const startup = {id: site?.id, type: site?.type};
+    document[started] = startup;
 
     const initialHash = window.location.hash;
     const inputEvents = ['pointerdown', 'wheel', 'keydown', 'hashchange', 'popstate'];
@@ -19,12 +30,47 @@ window.addEvent('domready', function() {
         }
     }
 
-    require([
-        'qui/QUI',
-        'qui/utils/System',
-        'package/quiqqer/template-cologne/bin/javascript/Motion'
-    ], function(QUI, QUISystemUtils, Motion) {
+    function startupFailed(error) {
+        cancelInitialScroll();
+        delete document[started];
+        console.error('Cologne initialization failed', error);
+    }
 
+    function start() {
+        if (typeof whenQuiLoaded === 'function') {
+            whenQuiLoaded().then(loadModules, startupFailed);
+            return;
+        }
+
+        if (typeof require !== 'function') {
+            if (document.readyState !== 'complete') {
+                window.addEventListener('load', start, {once: true});
+            } else {
+                startupFailed(new Error('RequireJS is unavailable'));
+            }
+            return;
+        }
+
+        // Older headers expose the locale modules directly.
+        const files = Array.isArray(window.QUIQQER_LOCALE) ? window.QUIQQER_LOCALE : [];
+        require(['Locale', ...files], loadModules, startupFailed);
+    }
+
+    function loadModules() {
+        require([
+            'qui/QUI',
+            'qui/utils/System',
+            'package/quiqqer/template-cologne/bin/javascript/Motion'
+        ], initialize, startupFailed);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start, {once: true});
+    } else {
+        start();
+    }
+
+    function initialize(QUI, QUISystemUtils, Motion) {
         // change default loader
         QUI.setAttribute('control-loader-type', 'fa-circle-o-notch');
 
@@ -35,10 +81,12 @@ window.addEvent('domready', function() {
         }
 
         let revealCategoryTarget;
-        if (document.body.hasClass('type-quiqqer-products-types-category')) {
+        if (document.body.classList.contains('type-quiqqer-products-types-category')) {
             revealCategoryTarget = initExpandCategoryContent();
             setSidebarPosition();
         }
+
+        const Header = document.querySelector('.cologne-header');
 
         /**
          * toTop button
@@ -46,23 +94,49 @@ window.addEvent('domready', function() {
         // Child footers predating data-name have only the .toTop class.
         const toTop = document.querySelector('a[data-name="toTop"][href="#top"]') ||
             document.querySelector('a.toTop[href="#top"]');
+        const toTopBar = document.querySelector('a[data-name="toTopBar"][href="#top"]');
         if (toTop) {
             let buttonVisible;
 
+            function isBarVisible() {
+                const bar = toTopBar?.getBoundingClientRect();
+                if (!bar || bar.top >= window.innerHeight || bar.bottom <= 0 ||
+                    Math.min(bar.right, window.innerWidth) <= Math.max(bar.left, 0)) {
+                    return false;
+                }
+
+                const covered = Header?.classList.contains('cologne-header-fixed')
+                    ? Header.getBoundingClientRect().bottom
+                    : 0;
+                const style = getComputedStyle(toTopBar);
+                return Math.min(bar.bottom, window.innerHeight) > Math.max(bar.top, covered, 0) &&
+                    style.visibility === 'visible' && style.pointerEvents !== 'none' &&
+                    !toTopBar.closest('[inert], [aria-hidden="true"]') &&
+                    toTopBar.checkVisibility?.({opacityProperty: true}) !== false;
+            }
+
             function updateToTop() {
-                const visible = QUI.getScroll().y > 300;
+                const barVisible = isBarVisible();
+                const visible = QUI.getScroll().y > 300 && !barVisible;
                 if (buttonVisible === visible) {
                     return;
                 }
 
                 buttonVisible = visible;
                 if (!visible && document.activeElement === toTop) {
-                    toTop.blur();
+                    if (barVisible) {
+                        toTopBar.focus({preventScroll: true});
+                    } else {
+                        toTop.blur();
+                    }
                 }
                 toTop.classList.toggle('toTop__show', visible);
                 toTop.setAttribute('aria-hidden', String(!visible));
                 if (visible) {
                     toTop.removeAttribute('tabindex');
+                    if (toTopBar && document.activeElement === toTopBar) {
+                        toTop.focus({preventScroll: true});
+                    }
                 } else {
                     toTop.setAttribute('tabindex', '-1');
                 }
@@ -70,28 +144,39 @@ window.addEvent('domready', function() {
 
             updateToTop();
             QUI.addEvent('scroll', updateToTop);
-            toTop.addEventListener('click', function(event) {
-                const target = toTop.getAttribute('target');
-                if (
-                    event.defaultPrevented ||
-                    event.button !== 0 ||
-                    event.ctrlKey ||
-                    event.metaKey ||
-                    event.shiftKey ||
-                    event.altKey ||
-                    toTop.getAttribute('data-qui-disableTemplateScroll') === '1' ||
-                    toTop.hasAttribute('download') ||
-                    (target && target.toLowerCase() !== '_self')
-                ) {
-                    return;
-                }
-
-                event.preventDefault();
-                Motion.scroll(window, 0);
-            });
+            window.addEventListener('resize', updateToTop);
+            window.addEventListener('pageshow', updateToTop);
+            if (toTopBar && window.IntersectionObserver) {
+                new window.IntersectionObserver(updateToTop).observe(toTopBar);
+            }
         }
 
-        const Header = document.getElement('.cologne-header');
+        function scrollToTop(event) {
+            const link = event.currentTarget;
+            const target = link.getAttribute('target');
+            if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey ||
+                link.getAttribute('data-qui-disableTemplateScroll') === '1' ||
+                link.hasAttribute('download') ||
+                (target && target.toLowerCase() !== '_self')
+            ) {
+                return;
+            }
+            event.preventDefault();
+            if (document.activeElement === link) {
+                focusTarget(document.body);
+            }
+            Motion.scroll(window, 0);
+        }
+
+        toTop?.addEventListener('click', scrollToTop);
+        toTopBar?.addEventListener('click', scrollToTop);
+
         initScrollToAnchor(document.querySelector('[data-name="main-menu"]') || Header, revealCategoryTarget);
 
 
@@ -99,11 +184,16 @@ window.addEvent('domready', function() {
          * Sticky menu
          * @type {boolean}
          */
-        const Menu = document.getElement('.cologne-header');
-        const TopBar = document.getElement('.topbar');
-        const accountButton = TopBar?.querySelector('[data-name="account"][aria-haspopup="menu"]');
+        const Menu = Header;
+        const TopBar = document.querySelector('.topbar');
+        const accountContainer = Menu?.querySelector('[data-name="navigation-account"]') || TopBar;
+        const accountButton = accountContainer?.querySelector('[data-name="account"][aria-haspopup="menu"]');
 
-        function closeAccountMenu() {
+        function closeAccountMenu(topbarOnly = false) {
+            if (topbarOnly && accountButton && Menu?.contains(accountButton)) {
+                return;
+            }
+
             if (accountButton?.getAttribute('aria-expanded') === 'true') {
                 accountButton.click();
             }
@@ -125,8 +215,8 @@ window.addEvent('domready', function() {
         /**
          * Init basket
          */
-        if (document.getElement('.cologne-header-control-basket')) {
-            initBasket();
+        if (document[started] === startup) {
+            initBasket(startup);
         }
 
         // region functions
@@ -136,7 +226,12 @@ window.addEvent('domready', function() {
          */
         function initMenu(Menu, TopBar)
         {
-            let showMenuFrom = TopBar ? TopBar.getSize().y : 0;
+            const autoHide = typeof COLOGNE_NAV_AUTO_HIDE !== 'undefined' && COLOGNE_NAV_AUTO_HIDE;
+            let downPivot = QUI.getScroll().y;
+            let hiddenDistance = 0;
+            let anchorTimer;
+            const threshold = Number(SHOW_MENU_AFTER_SCROLL_POS);
+            const fromTop = typeof COLOGNE_NAV_FROM_TOP !== 'undefined' && COLOGNE_NAV_FROM_TOP;
             let isMenuSticky = false;
             const search = TopBar?.querySelector('[data-name="productSearch"]');
             const form = (search ?? TopBar)?.querySelector('[data-name="suggestForm"]');
@@ -144,11 +239,6 @@ window.addEvent('domready', function() {
             const action = form?.querySelector('[data-name="suggestButton"]');
             let trigger = Menu.querySelector('[data-name="searchTrigger"]');
             const MenuWrapper = document.querySelector('.cologne-header-menu-wrapper');
-            const menuPos = MenuWrapper ? MenuWrapper.offsetTop : 0;
-
-            if (SHOW_MENU_AFTER_SCROLL_POS && SHOW_MENU_AFTER_SCROLL_POS.toInt() > 0) {
-                showMenuFrom = SHOW_MENU_AFTER_SCROLL_POS.toInt();
-            }
 
             if (search && form && !input) {
                 search.hidden = true;
@@ -168,7 +258,47 @@ window.addEvent('domready', function() {
             }
 
             const hasSearch = Boolean(trigger && input && action);
+            const useIcon = hasSearch && !search?.hidden && search?.dataset?.searchMode === 'inputAndIcon';
+            let iconMode = false;
+
+            function setSearchExpanded(expanded) {
+                search.hidden = !expanded;
+                trigger.setAttribute('aria-expanded', String(expanded));
+            }
+
             if (hasSearch) {
+                if (useIcon) {
+                    // Productsearch already supplies its own icon below 768px.
+                    const mobile = window.matchMedia('(max-width: 767px)');
+                    const updateSearchMode = () => {
+                        iconMode = !mobile.matches;
+                        if (iconMode) {
+                            trigger.hidden = false;
+                            if (form.contains(document.activeElement)) {
+                                trigger.focus({preventScroll: true});
+                            }
+                            setSearchExpanded(false);
+                            return;
+                        }
+
+                        search.hidden = false;
+                        trigger.removeAttribute('aria-expanded');
+                        if (!isMenuSticky && document.activeElement === trigger) {
+                            action.focus({preventScroll: true});
+                        }
+                        trigger.hidden = !isMenuSticky;
+                    };
+
+                    updateSearchMode();
+                    mobile.addEventListener('change', updateSearchMode);
+                    search.addEventListener('keydown', event => {
+                        if (iconMode && event.key === 'Escape' && !event.defaultPrevented) {
+                            setSearchExpanded(false);
+                            trigger.focus();
+                        }
+                    });
+                }
+
                 trigger.addEventListener('click', () => {
                     // Match Productsearch's breakpoint, independent of the menu setting.
                     if (QUI.getWindowSize().x < 768) {
@@ -188,7 +318,7 @@ window.addEvent('domready', function() {
              */
             function setMenuFixed(smooth)
             {
-                if (smooth && Motion.allowed()) {
+                if (!autoHide && smooth && Motion.allowed()) {
                     Menu.style.position = 'fixed';
                     Menu.style.transform = 'translateY(-150px)';
 
@@ -197,9 +327,12 @@ window.addEvent('domready', function() {
                     });
                 }
 
-                Menu.addClass('cologne-header-fixed');
-                closeAccountMenu();
-                document.body.addClass('header-fixed');
+                if (autoHide) {
+                    downPivot = QUI.getScroll().y;
+                }
+                Menu.classList.add('cologne-header-fixed');
+                closeAccountMenu(true);
+                document.body.classList.add('header-fixed');
                 isMenuSticky = true;
 
                 if (hasSearch) {
@@ -208,6 +341,10 @@ window.addEvent('domready', function() {
                     if (form.contains(document.activeElement)) {
                         trigger.focus({preventScroll: true});
                     }
+
+                    if (iconMode) {
+                        setSearchExpanded(false);
+                    }
                 }
             }
 
@@ -215,47 +352,93 @@ window.addEvent('domready', function() {
              * Set menu position to initial
              */
             const removeMenuFixed = function(focusSearch = false) {
+                if (autoHide) {
+                    revealMenu();
+                }
                 Motion.cancel(Menu);
-                Menu.removeClass('cologne-header-fixed');
-                Menu.setStyle('position', null);
-                document.body.removeClass('header-fixed');
+                Menu.classList.remove('cologne-header-fixed');
+                Menu.style.position = '';
+                Menu.style.transform = '';
+                document.body.classList.remove('header-fixed');
                 isMenuSticky = false;
 
                 if (hasSearch) {
-                    if (focusSearch || document.activeElement === trigger) {
+                    if (focusSearch || (!iconMode && document.activeElement === trigger)) {
+                        if (iconMode) {
+                            setSearchExpanded(true);
+                        }
+
                         const target = QUI.getWindowSize().x < 768 ? action : input;
                         target.focus();
                     }
 
-                    trigger.hidden = true;
+                    trigger.hidden = !iconMode;
                 }
             };
 
-            // check on page load if menu should stick to the top
-            // delay 500ms for performance reasons on page load
-            setTimeout(() => {
-                if (QUI.getScroll().y > showMenuFrom) {
-                    if (isMenuSticky) {
-                        return;
-                    }
+            function revealMenu() {
+                hiddenDistance = 0;
+                Menu.removeAttribute('data-auto-hidden');
+                downPivot = QUI.getScroll().y;
+            }
 
-                    let showMenuSmooth = false;
+            function holdForAnchor() {
+                clearTimeout(anchorTimer);
+                anchorTimer = setTimeout(() => {
+                    anchorTimer = undefined;
+                }, 150);
+            }
 
-                    if (MenuWrapper && QUI.getScroll().y > MenuWrapper.offsetHeight + MenuWrapper.offsetTop) {
-                        showMenuSmooth = true;
-                    }
+            if (autoHide) {
+                Menu.setAttribute('data-auto-hide', '');
+                Menu.addEventListener('focusin', revealMenu);
+                Menu.addEventListener('reveal-navigation', () => {
+                    revealMenu();
+                    holdForAnchor();
+                });
+                window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', revealMenu);
+            }
 
-                    setMenuFixed(showMenuSmooth);
+            function updateAutoHide(position) {
+                const basket = Menu.querySelector('[data-cologne-basket-popup]');
+                if (anchorTimer || !Motion.allowed() || Menu.contains(document.activeElement) ||
+                    Menu.querySelector('[aria-expanded="true"]') || basket?.getClientRects().length) {
+                    revealMenu();
+                    return;
                 }
-            }, 500);
 
-            QUI.addEvent('scroll', function() {
+                if (position > downPivot) {
+                    hiddenDistance = Math.min(
+                        hiddenDistance + position - downPivot,
+                        Menu.getBoundingClientRect().height
+                    );
+                    downPivot = position;
+                    Menu.style.setProperty('--cologne-hidden-distance', hiddenDistance + 'px');
+                    Menu.setAttribute('data-auto-hidden', '');
+                } else if (downPivot - position > Menu.getBoundingClientRect().height / 2) {
+                    revealMenu();
+                }
+            }
+
+            let restoring = true;
+
+            function updateMenu() {
+                if (anchorTimer) {
+                    holdForAnchor();
+                }
+                // Banner images can change the menu position after initialization.
+                const menuPos = MenuWrapper?.offsetTop ?? TopBar?.offsetHeight ?? 0;
+                const showMenuFrom = threshold > 0 || fromTop ? threshold : menuPos;
+
                 if (QUI.getScroll().y > showMenuFrom) {
                     if (isMenuSticky) {
+                        if (autoHide && !restoring) {
+                            updateAutoHide(QUI.getScroll().y);
+                        }
                         return;
                     }
 
-                    setMenuFixed(SHOW_MENU_SMOOTH);
+                    setMenuFixed(!restoring && SHOW_MENU_SMOOTH);
                     return;
                 }
 
@@ -263,6 +446,10 @@ window.addEvent('domready', function() {
                     return;
                 }
 
+
+                if (autoHide) {
+                    revealMenu();
+                }
 
                 // set menu position back on menu initial position
                 if (SET_MENU_POS_BACK_ON_INIT === true) {
@@ -275,7 +462,39 @@ window.addEvent('domready', function() {
 
                 // set menu position back depend on "show menu from" setting
                 removeMenuFixed();
-            });
+            }
+
+            function restoreMenu() {
+                restoring = true;
+                Motion.cancel(Menu);
+                Menu.classList.add('cologne-header-restoring');
+                if (autoHide) {
+                    revealMenu();
+                }
+                updateMenu();
+
+                // History traversal can restore the scroll position after pageshow.
+                window.requestAnimationFrame(() => {
+                    updateMenu();
+                    if (autoHide) {
+                        downPivot = QUI.getScroll().y;
+                    }
+                    Menu.getBoundingClientRect();
+                    Menu.classList.remove('cologne-header-restoring');
+                    restoring = false;
+                });
+            }
+
+            window.addEventListener('pageshow', restoreMenu);
+            window.addEventListener('resize', updateMenu);
+            QUI.addEvent('scroll', updateMenu);
+
+            if (document.readyState === 'complete') {
+                restoreMenu();
+            } else {
+                Menu.classList.add('cologne-header-restoring');
+                updateMenu();
+            }
         }
 
         /**
@@ -289,20 +508,70 @@ window.addEvent('domready', function() {
             ].includes(globalThis.QUIQQER_SITE?.type);
         }
 
-        function initBasket()
+        function initBasket(state = {})
         {
-            if (isOrderPage()) {
-                return;
+            let instance;
+            let container;
+            let headerSeen = false;
+            let loading = false;
+            let released = false;
+
+            function getBasketContainer() {
+                if (isOrderPage()) {
+                    return null;
+                }
+                const header = document.querySelector('[data-name="main-menu"]') ||
+                    document.querySelector('.cologne-header');
+                if (!header) {
+                    // Only legacy layouts without a header need the document fallback.
+                    return headerSeen ? null : document.querySelector('.cologne-header-control-basket');
+                }
+                headerSeen = true;
+                return header.querySelector('[data-name="basket"]') ||
+                    header.querySelector('.cologne-header-control-basket');
             }
 
-            require([
-                'package/quiqqer/order/bin/frontend/controls/basket/Button'
-            ], function(Basket) {
-                if (isOrderPage()) {
+            function syncBasket() {
+                if (released) {
                     return;
                 }
 
-                new Basket({
+                const target = getBasketContainer();
+                if (instance && (target !== container || !target.contains(instance.getElm()))) {
+                    instance.destroy();
+                    instance = null;
+                }
+                if (!target || instance || loading) {
+                    return;
+                }
+
+                loading = true;
+                require([
+                    'package/quiqqer/order/bin/frontend/controls/basket/Button',
+                    'package/quiqqer/template-cologne/bin/javascript/MiniBasketRemoval'
+                ], function(Basket, MiniBasketRemoval) {
+                    loading = false;
+                    if (released) {
+                        return;
+                    }
+                    container = getBasketContainer();
+                    if (container) {
+                        instance = createBasket(Basket, MiniBasketRemoval);
+                    }
+                });
+            }
+
+            const observer = typeof MutationObserver === 'function' ? new MutationObserver(syncBasket) : null;
+            observer?.observe(document.documentElement, {childList: true, subtree: true});
+            state.releaseBasket = () => {
+                released = true;
+                observer?.disconnect();
+                instance?.destroy();
+            };
+            syncBasket();
+
+            function createBasket(Basket, MiniBasketRemoval) {
+                const button = new Basket({
                     action: typeof BASKET_ACTION === 'string' ? BASKET_ACTION : 'openSmallBasket',
                     mobileAction: typeof BASKET_MOBILE_ACTION === 'string' ? BASKET_MOBILE_ACTION : 'openShoppingCart',
                     getNavigationUrl: function(mobile) {
@@ -315,6 +584,10 @@ window.addEvent('domready', function() {
                         });
                     },
                     events: {
+                        onShowBasketEnd: basket => MiniBasketRemoval.open(basket),
+                        onDestroy: function() {
+                            MiniBasketRemoval.close(this);
+                        },
                         onCreate: function(Basket) {
                             const BasketNode = Basket.getElm();
                             let basketStyleCss = '';
@@ -344,7 +617,7 @@ window.addEvent('domready', function() {
                                 }).inject(BasketNode);
                             }
 
-                            document.getElement('.cologne-header-control-basket').set('html', '');
+                            container.replaceChildren();
                         },
                         /**
                          * onShowBasketBegin event
@@ -354,12 +627,20 @@ window.addEvent('domready', function() {
                          * @param height - height of basket button
                          */
                         showBasketBegin: function(Basket, pos, height) {
-
+                            const Header = container.closest('[data-name="main-menu"]') ||
+                                container.closest('.cologne-header');
+                            if (!Header) {
+                                return;
+                            }
+                            if (typeof COLOGNE_NAV_AUTO_HIDE !== 'undefined' && COLOGNE_NAV_AUTO_HIDE) {
+                                Basket.$BasketContainer.setAttribute('data-cologne-basket-popup', '');
+                                Header.dispatchEvent(new Event('reveal-navigation'));
+                            }
                             // move basket popup from bottom of the page to header
                             // it's better to manage for sticky header
-                            Header.getElement('.cologne-header-control').adopt(Basket.$BasketContainer);
+                            Header.querySelector('.cologne-header-control').append(Basket.$BasketContainer);
 
-                            const headerHeight = Header.getSize().y;
+                            const headerHeight = Header.offsetHeight;
 
                             // -1px because of header bottom border
                             pos.y = headerHeight - 1;
@@ -382,46 +663,201 @@ window.addEvent('domready', function() {
                             });
                         }
                     }
-                }).inject(document.getElement('.cologne-header-control-basket'));
-            });
+                });
+                button.inject(container);
+                return button;
+            }
         }
 
-        /**
-         * Menu mobile
-         *
-         * In mobile resolution (less than MENU_BREAK_POINT, default 767) opens category menu button
-         * the mobile navigation instead category navigation.
-         */
         function initMobileMenu()
         {
-            if (QUI.getWindowSize().x > MENU_BREAK_POINT) {
+            const Header = document.querySelector('[data-name="main-menu"]') ||
+                document.querySelector('.cologne-header');
+            const Button = Header?.querySelector('[data-name="menu-toggle"]') ||
+                Header?.querySelector('.shop-category-menu-button');
+
+            if (!Button) {
                 return;
             }
 
-            let OpenCategoryBtn = document.getElement('.shop-category-menu-button'),
-                MenuElm = document.getElement('[data-qui="package/quiqqer/menu/bin/SlideOut"]');
+            const width = typeof MENU_BREAK_POINT !== 'undefined' && Number(MENU_BREAK_POINT);
+            const mobile = window.matchMedia('(max-width: ' + (width > 0 ? width : 767) + 'px)');
+            const legacy = Button.dataset.name !== 'menu-toggle';
+            const categoryLabel = Button.dataset.categoryLabel || Button.parentElement.title;
+            const observed = new WeakSet();
+            const actions = Header.querySelector('[data-name="nav-actions"]');
+            const actionsParent = actions?.parentElement;
+            const actionsNext = actions?.nextSibling;
+            const account = Header.querySelector('[data-name="navigation-account"]');
+            const accountParent = account?.parentElement;
+            const accountNext = account?.nextSibling;
+            let activeMenu;
+            let pending;
 
-            if (!MenuElm) {
-                MenuElm = document.getElement('[data-qui="package/quiqqer/menu/bin/SlideoutAdvanced"]');
+            function addSocialLinks(slot) {
+                const template = document.querySelector('[data-name="mobile-social-template"]');
+                if (!template || slot.querySelector('[data-name="mobile-social"]')) {
+                    return;
+                }
+
+                const bar = template.content.cloneNode(true);
+                const links = bar.querySelector('[data-name="mobile-social-links"]');
+                const source = template.parentElement;
+                const selector = source.dataset?.name === 'topbar-social-override'
+                    ? '[data-name="configured-social-link"]'
+                    : '[data-name="topbar-social-link"]';
+                for (const link of source.querySelectorAll(selector)) {
+                    const href = link.getAttribute('href')?.trim();
+                    if (href && href !== '#' && !link.id && !link.querySelector('[id]')) {
+                        links.append(link.cloneNode(true));
+                    }
+                }
+
+                if (links.childElementCount) {
+                    slot.append(bar);
+                }
             }
 
-            if (!MenuElm) {
-                console.debug('Neither SlideOut nor SlideoutAdvanced found.');
-                return;
+            function restoreActions() {
+                if (!actions || actions.parentElement === actionsParent) {
+                    return;
+                }
+
+                const focus = document.activeElement;
+                const restoreFocus = !focus || focus === document.body || actions.contains(focus);
+                // The adjacent account may still be outside the group on mobile.
+                actionsParent.insertBefore(actions, actionsNext === account ? null : actionsNext);
+                if (restoreFocus && !Button.disabled) {
+                    Button.focus({preventScroll: true});
+                }
             }
 
-            if (!OpenCategoryBtn) {
-                console.debug('Open Category Button ".shop-category-menu-button" not found.');
-                return;
+            function positionAccount() {
+                if (!account) {
+                    return;
+                }
+
+                const parent = mobile.matches ? accountParent.parentElement : accountParent;
+                const next = mobile.matches ? accountParent : accountNext;
+                if (account.parentElement === parent) {
+                    return;
+                }
+
+                const focused = account.contains(document.activeElement) ? document.activeElement : null;
+                if (parent.moveBefore) {
+                    parent.moveBefore(account, next);
+                } else {
+                    parent.insertBefore(account, next);
+                    focused?.focus({preventScroll: true});
+                }
             }
 
-            require(['utils/Controls'], function(Controls) {
-                Controls.getControlByElement(MenuElm).then(function(MenuControl) {
-                    OpenCategoryBtn.removeEvents('click');
-                    OpenCategoryBtn.addEvent('click', function() {
-                        MenuControl.toggle();
+            function getTarget() {
+                if (!mobile.matches) {
+                    return document.querySelector(
+                        '[data-qui="package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories"]'
+                    );
+                }
+
+                return document.querySelector('[data-slideout="mobileMenu-SlideOut"]') ||
+                    document.querySelector('[data-qui="package/quiqqer/menu/bin/SlideOutLazy"]') ||
+                    document.querySelector('[data-qui="package/quiqqer/menu/bin/SlideOut"]') ||
+                    document.querySelector('[data-qui="package/quiqqer/menu/bin/SlideoutAdvanced"]');
+            }
+
+            require(['utils/Controls', 'Locale'], function(Controls, Locale) {
+                const menuLabel = Button.getAttribute('aria-label') ||
+                    Locale.get('quiqqer/menu', 'frontend.megaMenu.mobileBtnOpener.text');
+
+                function updateMenu() {
+                    pending = null;
+                    Button.disabled = !getTarget();
+                    if (Button.tagName === 'SPAN') {
+                        Button.tabIndex = Button.disabled ? -1 : 0;
+                    }
+                    Button.setAttribute('aria-label', mobile.matches ? menuLabel : categoryLabel || menuLabel);
+                    Button.setAttribute('aria-expanded', 'false');
+                    activeMenu?.close();
+                    activeMenu = null;
+                    // Closing can finish after the account has returned to the desktop group.
+                    restoreActions();
+                    positionAccount();
+                }
+
+                if (Button.tagName === 'SPAN') {
+                    Button.setAttribute('role', 'button');
+                    Button.addEventListener('keydown', function(event) {
+                        if (!event.isComposing && (event.key === 'Enter' || event.key === ' ')) {
+                            event.preventDefault();
+                            if (!event.repeat) {
+                                Button.click();
+                            }
+                        }
                     });
-                });
+                }
+
+                updateMenu();
+                mobile.addEventListener('change', updateMenu);
+
+                Button.addEventListener('click', async function(event) {
+                    // Older child openers also have a direct category click listener.
+                    if (legacy) {
+                        event.stopImmediatePropagation();
+                    }
+
+                    const target = getTarget();
+                    if (!target || pending) {
+                        return;
+                    }
+
+                    const request = Symbol();
+                    pending = request;
+                    try {
+                        const control = await Controls.getControlByElement(target);
+                        if (!control || request !== pending || target !== getTarget()) {
+                            return;
+                        }
+
+                        // SlideOutLazy returns the imported control after opening.
+                        const opened = await control.toggle();
+                        const slideout = opened?.Slideout || control.Slideout;
+                        if (!slideout?.isOpen()) {
+                            return;
+                        }
+                        if (request !== pending) {
+                            slideout.close();
+                            return;
+                        }
+
+                        activeMenu = slideout;
+                        if (mobile.matches) {
+                            const slot = document.querySelector('[data-name="mobile-nav-actions"]');
+                            if (slot) {
+                                if (actions) {
+                                    slot.prepend(actions);
+                                }
+                                addSocialLinks(slot);
+                            }
+                        }
+                        Button.setAttribute('aria-expanded', 'true');
+                        if (!observed.has(slideout)) {
+                            observed.add(slideout);
+                            slideout.on('close', function() {
+                                if (activeMenu === slideout) {
+                                    restoreActions();
+                                    activeMenu = null;
+                                    Button.setAttribute('aria-expanded', 'false');
+                                }
+                            });
+                        }
+                    } catch (error) {
+                        console.error('Menu unavailable', error);
+                    } finally {
+                        if (pending === request) {
+                            pending = null;
+                        }
+                    }
+                }, legacy);
             });
         }
 
@@ -430,10 +866,10 @@ window.addEvent('domready', function() {
          */
         function initExpandCategoryContent()
         {
-            const ButtonContainer = document.getElement('.quiqqer-category-content-button');
-            const Wrapper = document.getElement('.quiqqer-category-content-inner');
-            const Body = document.getElement('.quiqqer-category-content-inner-body');
-            const Bg = document.getElement('.quiqqer-category-content-inner-body__bg');
+            const ButtonContainer = document.querySelector('.quiqqer-category-content-button');
+            const Wrapper = document.querySelector('.quiqqer-category-content-inner');
+            const Body = document.querySelector('.quiqqer-category-content-inner-body');
+            const Bg = document.querySelector('.quiqqer-category-content-inner-body__bg');
 
             if (!Wrapper) {
                 return;
@@ -529,17 +965,17 @@ window.addEvent('domready', function() {
          */
         function setSidebarPosition()
         {
-            const Sidebar = document.getElement('.quiqqer-product-sidebar');
+            const Sidebar = document.querySelector('.quiqqer-product-sidebar');
 
             if (!Sidebar) {
                 return;
             }
 
-            const sidebarHeight = Sidebar.getSize().y;
+            const sidebarHeight = Sidebar.offsetHeight;
             const windowHeight = QUI.getWindowSize().y;
 
             if (sidebarHeight > windowHeight - 60) {
-                Sidebar.setStyle('position', 'initial');
+                Sidebar.style.position = 'initial';
             }
         }
 
@@ -594,7 +1030,8 @@ window.addEvent('domready', function() {
                 }
             }
 
-            // A child const can follow the head script. Preserve an explicit window override.
+            // Older parent templates published a numeric default before the child script.
+            // New templates leave the offset unset so the menu is measured at navigation time.
             const usingDefault = typeof COLOGNE_DEFAULT_SCROLL_OFFSET === 'number' &&
                 window.SCROLL_OFFSET === COLOGNE_DEFAULT_SCROLL_OFFSET;
             if (
@@ -722,6 +1159,9 @@ window.addEvent('domready', function() {
                 revealCategoryTarget?.(Target);
                 const top = Target.getBoundingClientRect().top + window.scrollY - getOffset(Target, Link);
 
+                if (typeof COLOGNE_NAV_AUTO_HIDE !== 'undefined' && COLOGNE_NAV_AUTO_HIDE) {
+                    Menu?.dispatchEvent(new Event('reveal-navigation'));
+                }
                 focusTarget(Target);
                 Motion.scroll(window, Math.max(0, top), smooth);
             }
@@ -825,5 +1265,5 @@ window.addEvent('domready', function() {
 
         // end region functions
 
-    });
-});
+    }
+})();

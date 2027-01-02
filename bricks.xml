@@ -13,6 +13,84 @@
                     <locale group="quiqqer/template-cologne"
                             var="brick.general.noSpacing"/>
                 </setting>
+
+                <setting name="verticalSpacingTop" type="select">
+                    <locale group="quiqqer/template-cologne" var="spacing.Top"/>
+                    <option value="" selected="selected"><locale group="quiqqer/template-cologne" var="spacing.legacy"/></option>
+                    <option value="disabled"><locale group="quiqqer/template-cologne" var="spacing.disabled"/></option>
+                    <option value="small"><locale group="quiqqer/template-cologne" var="spacing.small"/></option>
+                    <option value="base"><locale group="quiqqer/template-cologne" var="spacing.base"/></option>
+                    <option value="medium"><locale group="quiqqer/template-cologne" var="spacing.medium"/></option>
+                    <option value="large"><locale group="quiqqer/template-cologne" var="spacing.large"/></option>
+                    <option value="extraLarge"><locale group="quiqqer/template-cologne" var="spacing.extraLarge"/></option>
+                </setting>
+                <setting name="verticalSpacingBottom" type="select">
+                    <locale group="quiqqer/template-cologne" var="spacing.Bottom"/>
+                    <option value="" selected="selected"><locale group="quiqqer/template-cologne" var="spacing.legacy"/></option>
+                    <option value="disabled"><locale group="quiqqer/template-cologne" var="spacing.disabled"/></option>
+                    <option value="small"><locale group="quiqqer/template-cologne" var="spacing.small"/></option>
+                    <option value="base"><locale group="quiqqer/template-cologne" var="spacing.base"/></option>
+                    <option value="medium"><locale group="quiqqer/template-cologne" var="spacing.medium"/></option>
+                    <option value="large"><locale group="quiqqer/template-cologne" var="spacing.large"/></option>
+                    <option value="extraLarge"><locale group="quiqqer/template-cologne" var="spacing.extraLarge"/></option>
+                </setting>
+                <setting name="brickBgImage" class="media-image">
+                    <locale group="quiqqer/template-cologne" var="brick.settings.bgImage" />
+                </setting>
+                <setting name="enableBrickBgColor" type="select" data-qui="package/quiqqer/core/bin/QUI/controls/settings/Dependency">
+                    <locale group="quiqqer/template-cologne" var="brick.settings.enableBgColor" />
+                    <option value="disable" selected="selected">
+                        <locale group="quiqqer/template-cologne" var="brick.settings.enableSelect.disable" />
+                    </option>
+                    <option value="enable.useBrickSetting">
+                        <locale group="quiqqer/template-cologne" var="brick.settings.enableSelect.enable.useBrickSetting" />
+                    </option>
+                    <option value="enable.useTemplateSetting">
+                        <locale group="quiqqer/template-cologne" var="brick.settings.enableSelect.enable.useTemplateSetting" />
+                    </option>
+                </setting>
+                <setting name="brickBgColor" type="color" data-qui-options-references="1" data-qui-options-dark="1" data-dependency="enableBrickBgColor" data-dependency-options="enable.useBrickSetting">
+                    <locale group="quiqqer/template-cologne" var="brick.settings.bgColor" />
+                </setting>
+                <setting name="enableBrickTextColor" type="select" data-qui="package/quiqqer/core/bin/QUI/controls/settings/Dependency">
+                    <locale group="quiqqer/template-cologne" var="brick.settings.enableTextColor" />
+                    <option value="disable" selected="selected">
+                        <locale group="quiqqer/template-cologne" var="brick.settings.enableSelect.disable" />
+                    </option>
+                    <option value="enable.useBrickSetting">
+                        <locale group="quiqqer/template-cologne" var="brick.settings.enableSelect.enable.useBrickSetting" />
+                    </option>
+                    <option value="enable.useTemplateSetting">
+                        <locale group="quiqqer/template-cologne" var="brick.settings.enableSelect.enable.useTemplateSetting" />
+                    </option>
+                </setting>
+                <setting name="brickTextColor" type="color" data-qui-options-references="1" data-qui-options-dark="1" data-dependency="enableBrickTextColor" data-dependency-options="enable.useBrickSetting">
+                    <locale group="quiqqer/template-cologne" var="brick.settings.textColor" />
+                </setting>
+                <setting name="brickSeparatorTop.enable" type="checkbox" data-qui="package/quiqqer/core/bin/QUI/controls/settings/Dependency">
+                    <locale group="quiqqer/template-cologne" var="brick.settings.separatorTop.enable" />
+                </setting>
+                <setting name="brickSeparatorTop.image" class="media-image" data-dependency="brickSeparatorTop.enable">
+                    <locale group="quiqqer/template-cologne" var="brick.settings.separatorTop.image" />
+                </setting>
+                <setting name="brickSeparatorTop.width" type="text" data-dependency="brickSeparatorTop.enable">
+                    <locale group="quiqqer/template-cologne" var="separator.width"/>
+                </setting>
+                <setting name="brickSeparatorTop.height" type="text" data-dependency="brickSeparatorTop.enable">
+                    <locale group="quiqqer/template-cologne" var="separator.height"/>
+                </setting>
+                <setting name="brickSeparatorBottom.enable" type="checkbox" data-qui="package/quiqqer/core/bin/QUI/controls/settings/Dependency">
+                    <locale group="quiqqer/template-cologne" var="brick.settings.separatorBottom.enable" />
+                </setting>
+                <setting name="brickSeparatorBottom.image" class="media-image" data-dependency="brickSeparatorBottom.enable">
+                    <locale group="quiqqer/template-cologne" var="brick.settings.separatorBottom.image" />
+                </setting>
+                <setting name="brickSeparatorBottom.width" type="text" data-dependency="brickSeparatorBottom.enable">
+                    <locale group="quiqqer/template-cologne" var="separator.width"/>
+                </setting>
+                <setting name="brickSeparatorBottom.height" type="text" data-dependency="brickSeparatorBottom.enable">
+                    <locale group="quiqqer/template-cologne" var="separator.height"/>
+                </setting>
             </settings>
         </brick>
 
@@ -24,7 +102,7 @@
 
                 <!-- product sidebar prefix -->
                 <area name="productSidebarPrefix" site-type="products/category"
-                      inheritance="1" priority="10">
+                      inheritance="1" priority="50">
                     <title>
                         <locale group="quiqqer/template-cologne"
                                 var="area.productSidebarPrefix.title"
@@ -39,7 +117,7 @@
 
                 <!-- product sidebar suffix -->
                 <area name="productSidebarSuffix" site-type="products/category"
-                      inheritance="1" priority="11">
+                      inheritance="1" priority="60">
                     <title>
                         <locale group="quiqqer/template-cologne"
                                 var="area.productSidebarSuffix.title"
@@ -54,7 +132,7 @@
 
                 <!-- product category prefix (area before product list) -->
                 <area name="productCategoryPrefix" site-type="products/category"
-                      inheritance="1" priority="12">
+                      inheritance="1" priority="70">
                     <title>
                         <locale group="quiqqer/template-cologne"
                                 var="area.productCategoryPrefix.title"
@@ -69,7 +147,7 @@
 
                 <!-- product category suffix (area after product list) -->
                 <area name="productCategorySuffix" site-type="products/category"
-                      inheritance="1" priority="13">
+                      inheritance="1" priority="80">
                     <title>
                         <locale group="quiqqer/template-cologne"
                                 var="area.productCategorySuffix.title"
@@ -82,7 +160,25 @@
                     </description>
                 </area>
 
-                <area name="headerSuffix" inheritance="1" priority="1">
+                <area name="topBanner" inheritance="1" priority="3">
+                    <title>
+                        <locale group="quiqqer/template-cologne" var="area.topBanner.title"/>
+                    </title>
+                    <description>
+                        <locale group="quiqqer/template-cologne" var="area.topBanner.description"/>
+                    </description>
+                </area>
+
+                <area name="navAction" inheritance="1" priority="5">
+                    <title>
+                        <locale group="quiqqer/template-cologne" var="area.navAction.title"/>
+                    </title>
+                    <description>
+                        <locale group="quiqqer/template-cologne" var="area.navAction.description"/>
+                    </description>
+                </area>
+
+                <area name="headerSuffix" inheritance="1" priority="10">
                     <title>
                         <locale group="quiqqer/template-cologne"
                                 var="area.headerSuffix.title"
@@ -95,7 +191,7 @@
                     </description>
                 </area>
 
-                <area name="footerPrefix" inheritance="1" priority="6">
+                <area name="footerPrefix" inheritance="1" priority="90">
                     <title>
                         <locale group="quiqqer/template-cologne"
                                 var="area.footerPrefix.title"
@@ -108,7 +204,7 @@
                     </description>
                 </area>
 
-                <area name="footer" inheritance="1" priority="6">
+                <area name="footer" inheritance="1" priority="100">
                     <title>
                         <locale group="quiqqer/template-cologne"
                                 var="area.footer.title"
@@ -126,7 +222,7 @@
             <layouts>
 
                 <layout layout="layout/startPage">
-                    <area name="contentPrefix" inheritance="1" priority="3">
+                    <area name="contentPrefix" inheritance="1" priority="20">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.contentPrefix.title"
@@ -139,7 +235,7 @@
                         </description>
                     </area>
 
-                    <area name="contentSuffix" inheritance="1" priority="4">
+                    <area name="contentSuffix" inheritance="1" priority="30">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.contentSuffix.title"
@@ -154,7 +250,7 @@
                 </layout>
 
                 <layout layout="layout/noSidebar">
-                    <area name="contentPrefix" inheritance="1" priority="3">
+                    <area name="contentPrefix" inheritance="1" priority="20">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.contentPrefix.title"
@@ -167,7 +263,35 @@
                         </description>
                     </area>
 
-                    <area name="contentSuffix" inheritance="1" priority="4">
+                    <area name="contentSuffix" inheritance="1" priority="30">
+                        <title>
+                            <locale group="quiqqer/template-cologne"
+                                    var="area.contentSuffix.title"
+                            />
+                        </title>
+                        <description>
+                            <locale group="quiqqer/template-cologne"
+                                    var="area.contentSuffix.description"
+                            />
+                        </description>
+                    </area>
+                </layout>
+
+                <layout layout="layout/fullWidth">
+                    <area name="contentPrefix" inheritance="1" priority="20">
+                        <title>
+                            <locale group="quiqqer/template-cologne"
+                                    var="area.contentPrefix.title"
+                            />
+                        </title>
+                        <description>
+                            <locale group="quiqqer/template-cologne"
+                                    var="area.contentPrefix.description"
+                            />
+                        </description>
+                    </area>
+
+                    <area name="contentSuffix" inheritance="1" priority="30">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.contentSuffix.title"
@@ -182,7 +306,7 @@
                 </layout>
 
                 <layout layout="layout/noSidebarThin">
-                    <area name="contentPrefix" inheritance="1" priority="3">
+                    <area name="contentPrefix" inheritance="1" priority="20">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.contentPrefix.title"
@@ -195,7 +319,7 @@
                         </description>
                     </area>
 
-                    <area name="contentSuffix" inheritance="1" priority="4">
+                    <area name="contentSuffix" inheritance="1" priority="30">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.contentSuffix.title"
@@ -210,7 +334,7 @@
                 </layout>
 
                 <layout layout="layout/leftSidebar">
-                    <area name="leftSidebar" inheritance="1" priority="3">
+                    <area name="leftSidebar" inheritance="1" priority="40">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.leftSidebar.title"
@@ -223,7 +347,7 @@
                         </description>
                     </area>
 
-                    <area name="contentPrefix" inheritance="1" priority="3">
+                    <area name="contentPrefix" inheritance="1" priority="20">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.contentPrefix.title"
@@ -236,7 +360,7 @@
                         </description>
                     </area>
 
-                    <area name="contentSuffix" inheritance="1" priority="4">
+                    <area name="contentSuffix" inheritance="1" priority="30">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.contentSuffix.title"
@@ -251,7 +375,7 @@
                 </layout>
 
                 <layout layout="layout/rightSidebar">
-                    <area name="rightSidebar" inheritance="1" priority="3">
+                    <area name="rightSidebar" inheritance="1" priority="40">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.rightSidebar.title"
@@ -264,7 +388,7 @@
                         </description>
                     </area>
 
-                    <area name="contentPrefix" inheritance="1" priority="3">
+                    <area name="contentPrefix" inheritance="1" priority="20">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.contentPrefix.title"
@@ -277,7 +401,7 @@
                         </description>
                     </area>
 
-                    <area name="contentSuffix" inheritance="1" priority="4">
+                    <area name="contentSuffix" inheritance="1" priority="30">
                         <title>
                             <locale group="quiqqer/template-cologne"
                                     var="area.contentSuffix.title"

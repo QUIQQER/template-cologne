@@ -18,6 +18,11 @@ final class Shop
         return 'de';
     }
 
+    public function get(string $group, string $key): string
+    {
+        return $key;
+    }
+
     public static function getTemplateManager(): self
     {
         return new self();

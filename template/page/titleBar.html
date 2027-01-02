@@ -1,22 +1,30 @@
 <div class="cologne-titleBar cologne-breadcrumb">
     <div class="grid-container">
         {assign var=Logo value=$Template->getAttribute('Logo')}
+        {assign var=logoHtml value=''}
         {if $Logo}
             {image image=$Logo class="logo" alt="" title="" aria-hidden="true"
                    width=$Template->getAttribute('logoWidth')|escape:'html'|default:false
                    height=$Template->getAttribute('logoHeight')|escape:'html'|default:false
                    assign=logoHtml}
-            {assign var=Home value=$Project->get(1)}
-            {assign var=homeUrl value=$Home->getUrlRewritten()}
-            {if $logoHtml && $homeUrl}
-                <a href="{$homeUrl|escape:'html'}" class="cologne-header-logo-link"
-                   aria-label="{$Home->getAttribute('title')|trim|default:$Project->getTitle()|escape:'html'}">
-                    {$logoHtml}
-                </a>
-            {/if}
         {/if}
+        {assign var=Home value=$Project->get(1)}
+        {assign var=homeUrl value=$Home->getUrlRewritten()}
+        {assign var=logoTitle value=$Template->getAttribute('logoTitle')|default:''}
+        {if $homeUrl}
+            <a href="{$homeUrl|escape:'html'}" class="cologne-header-logo-link"
+               aria-label="{$Home->getAttribute('title')|trim|default:$Project->getTitle()|escape:'html'}"{if $logoTitle !== ''} title="{$logoTitle|escape:'html'}"{/if}>
+                {if $logoHtml|trim}
+                    {$logoHtml}
+                {else}
+                    {$Home->getAttribute('title')|trim|default:$Project->getTitle()|escape:'html'}
+                {/if}
+            </a>
+        {/if}
+        {if $Site->getAttribute('title')|trim !== ''}
         <h1 class="page-title">
-            {$Site->getAttribute('title')}
+            {$Site->getAttribute('title')|escape:'html'}
         </h1>
+        {/if}
     </div>
 </div>

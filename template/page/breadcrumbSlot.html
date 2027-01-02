@@ -1,0 +1,8 @@
+{capture assign=breadcrumbMarkup}
+    {fetch template="template/page/breadcrumb.html" pageTitle=$pageTitle Site=$Site Template=$Template}
+{/capture}
+{if $breadcrumbMarkup|trim !== ''}
+    {template_event name="quiqqer::template::body::beforeBreadcrumb" Template=$Template}
+    {$breadcrumbMarkup}
+    {template_event name="quiqqer::template::body::afterBreadcrumb" Template=$Template}
+{/if}

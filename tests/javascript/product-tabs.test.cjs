@@ -44,7 +44,7 @@ function fixture() {
 
                 const watchesAttribute = options.attributes && options.attributeFilter.includes(attribute);
                 if (attribute ? watchesAttribute : options.childList) {
-                    observer.sync();
+                    observer.sync([{target}]);
                     break;
                 }
             }
@@ -99,7 +99,10 @@ function fixture() {
         const next = new EventTarget();
         const panels = [0, 1, 2].map(index => ({
             id: 'panel' + index,
-            setAttribute(name, value) { this[name] = value; },
+            inert: false,
+            getAttribute(name) { return this[name]; },
+            setAttribute,
+            removeAttribute,
             classList: {toggle(name, value) { this[name] = value; }}
         }));
         const tabs = panels.map((panel, index) => ({
@@ -139,9 +142,17 @@ function fixture() {
             order = children;
             notify(list);
         };
+        const sheets = {
+            contains: node => panels.includes(node),
+            querySelectorAll: () => panels,
+            replaceChildren(...children) {
+                panels.splice(0, panels.length, ...children);
+                notify(this);
+            }
+        };
         const elements = {
             '[data-name="tabs"]': list,
-            '[data-name="panels"]': {querySelectorAll: () => panels},
+            '[data-name="panels"]': sheets,
             '[data-name="previous"]': previous,
             '[data-name="next"]': next
         };
@@ -154,7 +165,11 @@ function fixture() {
             querySelector: selector => elements[selector]
         };
         list.parentElement = {parentElement: root, setAttribute, removeAttribute};
-        current = {root, list, tabs, panels, previous, next, ownerDocument};
+        sheets.parentElement = root;
+        for (const panel of panels) {
+            panel.parentElement = sheets;
+        }
+        current = {root, list, tabs, panels, sheets, previous, next, ownerDocument};
         return current;
     }
 
@@ -172,6 +187,95 @@ function clickBoth(view) {
     view.next.dispatchEvent(new Event('click'));
     view.previous.dispatchEvent(new Event('click'));
 }
+
+test('a variant panel replaced under an existing tab gets the current label and selection', () => {
+    const f = fixture();
+    const view = f.render();
+    f.control.onImport();
+    const [first, middle, last] = view.panels;
+    const replacement = {...middle, id: 'panel1', inert: false, 'aria-labelledby': 'tab1'};
+    view.sheets.replaceChildren(first, replacement, last);
+    view.tabs[1].click();
+    checkSelection(view, 1);
+    assert.equal(middle['aria-hidden'], 'true');
+});
+
+test('a hidden field removed during focus cannot activate a missing panel or strand focus', t => {
+    const f = fixture();
+    const view = f.render();
+    f.control.onImport();
+    const [first, middle, last] = view.panels;
+    const [start, target, end] = view.tabs;
+    start.focus();
+    end.hidden = true;
+    const click = t.mock.method(target, 'click');
+    t.mock.method(target, 'focus', () => {
+        view.ownerDocument.activeElement = target;
+        view.sheets.replaceChildren(first, last);
+    }, {times: 1});
+
+    assert.equal(press(view, 'ArrowRight'), true);
+    assert.equal(click.mock.callCount(), 0);
+    assert.equal(view.ownerDocument.activeElement, start);
+    assert.equal(target.getAttribute('aria-controls'), undefined);
+    view.sheets.replaceChildren(first, middle, last);
+    navigate(view, 'ArrowRight', 1);
+});
+
+test('hiding the focused field moves focus to the available tab without activating it', () => {
+    const f = fixture();
+    const view = f.render();
+    f.control.onImport();
+    view.tabs[0].focus();
+    view.panels[0].setAttribute('hidden', true);
+    assert.equal(view.ownerDocument.activeElement, view.tabs[1]);
+    assert.equal(view.tabs[1].tabIndex, 0);
+    assert.equal(view.tabs[0]['aria-selected'], 'true');
+    assert.equal(view.panels[0]['aria-hidden'], 'true');
+    view.panels[0].removeAttribute('hidden');
+    checkSelection(view, 0);
+});
+
+test('focus follows consecutive hidden fields without changing selection', () => {
+    const f = fixture();
+    const view = f.render();
+    f.control.onImport();
+    view.tabs[0].focus();
+    view.panels[0].setAttribute('hidden', true);
+    view.panels[1].setAttribute('hidden', true);
+    assert.equal(view.ownerDocument.activeElement, view.tabs[2], 'Focus should follow the remaining field');
+    assert.equal(view.tabs[2].tabIndex, 0);
+    assert.equal(view.tabs[0]['aria-selected'], 'true');
+});
+
+test('a variant restoring the server label keeps the scoped tab reference', () => {
+    const f = fixture();
+    const view = f.render();
+    f.control.onImport();
+    view.panels[1].setAttribute('aria-labelledby', 'tab1');
+    checkSelection(view, 0);
+});
+
+test('removing a field tab clears its panel label until the tab returns', () => {
+    const f = fixture();
+    const view = f.render();
+    f.control.onImport();
+    const [first, middle, last] = view.tabs;
+    view.list.replaceChildren(first, last);
+    assert.equal(view.panels[1].getAttribute('aria-labelledby'), undefined);
+    view.list.replaceChildren(first, middle, last);
+    checkSelection(view, 0);
+});
+
+test('a child template label survives a variant reimport and tab removal', () => {
+    const f = fixture();
+    const view = f.render();
+    view.panels[1].setAttribute('aria-labelledby', 'custom-heading');
+    f.control.onImport();
+    f.control.onImport();
+    view.list.replaceChildren(view.tabs[0], view.tabs[2]);
+    assert.equal(view.panels[1].getAttribute('aria-labelledby'), 'custom-heading');
+});
 
 function press(view, key, target = view.list.querySelector()) {
     const event = new Event('keydown', {cancelable: true});

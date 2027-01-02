@@ -17,6 +17,34 @@ editor's own controls where possible. These examples apply to the Cologne parent
 | Optional link size | `.btn-small` or `.btn-large` | `bin/css/buttons.css` |
 | Supporting text | `.text-small` | `bin/css/style.css` |
 
+## Responsive columns
+
+Use direct children for the individual items. The available width of the container
+determines the number of columns. Both grids stack below 42rem. From 42rem
+`.qui-columns-2` shows two columns. `.qui-grid-3` shows two columns from 42rem
+and three from 64rem. For flexible items use `.flexbox-grid`, which wraps when
+the items no longer fit at their preferred width of 10ch plus the gaps.
+All three classes are defined in `bin/css/style.css`.
+
+```html
+<div class="qui-columns-2">
+    <p>Abholung im Geschäft</p>
+    <p>Lieferung nach Hause</p>
+</div>
+<div class="qui-grid-3">
+    <p>Montag bis Freitag</p>
+    <p>Samstag</p>
+    <p>Sonntag</p>
+</div>
+<div class="flexbox-grid">
+    <p>Baumwolle</p>
+    <p>Leinen</p>
+    <p>Wolle</p>
+</div>
+```
+
+## Links
+
 For a link to a section on the same page, give the target a unique ID. Use a translated
 label that explains where the link leads. For example, on a German page
 

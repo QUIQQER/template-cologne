@@ -1,0 +1,23 @@
+{foreach $bricks as $Brick}
+    {assign var=brickFullWidth value=''}
+    {if $Brick->getSetting( 'general.fullWidth' )}
+        {assign var=brickFullWidth value='brick-full-width'}
+    {/if}
+
+    {assign var=brickNoPadding value=""}
+    {if $Brick->getSetting('general.noSpacing')}
+        {assign var=brickNoPadding value="brick-no-spacing"}
+    {/if}
+
+    {assign var=spacing value=QUI\TemplateCologne\Utils::getBrickSpacing($Brick)}
+    {assign var=classes value=QUI\TemplateCologne\Utils::convertBrickCSSClass($Brick->getAttribute('classes'))}
+
+    <section class="template-brick-container template-brick-{$area|escape:'html'} brick-id-{$Brick->getAttribute('id')|escape:'html'} {$classes|escape:'html'}">
+        {capture assign=brickContent}
+        <div class="template-grid-container template-grid-row {$brickFullWidth} {$brickNoPadding}"{if $spacing} style="{$spacing|escape:'html'}"{/if}>
+            {$Brick->create()}
+        </div>
+        {/capture}
+        {fetch template="template/brick.html" Brick=$Brick content=$brickContent}
+    </section>
+{/foreach}

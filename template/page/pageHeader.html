@@ -1,15 +1,35 @@
-<header class="page-header"
-        style="background-image: url('{image src=$Site->getAttribute('image_emotion') width=1920 onlysrc=1 rewrited=1}')"
->
-    <div class="page-header-container">
+{assign var=emotion value=$Site->getAttribute('image_emotion')}
+{assign var=showTitle value=(($pageTitle == 'header' || $pageTitle == 'both') && $Site->getAttribute('title')|trim !== '')}
+{* Older child templates may pass only the page title. *}
+{assign var=hasTemplate value=(isset($Template) && $Template)}
+{if $hasTemplate}
+    {assign var=pageShort value=$Template->getAttribute('settings.pageShortDesc')}
+{/if}
+{assign var=showShort value=(!empty($pageShort) && $Site->getAttribute('short')|trim !== '')}
+{assign var=allowFallback value=(!$Site->existsAttribute('content-header') || $Site->getAttribute('content-header'))}
+{if $emotion || ($allowFallback && ($showTitle || $showShort))}
+{if $hasTemplate}{template_event name="quiqqer::template::body::header::before" Template=$Template}{/if}
+<header class="{if $emotion}page-header{else}page-content-header{/if}">
+    {if $hasTemplate}{template_event name="quiqqer::template::body::header::start" Template=$Template}{/if}
+    {if $emotion}
+        {image src=$emotion width=1920 alt="" title="" aria-hidden="true" class="cologne-emotion-image"}
+        <div class="page-header-container"{if !empty($headerTextStyle)} style="{$headerTextStyle|escape:'html'}"{/if}>
+    {/if}
         <div class="template-grid-container">
-            {if $pageTitle == 'header' || $pageTitle == 'both'}
-                <h1>{$Site->getAttribute('title')|nl2br}</h1>
+            {if $showTitle}
+                <h1>{$Site->getAttribute('title')|escape:'html'|nl2br}</h1>
             {/if}
 
-            <div class="page-content-emotion-short">
-                {$Site->getAttribute('short')|nl2br}
-            </div>
+            {if $showShort}
+                <div class="page-content-emotion-short">
+                    {$Site->getAttribute('short')|escape:'html'|nl2br}
+                </div>
+            {/if}
         </div>
-    </div>
+    {if $emotion}
+        </div>
+    {/if}
+    {if $hasTemplate}{template_event name="quiqqer::template::body::header::end" Template=$Template}{/if}
 </header>
+{if $hasTemplate}{template_event name="quiqqer::template::body::header::after" Template=$Template}{/if}
+{/if}

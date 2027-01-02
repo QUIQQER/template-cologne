@@ -139,6 +139,32 @@ test('keyboard focus stays visible on native form actions and disabled links', (
     assert.equal(disabled.opacity, '0.6');
 });
 
+test('classic and one-page checkout fields retain keyboard focus and readable error text', () => {
+    const order = stylesheet('order');
+    const routes = [
+        '.type-quiqqer-order-types-orderingProcess',
+        '.type-quiqqer-order-simple-checkout-types-simpleCheckout'
+    ];
+    const checkout = ':where(' + routes.join(', ') + ')';
+    const fields = ':is(input, select, textarea)' +
+        ':where(:not([type="submit"], [type="button"], [type="reset"])):focus-visible';
+    const ring = declarations(order, checkout + ' ' + fields);
+    assert.equal(ring.outline, '2px solid var(--qui-colors-focus-ring, #174f91)');
+    assert.equal(ring['outline-offset'], '2px');
+
+    const errors = ':is(.content-message-error, .q-message-error, .q-message-danger)';
+    const message = declarations(order, checkout + ' ' + errors);
+    assert.equal(resolve(message.color, {}), '#a32626');
+    assert.equal(resolve(message.color, {'--q-message-error-color': '#800'}), '#800');
+
+    // A solid message can also carry the base error class.
+    const solidSelector = checkout + ' :is(.q-message-error--solid, .q-message-danger--solid)';
+    const solid = declarations(order, solidSelector);
+    assert.ok(order.indexOf(solidSelector) > order.indexOf(checkout + ' ' + errors));
+    assert.equal(solid.color, '#fff');
+    assert.equal(solid['background-color'], '#bf352e');
+});
+
 test('QUI button focus overrides the inline outline reset from Button.js', () => {
     const rule = declarations(buttons, 'button.qui-button:focus-visible');
     assert.equal(rule.outline, '2px solid var(--qui-colors-focus-ring, #174f91) !important');
@@ -184,4 +210,48 @@ test('primary colors fall back from local overrides to theme and Cologne default
     const theme = {'--theme--qui-btn-primary-bg': '#123', '--theme--qui-btn-primary-color': '#eee'};
     assert.deepEqual(values(theme), ['#eee', '#123', '#123']);
     assert.deepEqual(values({...theme, '--qui-btn-primary-bg': '#456'}), ['#eee', '#456', '#456']);
+});
+
+test('QUI select preserves sorting padding and overrides the inline focus reset', () => {
+    const form = stylesheet('form');
+    assert.equal(declarations(form, '&:where(.qui-select)').padding, '0');
+    const sorting = declarations(stylesheet('products'), '.quiqqer-products-productList-sort-sorting .qui-select');
+    assert.equal(sorting.padding, '0 10px');
+    const focus = declarations(form, 'div.qui-select:is(:focus-visible, :has(> select:focus-visible))');
+    assert.equal(focus.outline, '2px solid var(--qui-colors-focus-ring, #174f91) !important');
+});
+
+test('QUI icon and close variants override base padding and radius while rounded wins last', () => {
+    const icon = declarations(buttons, '.qui-button:is(.btn-icon, .btn-close)');
+    const close = declarations(buttons, '.qui-button.btn-close');
+    const rounded = declarations(buttons, '.qui-button.btn-rounded');
+    const overrides = {'--qui-btn-icon-radius': '8px'};
+    assert.equal(icon.padding, '0');
+    assert.equal(resolve(icon['border-radius'], overrides), '8px');
+    assert.equal(resolve(close['border-radius'], overrides), '8px');
+    overrides['--qui-btn-close-radius'] = '12px';
+    assert.equal(resolve(close['border-radius'], overrides), '12px');
+    assert.equal(rounded['border-radius'], '999px');
+    assert.ok(buttons.indexOf('.qui-button.btn-close {') < buttons.indexOf('.qui-button.btn-rounded {'));
+});
+
+test('contrast overrides cover filled and outline actions without changing disabled colors', () => {
+    const outline = declarations(shared, '.btn-light-outline, .btn-white-outline)');
+    for (const role of ['primary', 'warning', 'light']) {
+        const name = '.btn-' + role + '-outline';
+        const group = role === 'primary' ? '.btn-link, .btn-link-dark)' : name;
+        const palette = declarations(buttons, group);
+        const props = {...palette, ...base, ['--qui-colors-' + role + '-contrast']: 'navy'};
+        const color = state => resolve(base.color, {...props, ...state});
+        const outlined = {...declarations(buttons, '&:where(.btn-outline, ' + name + ')'), ...outline};
+        assert.equal(color({}), 'navy');
+        assert.equal(color(hover), 'navy');
+        assert.equal(color({...hover, ...disabled}), 'navy');
+        assert.equal(color({...outlined, ...hover}), 'navy');
+        assert.equal(color({...outlined, ...hover, ...disabled}), color(outlined));
+        if (role === 'warning') {
+            assert.equal(resolve(palette['--_btn-hover-color'], {}), '#393f46');
+            assert.equal(color({...hover, '--qui-btn-warning-color--hover': 'teal'}), 'teal');
+        }
+    }
 });

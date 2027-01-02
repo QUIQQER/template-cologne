@@ -5,12 +5,20 @@
 
     <!-- global attributes -->
     <attributes>
+        <attribute default="useTemplateSetting">templateCologne.header.textColor.enable</attribute>
+        <attribute>templateCologne.header.textColor.color</attribute>
         <attribute>templateCologne.header</attribute>
+        <attribute>templateCologne.showNavAfterScroll</attribute>
+        <attribute default="inherit">templateCologne.breadcrumb.visibility</attribute>
+        <attribute default="inherit">templateCologne.breadcrumb.position</attribute>
         <attribute>templateCologne.pageTitle</attribute>
         <attribute>templateCologne.pageDesc</attribute>
+        <attribute default="inherit">templateCologne.mainContent.spacingTop</attribute>
+        <attribute default="inherit">templateCologne.mainContent.spacingBottom</attribute>
         <attribute>templateCologne.largeSpacing</attribute>
         <attribute>templateCologne.pageCustomClass</attribute>
         <attribute>templateCologne.independentMenuId</attribute>
+        <attribute>templateCologne.independentMenuIdLoggedIn</attribute>
     </attributes>
 
     <settings>
@@ -21,7 +29,67 @@
                             var="templateCologne.siteSettings"/>
                 </title>
 
+                <select conf="templateCologne.breadcrumb.visibility">
+                    <text>
+                        <locale group="quiqqer/template-cologne" var="settings.breadcrumb.visibility"/>
+                    </text>
+                    <option value="inherit">
+                        <locale group="quiqqer/template-cologne" var="settings.breadcrumb.inherit"/>
+                    </option>
+                    <option value="show">
+                        <locale group="quiqqer/template-cologne" var="settings.breadcrumb.visibility.show"/>
+                    </option>
+                    <option value="showBranch">
+                        <locale group="quiqqer/template-cologne" var="settings.breadcrumb.visibility.showBranch"/>
+                    </option>
+                    <option value="showDescendants">
+                        <locale group="quiqqer/template-cologne" var="settings.breadcrumb.visibility.showDescendants"/>
+                    </option>
+                    <option value="hideBranch">
+                        <locale group="quiqqer/template-cologne" var="settings.breadcrumb.visibility.hideBranch"/>
+                    </option>
+                </select>
+                <select conf="templateCologne.breadcrumb.position">
+                    <text>
+                        <locale group="quiqqer/template-cologne" var="settings.breadcrumb.position"/>
+                    </text>
+                    <description>
+                        <locale group="quiqqer/template-cologne" var="settings.breadcrumb.position.inheritance"/>
+                    </description>
+                    <option value="inherit">
+                        <locale group="quiqqer/template-cologne" var="settings.breadcrumb.inherit"/>
+                    </option>
+                    <option value="afterHeader">
+                        <locale group="quiqqer/template-cologne" var="settings.breadcrumb.position.afterHeader"/>
+                    </option>
+                    <option value="afterMenu">
+                        <locale group="quiqqer/template-cologne" var="settings.breadcrumb.position.afterMenu"/>
+                    </option>
+                </select>
+
+                <input conf="templateCologne.showNavAfterScroll" type="number" min="0">
+                    <text>
+                        <locale group="quiqqer/template-cologne" var="settings.nav.showNavAfterScroll"/>
+                    </text>
+                    <description>
+                        <locale group="quiqqer/template-cologne" var="siteSettings.showNavAfterScroll.desc"/>
+                    </description>
+                </input>
+
                 <!-- show header -->
+                <select conf="templateCologne.header.textColor.enable"
+                        data-qui="package/quiqqer/core/bin/QUI/controls/settings/Dependency">
+                    <text><locale group="quiqqer/template-cologne" var="header.textColor"/></text>
+                    <option value="useTemplateSetting"><locale group="quiqqer/template-cologne" var="header.useTemplateSetting"/></option>
+                    <option value="useSiteSetting"><locale group="quiqqer/template-cologne" var="header.useSiteSetting"/></option>
+                    <option value="useDefaultColor"><locale group="quiqqer/template-cologne" var="header.useDefaultColor"/></option>
+                </select>
+                <input conf="templateCologne.header.textColor.color" type="color"
+                       data-qui-options-references="1" data-qui-options-dark="1"
+                       data-dependency="templateCologne.header.textColor.enable" data-dependency-options="useSiteSetting">
+                    <text><locale group="quiqqer/template-cologne" var="header.textColor"/></text>
+                </input>
+
                 <select conf="templateCologne.header">
                     <text>
                         <locale group="quiqqer/template-cologne"
@@ -97,6 +165,28 @@
                     </option>
                 </select>
 
+                <select conf="templateCologne.mainContent.spacingTop">
+                    <text><locale group="quiqqer/template-cologne" var="spacing.Top"/></text>
+                    <option value="inherit"><locale group="quiqqer/template-cologne" var="spacing.legacy"/></option>
+                    <option value="disabled"><locale group="quiqqer/template-cologne" var="spacing.disabled"/></option>
+                    <option value="small"><locale group="quiqqer/template-cologne" var="spacing.small"/></option>
+                    <option value="base"><locale group="quiqqer/template-cologne" var="spacing.base"/></option>
+                    <option value="medium"><locale group="quiqqer/template-cologne" var="spacing.medium"/></option>
+                    <option value="large"><locale group="quiqqer/template-cologne" var="spacing.large"/></option>
+                    <option value="extraLarge"><locale group="quiqqer/template-cologne" var="spacing.extraLarge"/></option>
+                </select>
+
+                <select conf="templateCologne.mainContent.spacingBottom">
+                    <text><locale group="quiqqer/template-cologne" var="spacing.Bottom"/></text>
+                    <option value="inherit"><locale group="quiqqer/template-cologne" var="spacing.legacy"/></option>
+                    <option value="disabled"><locale group="quiqqer/template-cologne" var="spacing.disabled"/></option>
+                    <option value="small"><locale group="quiqqer/template-cologne" var="spacing.small"/></option>
+                    <option value="base"><locale group="quiqqer/template-cologne" var="spacing.base"/></option>
+                    <option value="medium"><locale group="quiqqer/template-cologne" var="spacing.medium"/></option>
+                    <option value="large"><locale group="quiqqer/template-cologne" var="spacing.large"/></option>
+                    <option value="extraLarge"><locale group="quiqqer/template-cologne" var="spacing.extraLarge"/></option>
+                </select>
+
                 <!-- more spacing between bricks -->
                 <input conf="templateCologne.largeSpacing" type="checkbox">
                     <text>
@@ -133,6 +223,21 @@
                         />
                     </description>
                 </input>
+                <input conf="templateCologne.independentMenuIdLoggedIn"
+                       type="text"
+                       data-qui="package/quiqqer/menu/bin/Controls/Independent/Input">
+                    <text>
+                        <locale group="quiqqer/template-cologne"
+                                var="siteSettings.independentMenuIdLoggedIn"
+                        />
+                    </text>
+
+                    <description>
+                        <locale group="quiqqer/template-cologne"
+                                var="siteSettings.independentMenuIdLoggedIn.desc"
+                        />
+                    </description>
+                </input>
             </settings>
         </category>
     </settings>
@@ -156,6 +261,16 @@
             </title>
             <description>
                 <locale group="quiqqer/template-cologne" var="admin.layout.noSidebar.description"/>
+            </description>
+        </layout>
+
+        <layout type="layout/fullWidth"
+                image="bin/layouts/noSidebar.png">
+            <title>
+                <locale group="quiqqer/template-cologne" var="admin.layout.fullWidth"/>
+            </title>
+            <description>
+                <locale group="quiqqer/template-cologne" var="admin.layout.fullWidth.description"/>
             </description>
         </layout>
 

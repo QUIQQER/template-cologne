@@ -1,24 +1,40 @@
 <div class="topbar template-columns">
-    <div class="template-column topbar-left hide-on-mobile">
+    <div class="template-column topbar-left hide-on-mobile"
+         {if !$Template->getAttribute('useTopbarSocialContent')}data-name="topbar-social-override"{/if}>
         {locale group="quiqqer/template-cologne" var="template.topbar.content.left"}
+        {fetch template="template/socialLinks.html" links=$Template->getAttribute('navigationSocialLinks') navigation=true}
+        <template data-name="mobile-social-template">
+            <div data-name="mobile-social">
+                <div>{locale group="quiqqer/template-cologne" var="template.mobileSocial.title"}</div>
+                <div data-name="mobile-social-links"></div>
+            </div>
+        </template>
     </div>
 
     <div class="topbar-right template-column">
         {* product search *}
         {if !$Template->getAttribute('hideProductSearch')}
-            <div class="template-search" data-name="productSearch">
+            <div class="template-search" data-name="productSearch"
+                 data-search-mode="{$Template->getAttribute('productSearchMode')|escape:'html'}">
                 {$Search->create()}
             </div>
         {/if}
 
         {* language & currency switch *}
         {if $Template->getAttribute('showTopbarLanguageSwitch')}
-            {control control="\QUI\Bricks\Controls\LanguageSwitches\DropDown" showArrow=false}
+            {assign var=languageControl value="\QUI\Bricks\Controls\LanguageSwitches\DropDown"}
+            {if $Template->getAttribute('languageDisplay') === 'default'}
+                {control control=$languageControl showArrow=false}
+            {else}
+                {control control=$languageControl showArrow=false
+                         buttonShowFlag=$Template->getAttribute('languageButtonShowFlag')
+                         buttonText=$Template->getAttribute('languageButtonText')}
+            {/if}
         {/if}
 
         {* Show separator only if both controls are enabled *}
         {if $Template->getAttribute('showTopbarLanguageSwitch') && $Template->getAttribute('showTopbarCurrencySwitch')}
-            <span class="tobpar--separator"></span>
+            <span class="tobpar--separator" aria-hidden="true"></span>
         {/if}
 
         {if $Template->getAttribute('showTopbarCurrencySwitch')}
@@ -26,6 +42,8 @@
         {/if}
         {* END language & currency switch *}
 
-        {control control="QUI\FrontendUsers\Controls\UserIcon" Project=$Project}
+        {if !$Template->getAttribute('accountPosition') || $Template->getAttribute('accountPosition') === 'topbar'}
+            {fetch template="template/menu/account.html" Project=$Project}
+        {/if}
     </div>
 </div>

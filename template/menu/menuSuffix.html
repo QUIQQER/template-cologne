@@ -5,8 +5,28 @@
         <span class="fa fa-search" aria-hidden="true"></span>
     </button>
 
+    <div data-name="navigation-actions">
+        {if $Template->getAttribute('accountPosition') === 'before'}
+            {fetch template="template/menu/account.html" Project=$Project}
+        {/if}
+        {if !empty($BricksManager) && !empty($Site)}
+            {assign var=actions value=$BricksManager->getBricksByArea('navAction', $Site)}
+        {/if}
+        {if !empty($actions)}
+            <div data-name="nav-actions">
+                {foreach $actions as $Brick}
+                    {capture assign=brickContent}{$Brick->create()}{/capture}
+                    {fetch template="template/brick.html" Brick=$Brick content=$brickContent}
+                {/foreach}
+            </div>
+        {/if}
+        {if $Template->getAttribute('accountPosition') === 'after'}
+            {fetch template="template/menu/account.html" Project=$Project}
+        {/if}
+    </div>
+
     {if $createBasketButton}
-    <div class="cologne-header-control-basket">
+    <div class="cologne-header-control-basket" data-name="basket">
         {if $basketStyle == 'compact'}
         <button disabled class="quiqqer-order-basketButton button--callToAction tpl-btn basket-style-{$basketStyle}"
                 style="float: right;"><span class="quiqqer-order-basketButton-icon-custom"><span

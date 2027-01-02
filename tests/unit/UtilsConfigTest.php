@@ -14,6 +14,44 @@ class UtilsConfigTest extends TestCase
     /** @var list<string> */
     private array $cacheNames = [];
 
+    public function testOverlineSettingsUseValidatedProjectValues(): void
+    {
+        $config = $this->getConfig('layout/noSidebar', [
+            'templateCologne.settings.overline.style' => 'dot',
+            'templateCologne.settings.overline.textColor' => 'primary'
+        ]);
+        self::assertSame('dot', $config['overlineStyle']);
+        self::assertSame('primary', $config['overlineColor']);
+
+        $invalid = $this->getConfig('layout/noSidebar', [
+            'templateCologne.settings.overline.style' => 'invalid',
+            'templateCologne.settings.overline.textColor' => 'invalid'
+        ]);
+        self::assertSame('line', $invalid['overlineStyle']);
+        self::assertSame('neutral', $invalid['overlineColor']);
+    }
+
+    public function testFullWidthPageAppearanceRespectsFooterVisibility(): void
+    {
+        $settings = [
+            'templateCologne.settings.breadcrumb.appearance' => 'pill-border',
+            'templateCologne.settings.breadcrumb.spacing' => 'large',
+            'templateCologne.settings.footer.backgroundImageEnabled' => true,
+            'templateCologne.settings.footer.backgroundImage' => 'image',
+            'templateCologne.settings.footer.backgroundImageFit' => 'contain',
+            'templateCologne.settings.footer.backgroundImagePosition' => 'right bottom'
+        ];
+        $config = $this->getConfig('layout/fullWidth', $settings);
+        self::assertSame('pill-border', $config['breadcrumbAppearance']);
+        self::assertSame('2rem', $config['breadcrumbSpacing']);
+        self::assertSame('image', $config['footerBackgroundImage']);
+        self::assertSame('contain', $config['footerBackgroundFit']);
+        self::assertSame('right bottom', $config['footerBackgroundPosition']);
+
+        $hidden = $this->getConfig('layout/fullWidth', $settings, [], true, false);
+        self::assertSame('', $hidden['footerBackgroundImage']);
+    }
+
     protected function tearDown(): void
     {
         foreach ($this->cacheNames as $cacheName) {
@@ -30,7 +68,8 @@ class UtilsConfigTest extends TestCase
     {
         yield 'start page' => ['layout/startPage', 'layout-start-page'];
         yield 'wide content' => ['layout/noSidebar', 'layout-no-sidebar'];
-        yield 'thin content' => ['layout/noSidebarThin', 'layout-no-sidebar'];
+        yield 'full width' => ['layout/fullWidth', 'layout-no-sidebar'];
+        yield 'thin content' => ['layout/noSidebarThin', 'layout-no-sidebar layout-no-sidebar-thin'];
         yield 'right sidebar' => ['layout/rightSidebar', 'layout-right-sidebar'];
         yield 'left sidebar' => ['layout/leftSidebar', 'layout-left-sidebar'];
     }
@@ -51,6 +90,72 @@ class UtilsConfigTest extends TestCase
         self::assertSame('openShoppingCart', $config['basketMobileAction']);
         self::assertStringContainsString('--qui-nav-height: 72px', $config['settingsCSS']);
         self::assertStringContainsString('max-width: 900px', $config['settingsCSS']);
+        self::assertStringContainsString('--qui-cologne-page-header-min-height: 320px;', $config['settingsCSS']);
+        self::assertStringContainsString('--qui-header-img-position: center center;', $config['settingsCSS']);
+        self::assertStringContainsString('min-height: var(--qui-cologne-page-header-min-height);', $config['settingsCSS']);
+        self::assertStringContainsString('object-position: var(--qui-header-img-position);', $config['settingsCSS']);
+    }
+
+    public function testLogoWidthRequiresAPositiveInteger(): void
+    {
+        foreach (['', 0, -1, '12px', '1.5', '160'] as $width) {
+            $config = $this->getConfig('layout/noSidebar', [
+                'templateCologne.settings.logoWidth' => $width
+            ]);
+            self::assertSame($width === '160' ? 160 : false, $config['logoWidth']);
+            self::assertSame($width === '160', str_contains($config['settingsCSS'], '--qui-cologne-logo-width: 160px;'));
+        }
+    }
+
+    public function testTransparentNavigationRequiresAnImageAfterTheMenu(): void
+    {
+        $settings = ['templateCologne.settings.navInitialTransparent' => true];
+        $image = ['image_emotion' => 'image'];
+
+        self::assertTrue($this->getConfig('layout/noSidebar', $settings, $image)['navInitialTransparent']);
+        self::assertFalse($this->getConfig('layout/noSidebar', $settings)['navInitialTransparent']);
+        self::assertFalse($this->getConfig('layout/noSidebar', [], $image)['navInitialTransparent']);
+        self::assertFalse($this->getConfig('layout/noSidebar', $settings, $image, false)['navInitialTransparent']);
+
+        $image['templateCologne.header'] = 'beforeContent';
+        self::assertFalse($this->getConfig('layout/noSidebar', $settings, $image)['navInitialTransparent']);
+    }
+
+    public function testOnlySavedPalettesOverrideComponentDefaults(): void
+    {
+        $configured = $this->getConfig('layout/noSidebar', [
+            'quiqqer.colors.palette' => '{"version":2,"colors":{"primary":{"value":"#123456"}}}'
+        ]);
+        $reset = $this->getConfig('layout/noSidebar');
+        foreach (['primary', 'background'] as $role) {
+            $mapping = "--_q-controlConf-cologne-$role: var(--qui-project-color-$role);";
+            self::assertStringContainsString($mapping, $configured['settingsCSS']);
+            self::assertStringNotContainsString($mapping, $reset['settingsCSS']);
+        }
+    }
+
+    public function testPrimaryContrastAndButtonColorAreIndependent(): void
+    {
+        $config = $this->getConfig('layout/noSidebar', [
+            'templateCologne.settings.colorMainContrast' => '#111111',
+            'templateCologne.settings.buttonFontColor' => '#222222'
+        ]);
+        self::assertStringContainsString('--_q-controlConf-cologne-primary-contrast: #111111;', $config['settingsCSS']);
+        self::assertStringContainsString('--_q-controlConf-cologne-buttonColor: #222222;', $config['settingsCSS']);
+    }
+
+    public function testNavigationAndFooterSettingsProduceIndependentCssVariables(): void
+    {
+        $config = $this->getConfig('layout/noSidebar', [
+            'templateCologne.settings.navAlignment' => 'right',
+            'templateCologne.settings.navLink' => '#123456',
+            'templateCologne.settings.colorFooterLinkHover' => '#654321'
+        ]);
+
+        self::assertStringContainsString('--_q-controlConf-nav-alignment: flex-end;', $config['settingsCSS']);
+        self::assertStringContainsString('--_q-controlConf-nav-link: #123456;', $config['settingsCSS']);
+        self::assertStringContainsString('--_q-controlConf-footer-link-hover: #654321;', $config['settingsCSS']);
+        self::assertStringNotContainsString('--_q-controlConf-footer-link:', $config['settingsCSS']);
     }
 
     public function testEachSidebarInheritsItsOwnShortDescriptionSetting(): void
@@ -136,6 +241,42 @@ class UtilsConfigTest extends TestCase
         self::assertSame($showCurrency, $config['showTopbarCurrencySwitch']);
     }
 
+    public function testNavigationStylesAndWidthUseSafeDefaults(): void
+    {
+        $defaults = $this->getConfig('layout/noSidebar', []);
+        self::assertSame('default', $defaults['navStyle']);
+        self::assertStringNotContainsString('--_q-controlConf-nav-max-width:', $defaults['settingsCSS']);
+
+        foreach (['pill', 'defaultWithBigButtons', 'style1'] as $style) {
+            $config = $this->getConfig('layout/noSidebar', [
+                'templateCologne.settings.navStyle' => $style,
+                'templateCologne.settings.navMaxWidth' => 1200
+            ]);
+            self::assertSame($style === 'style1' ? 'default' : $style, $config['navStyle']);
+            self::assertStringContainsString('--_q-controlConf-nav-max-width: 1200px;', $config['settingsCSS']);
+        }
+    }
+
+    public function testNavigationSettingsRespectTheFooterAndProjectLanguage(): void
+    {
+        $settings = [
+            'templateCologne.settings.currencyLangSwitch.languagePosition' => 'both',
+            'templateCologne.settings.navAutoHide' => '1',
+            'templateCologne.settings.accountPosition' => 'before',
+            'templateCologne.settings.logoTitle' => '{"en":"Shop & Market","de":"Laden"}'
+        ];
+        $config = $this->getConfig('layout/noSidebar', $settings);
+        self::assertTrue($config['showFooterLanguageSwitch']);
+        self::assertTrue($config['showTopbarLanguageSwitch']);
+        self::assertTrue($config['navAutoHide']);
+        self::assertSame('before', $config['accountPosition']);
+        self::assertSame('Shop & Market', $config['logoTitle']);
+
+        $hidden = $this->getConfig('layout/noSidebar', $settings, [], true, false);
+        self::assertFalse($hidden['showFooterLanguageSwitch']);
+        self::assertTrue($hidden['showTopbarLanguageSwitch']);
+    }
+
     public function testConfigAppliesNavigationAndApplicationOverrides(): void
     {
         $config = $this->getConfig(
@@ -169,7 +310,52 @@ class UtilsConfigTest extends TestCase
         self::assertTrue($config['showMenuSmooth']);
         self::assertTrue($config['setMenuPosBackOnInit']);
         self::assertSame('seasonal templateCologne__seasonal', $config['pageCustomClass']);
-        self::assertStringContainsString('margin-bottom: 5em', $config['settingsCSS']);
+        self::assertStringContainsString('--_q-controlConf-main-spacing-bottom: 5em;', $config['settingsCSS']);
+    }
+
+    public function testMobileHeightAndIndependentMainSpacing(): void
+    {
+        $settings = [
+            'templateCologne.settings.headerHeightMobile' => 180,
+            'templateCologne.settings.mainContentSpacingTop' => 'small',
+            'templateCologne.settings.mainContentSpacingBottom' => 'large'
+        ];
+        $attributes = [
+            'templateCologne.mainContent.spacingTop' => 'disabled',
+            'templateCologne.mainContent.spacingBottom' => 'inherit'
+        ];
+        $css = $this->getConfig('layout/noSidebarThin', $settings, $attributes)['settingsCSS'];
+        self::assertStringContainsString('--qui-cologne-page-header-min-height-mobile: 180px;', $css);
+        self::assertStringContainsString('--_q-controlConf-main-spacing-top: 0;', $css);
+        self::assertStringContainsString('--_q-controlConf-main-spacing-bottom: calc(var(--qui-cologne-row-spacer) * 3);', $css);
+        self::assertStringNotContainsString('.control-template', $css);
+
+        $settings['templateCologne.settings.headerHeightMobile'] = '';
+        $css = $this->getConfig('layout/noSidebarThin', $settings, $attributes)['settingsCSS'];
+        self::assertStringNotContainsString('--qui-cologne-page-header-min-height-mobile:', $css);
+        self::assertStringContainsString('var(--qui-cologne-page-header-min-height-mobile, var(--qui-cologne-page-header-min-height))', $css);
+    }
+
+    public function testSiteThresholdAndFooterBarReachTemplateConfiguration(): void
+    {
+        $settings = [
+            'templateCologne.settings.showNavAfterScroll' => 120,
+            'templateCologne.settings.showToTopBar' => '1',
+            'templateCologne.settings.toTopBarStyle' => 'outline-light'
+        ];
+        $site = ['templateCologne.showNavAfterScroll' => '0'];
+        $config = $this->getConfig('layout/noSidebar', $settings, $site);
+
+        self::assertSame(0, $config['showNavAfterScroll']);
+        self::assertTrue($config['navFromTop']);
+        self::assertFalse($config['showMenuSmooth']);
+        self::assertTrue($config['showToTopBar']);
+        self::assertSame('outline-light', $config['toTopBarStyle']);
+
+        $hidden = $this->getConfig('layout/noSidebar', $settings, [], true, false);
+        self::assertFalse($hidden['showToTopBar']);
+        self::assertSame(120, $hidden['showNavAfterScroll']);
+        self::assertFalse($hidden['navFromTop']);
     }
 
     public function testConfigBuildsLocalizedPredefinedFooterLinks(): void
@@ -264,6 +450,7 @@ class UtilsConfigTest extends TestCase
         $Project = $this->createMock(Project::class);
         $Project->method('getName')->willReturn($projectName);
         $Project->method('getLang')->willReturn('en');
+        $Project->method('getLanguages')->willReturn(['en', 'de']);
         $Project->method('getConfig')->willReturnCallback(
             static fn(string $name): mixed => $settings[$name] ?? false
         );
@@ -304,6 +491,8 @@ class UtilsConfigTest extends TestCase
             $Site->getId() . $Project->getName() . $Project->getLang()
         );
         $this->cacheNames[] = $cacheName;
+        $this->cacheNames[] = Utils::sharedCachePath($Project);
+        QUI\Cache\Manager::clear(Utils::sharedCachePath($Project));
         QUI\Cache\Manager::clear($cacheName);
 
         return Utils::getConfig([

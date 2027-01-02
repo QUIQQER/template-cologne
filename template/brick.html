@@ -1,0 +1,28 @@
+{assign var=colors value=QUI\TemplateCologne\Utils::getBrickColors($Brick)}
+{assign var=background value=$Brick->getSetting('brickBgImage')}
+{assign var=top value=$Brick->getSetting('brickSeparatorTop.image')}
+{assign var=bottom value=$Brick->getSetting('brickSeparatorBottom.image')}
+{if $colors || $background || ($top && $Brick->getSetting('brickSeparatorTop.enable')) || ($bottom && $Brick->getSetting('brickSeparatorBottom.enable'))}
+    <div class="cologne-brick{if !empty($footer)} cologne-brick-footer grid-parent {QUI\TemplateCologne\Utils::getFooterGridClasses($Brick)|escape:'html'}{/if}"{if $colors} style="{$colors|escape:'html'}"{/if}>
+        {if $background}
+            <div class="cologne-brick-background" aria-hidden="true">
+                {image src=$background}
+            </div>
+        {/if}
+        {if $top && $Brick->getSetting('brickSeparatorTop.enable')}
+            {assign var=dimensions value=QUI\TemplateCologne\Utils::getSeparatorStyle($Brick, 'Top')}
+            <div class="cologne-brick-separator" aria-hidden="true"{if $dimensions} style="{$dimensions|escape:'html'}"{/if}>
+                {image src=$top}
+            </div>
+        {/if}
+        {$content}
+        {if $bottom && $Brick->getSetting('brickSeparatorBottom.enable')}
+            {assign var=dimensions value=QUI\TemplateCologne\Utils::getSeparatorStyle($Brick, 'Bottom')}
+            <div class="cologne-brick-separator" aria-hidden="true"{if $dimensions} style="{$dimensions|escape:'html'}"{/if}>
+                {image src=$bottom}
+            </div>
+        {/if}
+    </div>
+{else}
+    {$content}
+{/if}

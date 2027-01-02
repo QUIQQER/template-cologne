@@ -1,0 +1,1182 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Cologne layout regression</title>
+<pre id="result">Pending</pre>
+<script>
+// php tests/standalone/brick-colors.php --layout > tests/standalone/generated-layout.html
+const settings = null;
+const result = document.querySelector('#result');
+let checks = 0;
+function check(condition, name) {
+    if (!condition) {
+        result.textContent = 'Failed: ' + name;
+        throw new Error(name);
+    }
+    checks++;
+}
+
+async function checkSpacing(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 600;
+    frame.srcdoc = `<!doctype html>
+        <link rel="stylesheet" href="../../bin/css/variables.css">
+        <link rel="stylesheet" href="../../bin/css/style.css">
+        <link rel="stylesheet" href="../../bin/css/buttons.css">
+        <link rel="stylesheet" href="../../bin/css/frontend-users.css">
+        <div class="cologne-header-menu-wrapper">
+            <header class="cologne-header" data-name="main-menu"></header>
+        </div>
+        <main class="default-content"><address>First</address><p>Text</p><address>Second</address><p>End</p></main>
+        <footer class="template-footer"><div class="template-footer-bricks"></div></footer>
+        <div style="height:150vh"></div><div id="target" style="height:100vh"></div>`;
+    const loaded = new Promise(resolve => frame.onload = resolve);
+    document.body.append(frame);
+    await loaded;
+    const view = frame.contentWindow;
+    const doc = frame.contentDocument;
+    const root = doc.documentElement;
+    const style = element => view.getComputedStyle(element);
+    const footer = doc.querySelector('footer');
+    const bricks = footer.firstElementChild;
+    const section = doc.createElement('section');
+    section.style.fontSize = '16px';
+    section.innerHTML = `
+        <div class="cologne-brick">
+            <div class="template-grid-row template-grid-container">
+                <div data-brickid="42"><div class="control-body">Body</div></div>
+                <div class="control-content" style="font-size:20px">
+                    <button class="btn btn-sm">Small</button>
+                    <button class="btn btn-lg">Large</button>
+                </div>
+            </div>
+        </div>`;
+    doc.body.append(section);
+    const row = section.querySelector('.template-grid-row');
+    const control = row.querySelector('.control-content');
+    const body = row.querySelector('.control-body');
+    check(style(control.querySelector('.btn-sm')).fontSize === '17.5px', 'Nested small button');
+    check(style(control.querySelector('.btn-lg')).fontSize === '25px', 'Nested large button');
+    const defaultPadding = style(control).paddingLeft;
+    for (const area of ['headerSuffix', 'contentPrefix', 'leftSidebar', 'rightSidebar', 'footerPrefix']) {
+        section.className = 'template-brick-container template-brick-' + area;
+        const band = ['headerSuffix', 'footerPrefix'].includes(area);
+        for (const fullWidth of [false, true]) {
+            row.classList.toggle('brick-full-width', fullWidth);
+            for (const noSpacing of [false, true]) {
+                row.classList.toggle('brick-no-spacing', noSpacing);
+                const gap = noSpacing ? '0px' : '32px';
+                for (const side of ['Top', 'Bottom']) {
+                    check(style(row)['margin' + side] === (band ? '0px' : gap), area + ' margin ' + side);
+                    check(style(row)['padding' + side] === (band ? gap : '0px'), area + ' padding ' + side);
+                }
+                check(style(body).paddingLeft === (fullWidth ? '20px' : '0px'), area + ' body inset');
+                check(style(control).paddingLeft === (fullWidth ? '20px' : defaultPadding), area + ' control inset');
+            }
+        }
+    }
+    section.remove();
+    const sample = doc.createElement('section');
+    sample.innerHTML = `
+        <div class="qui-search-result"><form><input type="text"><button>Go</button></form></div>
+        <div class="topbar-right">
+            <div class="template-search"><form class="quiqqer-products-search-suggest-form">
+                <input class="quiqqer-products-search-suggest-form-input" type="search">
+            </form></div>
+            <div class="quiqqer-bricks-languageswitch-dropdown">DE</div>
+            <div class="quiqqer-currency-switch">EUR</div>
+            <div class="quiqqer-frontendUsers-userIcon">User</div>
+        </div>
+        <div class="loginAndRegister"><h2>Login</h2></div>
+        <div class="quiqqer-fu-registrationSignUp-registration"><h2>Register</h2></div>
+        <div class="cologne-footer-predefined"><header class="control-header"><h2>Footer</h2></header></div>
+    `;
+    doc.body.append(sample);
+    const search = sample.querySelector('.template-search');
+    const topbar = search.parentElement;
+    check(style(sample.querySelector('form')).flexDirection === (width < 768 ? 'column' : 'row'),
+        'Standard search direction ' + width);
+    check(topbar.scrollWidth <= topbar.clientWidth && search.clientWidth === search.querySelector('input').offsetWidth,
+        'Product search width ' + width);
+    for (const heading of sample.querySelectorAll('h2')) {
+        check(style(heading).marginTop === '0px', 'Control heading ' + heading.textContent);
+    }
+    sample.remove();
+    for (const address of doc.querySelectorAll('address')) {
+        check(style(address).fontStyle === 'normal' && style(address).marginTop === '0px' &&
+            style(address).marginBottom === style(doc.querySelector('p')).marginBottom, 'Editorial address');
+    }
+    for (const count of [0, 1, 3]) {
+        bricks.innerHTML = '<div data-brickid class="template-footer-bricks-entry">Brick</div>'.repeat(count);
+        for (const themed of [false, true]) {
+            root.style.setProperty('--qui-cologne-footer-padding-top', themed ? '24px' : '');
+            root.style.setProperty('--qui-tpl-spacing--top', themed ? '8px' : '');
+            root.style.setProperty('--qui-tpl-spacing--bottom', themed ? '16px' : '');
+            check(style(footer).paddingTop === (themed ? '24px' : '28px'), 'Footer padding');
+            for (const brick of bricks.children) {
+                check(style(brick).marginTop === (themed ? '8px' : '14px') &&
+                    style(brick).marginBottom === (themed ? '16px' : '14px'), 'Footer brick spacing');
+            }
+        }
+    }
+    const menu = doc.querySelector('header');
+    menu.style.transition = 'none';
+    const target = doc.querySelector('#target');
+    const nextFrame = () => new Promise(resolve => view.requestAnimationFrame(resolve));
+    await doc.fonts.ready;
+    for (const height of ['', '80px']) {
+        root.style.setProperty('--qui-cologne-fixed-header-height', height);
+        for (const state of ['unpinned', 'pinned', 'hidden']) {
+            menu.hidden = state === 'hidden';
+            menu.style.display = menu.hidden ? 'none' : '';
+            for (const method of ['scrollIntoView', 'fragment']) {
+                view.location.hash = '';
+                view.scrollTo(0, 0);
+                menu.classList.toggle('cologne-header-fixed', state === 'pinned');
+                if (method === 'fragment') {
+                    view.location.hash = 'target';
+                    await nextFrame();
+                } else {
+                    target.scrollIntoView();
+                }
+                if (state === 'unpinned') {
+                    menu.classList.add('cologne-header-fixed');
+                }
+                const expected = menu.hidden ? 0 : menu.offsetHeight + 10;
+                check(Math.abs(target.getBoundingClientRect().top - expected) < 1,
+                    method + ' at ' + width + ' with ' + state + ' menu');
+            }
+        }
+    }
+    menu.hidden = false;
+    menu.style.display = '';
+    menu.classList.add('cologne-header-fixed');
+    root.style.setProperty('--qui-template-scrollMarginTop', '96px');
+    check(style(root).scrollPaddingTop === '96px', 'Child scroll offset');
+    root.style.setProperty('--qui-scroll-padding', '0px');
+    check(style(root).scrollPaddingTop === '0px', 'Explicit zero scroll padding');
+    root.style.removeProperty('--qui-scroll-padding');
+    view.scrollTo(0, target.getBoundingClientRect().top + view.scrollY - 80);
+    check(Math.abs(target.getBoundingClientRect().top - 80) < 1, 'Single JavaScript offset');
+    frame.remove();
+}
+
+async function checkEditorialLayout(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.srcdoc = `<!doctype html>
+        <link rel="stylesheet" href="../../bin/css/variables.css">
+        <link rel="stylesheet" href="../../bin/css/style.css">
+        <link rel="stylesheet" href="../../bin/css/editor/editor.css" media="print">
+        <style>html { overflow: hidden; }</style>
+        <body class="default-content">
+        <div class="qui-grid-3"><div></div><div></div><div></div></div>
+        <div class="qui-content-grid"><div class="qui-content-narrow">Short</div></div>
+        <div hidden style="display:grid"></div><div hidden="until-found">Searchable</div>
+        <p>Intro</p><h2>Heading</h2><p>Text</p><ul><li>Item</li></ul>
+        <blockquote>Quote</blockquote><pre><code>Code</code></pre>
+        <div data-qui><blockquote>Control</blockquote></div>
+        <table><tr><td style="white-space:nowrap">${'Wide '.repeat(100)}
+            <table><tr><td>Nested</td></tr></table></td></tr></table>
+        <table class="articles-sum"><tr><td>Order</td></tr></table>
+        <div class="template-table-scroll"><table><tr><td>Wrapped</td></tr></table></div>
+        <div class="template-table-scroll"><div><table><tr><td>Indirect</td></tr></table></div></div>`;
+    const loaded = new Promise(resolve => frame.onload = resolve);
+    document.body.append(frame);
+    await loaded;
+    const doc = frame.contentDocument;
+    const find = selector => doc.querySelector(selector);
+    const style = element => frame.contentWindow.getComputedStyle(element);
+    const rem = parseFloat(style(doc.documentElement).fontSize);
+    const columns = find('.qui-grid-3');
+    for (const [pixels, count] of [[42 * rem - 1, 1], [42 * rem, 2], [64 * rem - 1, 2], [64 * rem, 3]]) {
+        columns.style.width = pixels + 'px';
+        const items = [...columns.children];
+        check(items.filter(item => item.offsetTop === items[0].offsetTop).length === count, 'Columns at ' + pixels);
+    }
+    check(parseFloat(style(columns).gap) === 1.25 * rem, 'Default layout gap');
+    columns.style.setProperty('--qui-layout-gap', '9px');
+    check(style(columns).gap === '9px', 'Custom layout gap');
+    columns.remove();
+    const narrow = find('.qui-content-narrow');
+    check(narrow.offsetWidth === Math.min(width, 800), 'Narrow width at ' + width);
+    narrow.parentElement.style.setProperty('--qui-page-narrowSize', '300px');
+    check(narrow.offsetWidth === 300, 'Custom reading width');
+    check(style(find('[hidden]')).display === 'none', 'Hidden control');
+    check(style(find('[hidden="until-found"]')).display !== 'none', 'Findable content');
+    check(frame.contentWindow.getComputedStyle(narrow, '::before').boxSizing === 'border-box', 'Pseudo-element sizing');
+    check(parseFloat(style(find('h2 + p')).marginBottom) === 0.375 * rem, 'Paragraph before list');
+    check(style(find('blockquote')).fontStyle === 'italic', 'Editorial quotation');
+    check(style(find('[data-qui] blockquote')).fontStyle === 'normal', 'Control boundary');
+    doc.body.classList.add('page-content');
+    find('link[media]').media = 'all';
+    check(style(doc.body).display === 'block', 'Editor flow');
+    const table = find('table');
+    check(style(table).overflowX === 'auto' && table.scrollWidth > table.clientWidth, 'Editor scrolling');
+    for (const selector of ['table table', '.articles-sum', '.template-table-scroll > table',
+        '.template-table-scroll > div > table']) {
+        check(style(find(selector)).display === 'table', 'Editor exclusion ' + selector);
+    }
+    frame.remove();
+}
+
+async function checkPageAppearance(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 600;
+    frame.srcdoc = `<!doctype html>
+        <link rel="stylesheet" href="../../bin/css/variables.css">
+        <link rel="stylesheet" href="../../bin/css/style.css">
+        <div class="cologne-breadcrumb"><div class="cologne-breadcrumb-wrapper">
+            <div class="cologne-grid-container">
+                <h1 class="page-title">Product collection</h1>
+                <div class="cologne-breadcrumb-nav">
+                    <nav class="quiqqer-core-controls-breadcrumb" style="padding-block:var(--qui-cologne-breadcrumb-spacing)">
+                        <span class="quiqqer-breadcrumb-title">Path</span>
+                        <a href="#products">Home / Collections / Product selection</a>
+                    </nav>
+                </div>
+            </div>
+        </div></div>
+        <main class="cologne-grid-container cologne-grid-container--full-width">
+            <div class="qui-content-grid">
+                <div class="qui-content-narrow">Introduction</div>
+                <div>Buying guidance</div>
+                <div class="qui-content-wide" id="products">Product selection</div>
+                <div class="qui-content-full">Campaign image</div>
+            </div>
+        </main>
+        <footer class="template-footer">
+            <div class="template-footer-background"><picture><img alt=""></picture></div>
+            <a href="#products">View products</a>
+        </footer>`;
+    const loaded = new Promise(resolve => frame.onload = resolve);
+    document.body.append(frame);
+    await loaded;
+    const doc = frame.contentDocument;
+    const find = selector => doc.querySelector(selector);
+    const style = element => frame.contentWindow.getComputedStyle(element);
+    const grid = find('.qui-content-grid');
+    const available = grid.clientWidth;
+    [800, 1160, 1260, available].forEach((limit, index) => {
+        const expected = Math.min(index === 0 || index === 3 ? available : available - 40, limit);
+        check(grid.children[index].offsetWidth === expected, 'Content width ' + index);
+    });
+    const nav = find('.cologne-breadcrumb-nav');
+    const control = find('nav');
+    const title = find('h1');
+    const label = find('.quiqqer-breadcrumb-title');
+    for (const enabled of [false, true, false]) {
+        find('.cologne-breadcrumb').classList.toggle('cologne-breadcrumb--with-title', enabled);
+        check((style(label).display !== 'none') === enabled, 'Breadcrumb label visibility');
+        check(style(title).display !== 'none', 'Independent page title');
+    }
+    for (const variant of ['none', 'default', 'subtle-surface', 'pill-surface', 'pill-border']) {
+        nav.className = 'cologne-breadcrumb-nav cologne-breadcrumb-nav--' + variant;
+        for (const showTitle of [true, false]) {
+            title.hidden = !showTitle;
+            for (const spacing of ['0', '0.5rem', '1rem', '2rem']) {
+                nav.style.setProperty('--_q-controlConf-breadcrumb-spacing', spacing);
+                const padding = parseFloat(spacing) * parseFloat(style(doc.documentElement).fontSize);
+                check(parseFloat(style(control).paddingTop) === padding, 'Breadcrumb padding ' + spacing);
+                check(nav.getBoundingClientRect().bottom <= find('.cologne-breadcrumb').getBoundingClientRect().bottom,
+                    'Breadcrumb fits bar');
+            }
+        }
+    }
+    doc.documentElement.style.setProperty('--qui-cologne-breadcrumb-spacing', '9px');
+    check(style(control).paddingTop === '9px', 'Theme spacing');
+    const background = find('.template-footer-background');
+    const link = find('footer a');
+    for (const fit of ['cover', 'contain']) {
+        background.style.setProperty('--_q-controlConf-footer-image-fit', fit);
+        background.style.setProperty('--_q-controlConf-footer-image-position', 'right bottom');
+        check(style(find('img')).objectFit === fit, 'Footer fit');
+        check(style(find('img')).objectPosition === '100% 100%', 'Footer position');
+        const rect = link.getBoundingClientRect();
+        check(doc.elementFromPoint(rect.left + 2, rect.top + 2) === link, 'Footer link reachable');
+    }
+    background.remove();
+    find('footer').classList.add('template-footer__small');
+    check(style(find('footer')).paddingTop === '0px', 'Small footer');
+    frame.remove();
+}
+
+async function checkTypography() {
+    const frame = document.createElement('iframe');
+    frame.srcdoc = `<!doctype html>
+        <link rel="stylesheet" href="../../bin/css/variables.css">
+        <link rel="stylesheet" href="../../bin/css/style.css">
+        <link rel="stylesheet" href="../../bin/css/buttons.css">
+        <link rel="stylesheet" href="../../bin/css/form.css">
+        <link rel="stylesheet" href="../../bin/css/products.css">
+        <style>.child h2 { font-weight: 400; } button.qui-button { transition: none; }</style>
+        <h1>Heading</h1><div class="child"><h2>Child heading</h2></div>
+        <input type="text"><button class="qui-button">Button</button>
+        <div class="quiqqer-product-card-content-data">Product</div>
+        <div class="q-message q-message-success">Success</div>
+        <div class="q-message q-message-success--solid">Success</div>
+        <span class="badge">Badge</span>`;
+    const loaded = new Promise(resolve => frame.onload = resolve);
+    document.body.append(frame);
+    await loaded;
+    const doc = frame.contentDocument;
+    const style = selector => frame.contentWindow.getComputedStyle(doc.querySelector(selector));
+    check(style('body').fontSize === '14px' && style('h1').fontWeight === '400', 'Default typography');
+    doc.documentElement.style.cssText = '--_q-controlConf-cologne-text-size:18px;' +
+        '--_q-controlConf-cologne-text-weight:500;--_q-controlConf-cologne-heading-weight:700';
+    check(style('body').fontSize === '18px' && style('body').fontWeight === '500', 'Text settings');
+    check(style('h1').fontWeight === '700' && style('h2').fontWeight === '400', 'Child heading override');
+    check(style('input').fontFamily.includes('Maven Pro'), 'Form font');
+    check(style('button').fontSize === '18px' && style('button').fontWeight === '400', 'Button typography');
+    check(style('.quiqqer-product-card-content-data').fontSize === '13.5px', 'Product card size');
+    check(style('.q-message').backgroundColor !== style('.q-message-success--solid').backgroundColor,
+        'Solid message variant');
+    check(style('.badge').display === 'inline-flex', 'Badge display');
+    frame.remove();
+}
+
+async function checkConfiguredLayout(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 600;
+    frame.srcdoc = `<!doctype html>
+        <link rel="stylesheet" href="../../bin/css/variables.css">
+        <link rel="stylesheet" href="../../bin/css/style.css">
+        <link rel="stylesheet" href="../../bin/css/buttons.css">
+        <link rel="stylesheet" href="../../bin/css/form.css">
+        <link rel="stylesheet" href="../../bin/css/products.css">
+        <link rel="stylesheet" href="../../bin/css/order.css">
+        <link rel="stylesheet" href="../../bin/css/loaders.css">
+        <link rel="stylesheet" href="../../bin/css/cologne.blue.css">
+        <style>${settings.css}
+            :root { --_q-controlConf-cologne-buttonColor: #112233; }
+        </style>
+        <header class="cologne-header-control"><span data-name="nav-actions"></span>
+            <div class="cologne-header-logo__img"></div>
+            <nav class="quiqqer-menu-megaMenu"></nav>
+        </header>
+        <header class="page-header">
+            <img class="cologne-emotion-image" alt="">
+            <div class="page-header-container" style="${settings.header}">
+                <div class="template-grid-container"><h1>Title</h1></div>
+            </div>
+        </header>
+        <main class="cologne-main">
+            <section class="template-brick-contentPrefix"><div class="template-grid-row"></div></section>
+            <header class="page-content-header page-content-header-emotion">
+                <img class="cologne-emotion-image" alt="">
+                <div class="page-content-header-emotion-container" style="${settings.header}"><h1>Title</h1></div>
+            </header>
+            <div class="control-template"><fieldset><legend>Legend</legend></fieldset></div>
+            <section class="template-brick-contentSuffix"><div class="template-grid-row"></div></section>
+        </main>
+        <p>Text</p><div class="qui-skeleton--text"></div>
+        <button class="btn-primary qui-button">Action</button>
+        <div class="cologne-products-productGallery-products-product"></div>
+        <div class="quiqqer-order-basket-articles-article-image__img"></div>`;
+    const loaded = new Promise(resolve => frame.onload = resolve);
+    document.body.append(frame);
+    await loaded;
+    const doc = frame.contentDocument;
+    const root = doc.documentElement;
+    const style = element => frame.contentWindow.getComputedStyle(element);
+    const find = selector => doc.querySelector(selector);
+    const mobile = width <= 767;
+    const main = find('main');
+    check(style(main).marginTop === '0px' && style(main).marginBottom === (mobile ? '84px' : '126px'),
+        'Independent main spacing at ' + width);
+    for (const element of doc.querySelectorAll('.control-template, .template-grid-row')) {
+        check(style(element).marginTop === '28px' && style(element).marginBottom === '28px', 'Default control spacing');
+    }
+    for (const header of doc.querySelectorAll('.page-header-container, .page-content-header-emotion-container')) {
+        const heading = header.querySelector('h1');
+        check(style(header).minHeight === (mobile ? '180px' : '320px'), 'Header minimum at ' + width);
+        check(style(heading).color === 'rgb(17, 17, 17)' && style(heading).textAlign === 'right', 'Header text');
+        const image = header.previousElementSibling;
+        check(style(image).objectPosition === '50% 100%', 'Bottom image position');
+        image.style.setProperty('--qui-header-img-position', 'top');
+        check(style(image).objectPosition === '50% 0%', 'Top image position');
+        const description = doc.createElement('div');
+        description.className = 'page-content-emotion-short';
+        description.textContent = 'Long description '.repeat(200);
+        heading.after(description);
+        check(description.offsetHeight > 320 && header.scrollHeight <= header.clientHeight + 1,
+            'Visible description at ' + width);
+        heading.textContent = 'Long title '.repeat(200);
+        check(header.offsetHeight > 320 && header.scrollWidth <= header.clientWidth, 'Long header text');
+        root.style.setProperty('--qui-cologne-page-header-min-height-mobile', 'initial');
+        check(style(header).minHeight === '320px', 'Desktop fallback');
+        root.style.removeProperty('--qui-cologne-page-header-min-height-mobile');
+    }
+    check(style(find('.cologne-header-logo__img')).height === '72px', 'Logo height');
+    check((style(find('[data-name="nav-actions"]')).display === 'none') === mobile, 'Navigation breakpoint');
+    check(style(find('.quiqqer-menu-megaMenu')).getPropertyValue('--_submenuBackground').trim() !== '', 'MegaMenu');
+    check(style(find('button')).color === 'rgb(17, 34, 51)', 'Primary button color');
+    check(style(find('.cologne-products-productGallery-products-product')).backgroundColor === 'rgb(255, 255, 255)',
+        'Card surface');
+    check(style(find('.quiqqer-order-basket-articles-article-image__img')).width === '100px', 'Basket image');
+    check(style(find('legend')).fontSize === '17.5px', 'Legend size');
+    for (const height of [1.45, 2]) {
+        if (height === 2) {
+            root.style.setProperty('--theme--qui-line-height', height);
+        }
+        for (const selector of ['p', 'legend', '.qui-skeleton--text']) {
+            const computed = style(find(selector));
+            const actual = selector === 'p' || selector === 'legend' ? computed.lineHeight : computed.height;
+            const fontSize = selector === 'legend' ? 17.5 : 14;
+            check(Math.abs(parseFloat(actual) - fontSize * height) < 0.02, 'Line height for ' + selector);
+        }
+    }
+    const sizes = {
+        xs: 12, body: 14, md: 16, lg: 17.5,
+        xl: Math.min(23.625, 17.5 + width * 0.005),
+        '2xl': Math.min(35, 21 + width * 0.01),
+        '3xl': Math.min(42, 24.5 + width * 0.015),
+        '4xl': Math.min(49, 28 + width * 0.02),
+        '5xl': Math.min(56, 31.5 + width * 0.025),
+        '6xl': Math.min(63, 35 + width * 0.03)
+    };
+    const sample = doc.createElement('span');
+    doc.body.append(sample);
+    for (const [size, expected] of Object.entries(sizes)) {
+        sample.className = 'fs-' + size;
+        check(Math.abs(parseFloat(style(sample).fontSize) - expected) < 0.02, sample.className + ' at ' + width);
+    }
+    check(style(find('p')).fontSize === '14px' && style(find('.qui-button')).fontSize === '14px',
+        'Body and control sizes');
+    root.style.setProperty('--_q-controlConf-cologne-text-size', '18px');
+    sample.className = 'fs-body';
+    check(style(sample).fontSize === '18px' && style(find('p')).fontSize === '18px', 'Configured body size');
+    root.style.setProperty('--theme--qui-fs-md', '21px');
+    sample.className = 'fs-md';
+    check(style(sample).fontSize === '21px' && style(find('legend')).fontSize === '21px', 'Themed medium size');
+    frame.remove();
+}
+
+function checkButtonSizes(doc, style) {
+    const group = doc.createElement('div');
+    group.style.fontSize = '20px';
+    doc.body.append(group);
+    const rem = parseFloat(style(doc.documentElement).fontSize);
+    const sizes = [
+        ['', rem, .375 * rem, .75 * rem],
+        ['btn-sm', 17.5, 8.75, 17.5],
+        ['btn-lg', 25, .375 * rem, .75 * rem],
+        ['btn-small', .875 * rem, .25 * rem, .5 * rem],
+        ['btn-large', 1.25 * rem, .5 * rem, rem]
+    ];
+    for (const [size, font, vertical, horizontal] of sizes) {
+        group.innerHTML = `
+            <button class="${size}">Add to shopping basket</button>
+            <button class="qui-button ${size}">Add to shopping basket</button>
+            <input type="submit" class="${size}" value="Add to shopping basket">`;
+        for (const button of group.children) {
+            const css = style(button);
+            check(parseFloat(css.fontSize) === font && parseFloat(css.paddingTop) === vertical &&
+                parseFloat(css.paddingLeft) === horizontal, 'Button dimensions ' + button.outerHTML);
+            check(button.offsetWidth <= group.clientWidth, 'Button fits ' + button.outerHTML);
+        }
+    }
+    for (const variant of ['btn-close', 'btn-icon']) {
+        group.innerHTML = `<input type="submit" class="btn-sm ${variant}" value="×" aria-label="Close">`;
+        const css = style(group.firstElementChild);
+        check(css.paddingTop === '0px' && css.paddingLeft === '0px', 'Small icon padding ' + variant);
+    }
+    const icon = '<span class="btn__icon" aria-hidden="true">+</span>';
+    for (const width of ['1px', '3px']) {
+        group.style.setProperty('--qui-btn-borderWidth', width);
+        for (const variant of ['btn', 'qui-button']) {
+            for (const content of [icon + 'Save', 'Save' + icon, icon]) {
+                group.innerHTML = `<button class="${variant} btn-primary btn-outline"
+                    aria-label="Save">${content}</button>`;
+                const button = group.firstElementChild;
+                const css = style(button);
+                button.focus();
+                check(css.borderTopWidth === width && parseFloat(css.gap) === .75 * rem,
+                    'Outline button border and icon gap');
+                if (button.matches(':focus-visible')) {
+                    check(css.outlineStyle === 'solid', 'Button focus ring');
+                }
+                button.disabled = true;
+                check(css.borderTopWidth === width, 'Disabled button border');
+            }
+        }
+    }
+    group.remove();
+}
+
+async function checkFormControls(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 600;
+    const select = `<div class="qui-select" tabindex="0" style="outline: 0">
+        <span class="text">${'Long selection '.repeat(20)}</span><span class="drop-icon"></span>
+    </div>`;
+    frame.srcdoc = `<!doctype html>
+        <link rel="stylesheet" href="../../bin/css/variables.css">
+        <link rel="stylesheet" href="../../bin/css/style.css">
+        <link rel="stylesheet" href="../../bin/css/buttons.css">
+        <link rel="stylesheet" href="../../bin/css/form.css">
+        <link rel="stylesheet" href="../../bin/css/products.css">
+        <link rel="stylesheet" href="../../bin/css/order.css">
+        <style>* { transition: none !important; }</style>
+        <div class="quiqqer-products-productList-sort-sorting" data-name="sorting">${select}</div>
+        <div class="quiqqer-products-search-field">${select}</div>
+        <form class="quiqqer-order-customerData">${select}</form>
+        <input type="text" placeholder="Name"><input type="number"><textarea>Address</textarea><select><option>Country</option></select>
+        <button class="btn-primary btn-full">Primary</button>
+        <form class="qui-form"><input type="submit" class="btn-full" value="Save"><input type="submit" value="Save"></form>
+        <button class="qui-button btn-white" disabled>White</button>
+        <button class="qui-button btn-white-outline" disabled>Outline</button>
+        <button class="btn-link-body" disabled>Link</button>
+        <div class="cologne-products-productGallery-products-product-buttons">
+            <button class="btn-primary">Card</button>
+        </div>
+        <button class="qui-button btn-icon" aria-label="Search"><svg aria-hidden="true"></svg></button>
+        <button class="qui-button btn-close" disabled>Close</button>
+        <div class="quiqqer-auth-login-container" data-name="login"><input type="text" value="Login"><input type="password"></div>
+        <div class="qui-window-popup"><div class="qui-window-popup-buttons"></div></div>`;
+    const loaded = new Promise(resolve => frame.onload = resolve);
+    document.body.append(frame);
+    await loaded;
+    const doc = frame.contentDocument;
+    const root = doc.documentElement.style;
+    const style = element => frame.contentWindow.getComputedStyle(element);
+    const find = selector => doc.querySelector(selector);
+    root.setProperty('--qui-colors-primary', 'yellow');
+    const section = doc.createElement('div');
+    section.style.setProperty('--qui-colors-primary', 'purple');
+    section.innerHTML = '<span class="text-primary-500 bg-primary-500">Local palette</span>';
+    doc.body.append(section);
+    const local = style(section.firstElementChild);
+    check(local.color === 'rgb(128, 0, 128)' && local.backgroundColor === 'rgb(128, 0, 128)',
+        'Shade utilities follow the section primary color');
+    section.remove();
+    root.setProperty('--_q-controlConf-cologne-primary-contrast', 'navy');
+    const primary = find('.btn-primary');
+    const card = find('.cologne-products-productGallery-products-product-buttons button');
+    check(primary.offsetWidth === doc.body.clientWidth, 'Full width button');
+    const [full, regular] = doc.querySelectorAll('.qui-form input[type="submit"]');
+    checkButtonSizes(doc, style);
+    for (const field of [regular, find('textarea')]) {
+        field.focus();
+        check(style(field).appearance === 'none', 'Form appearance ' + field.tagName);
+        if (field.matches(':focus-visible')) {
+            check(style(field).outlineStyle === 'solid', 'Form focus ring ' + field.tagName);
+        }
+    }
+    check(full.offsetWidth === full.form.clientWidth && regular.offsetWidth < full.offsetWidth,
+        'Only the requested submit button fills the form');
+    root.setProperty('--qui-btn-white-color--disabled', 'navy');
+    root.setProperty('--qui-btn-white-outline-color--disabled', 'teal');
+    check(style(find('.btn-white')).color === 'rgb(0, 0, 128)' &&
+        style(find('.btn-white-outline')).color === 'rgb(0, 128, 128)', 'White button disabled overrides');
+    check(style(find('.btn-link-body')).backgroundColor === 'rgba(0, 0, 0, 0)', 'Disabled body link');
+    check(style(primary).color === 'rgb(0, 0, 128)' && style(card).color === style(primary).color,
+        'Primary contrast on light background');
+    root.setProperty('--_q-controlConf-cologne-buttonColor', 'purple');
+    root.setProperty('--theme--qui-colors-primary-contrast', 'black');
+    check(style(primary).color === 'rgb(128, 0, 128)' && style(card).color === 'rgb(0, 0, 0)',
+        'Button and card color priority');
+    root.setProperty('--theme--qui-btn-icon-size', '48px');
+    root.setProperty('--theme--qui-btn-icon-radius', '8px');
+    root.setProperty('--theme--qui-shadow-btn', '0 1px 2px black');
+    const icon = find('.btn-icon');
+    check(style(icon).width === '48px' && style(icon).borderRadius === '8px' &&
+        style(icon).boxShadow !== 'none' && style(icon.firstChild).width === style(icon).fontSize, 'QUI icon');
+    root.setProperty('--theme--qui-btn-close-radius', '12px');
+    const close = find('.btn-close');
+    check(style(close).boxShadow === 'none' && style(close).borderRadius === '12px', 'Disabled close button');
+    check(style(find('[data-name="login"]').firstElementChild).boxShadow.includes('inset'), 'Login autofill shadow');
+    const sorting = find('[data-name="sorting"]').firstElementChild;
+    check(style(sorting).paddingLeft === '10px' && style(sorting).paddingRight === '10px', 'Sorting padding');
+    root.setProperty('--theme--qui-colors-modal-actions', 'silver');
+    check(style(find('.qui-window-popup-buttons')).backgroundColor === 'rgb(192, 192, 192)', 'Modal actions');
+    sorting.style.setProperty('--qui-input-backgroundColor', 'linen');
+    sorting.style.setProperty('--qui-input-color', 'navy');
+    sorting.focus();
+    check(style(sorting).color === 'rgb(0, 0, 128)', 'Local input color survives focus');
+    check(style(sorting).backgroundColor === 'rgb(250, 240, 230)', 'Local background survives focus');
+    root.setProperty('--theme--qui-input-backgroundColor--focus', 'pink');
+    root.setProperty('--theme--qui-input-placeholderColor', 'purple');
+    check(frame.contentWindow.getComputedStyle(find('[placeholder]'), '::placeholder').color === 'rgb(128, 0, 128)',
+        'Placeholder color');
+    root.setProperty('--theme--qui-input-color--focus', 'teal');
+    for (const field of doc.querySelectorAll('input:not([type="submit"]), textarea, select, .qui-select')) {
+        field.focus();
+        check(style(field).color === 'rgb(0, 128, 128)', 'Focus color at ' + width);
+        check(style(field).backgroundColor === 'rgb(255, 192, 203)', 'Focus background at ' + width);
+        if (field.closest('[data-name="login"]')) {
+            check(style(field).boxShadow.includes('rgb(255, 192, 203)'), 'Login focus inset');
+            field.style.setProperty('--_input-background', 'initial');
+            check(style(field).boxShadow.includes('rgb(255, 192, 203)'), 'Login inset without parent form aliases');
+            field.style.removeProperty('--_input-background');
+        }
+        if (field.matches('select')) {
+            check(style(field).backgroundImage.includes('arrow-select.svg') && field.offsetHeight === 40,
+                'Native select arrow and height');
+        }
+        if (field.matches('.qui-select')) {
+            if (field.matches(':focus-visible')) {
+                check(style(field).outlineStyle === 'solid', 'Visible select focus at ' + width);
+            }
+            const text = field.querySelector('.text');
+            check(field.offsetHeight === 40 && field.querySelector('.drop-icon').offsetWidth === 28 &&
+                text.scrollWidth > text.clientWidth && style(text).textOverflow === 'ellipsis',
+                'Long selection at ' + width);
+        }
+    }
+    frame.remove();
+}
+
+async function run() {
+    for (const width of [320, 500, 768, 1280]) {
+        await checkFormControls(width);
+    }
+    if (settings) {
+        for (const width of [375, 440, 441, 767, 768, 1280, 1440]) {
+            await checkConfiguredLayout(width);
+        }
+    }
+    await checkTypography();
+    for (const width of [375, 390, 1440]) {
+        await checkEditorialLayout(width);
+    }
+    for (const width of [320, 1440]) {
+        await checkPageAppearance(width);
+    }
+    for (const width of [320, 375, 440, 441, 767, 768, 1280]) {
+        await checkSpacing(width);
+    }
+    for (const zoom of [1, 2]) {
+        let previous = 0;
+        for (const width of [320, 360, 768, 1440]) {
+            const frame = document.createElement('iframe');
+            frame.width = width;
+            frame.height = 600;
+            frame.srcdoc = `<!doctype html>
+                <link rel="stylesheet" href="../../bin/css/variables.css">
+                <link rel="stylesheet" href="../../bin/css/style.css">
+                <link rel="stylesheet" href="../../bin/css/buttons.css">
+                <link rel="stylesheet" href="../../bin/css/form.css">
+                <link rel="stylesheet" href="../../bin/css/products.css">
+                <link rel="stylesheet" href="../../bin/css/order.css">
+                <link rel="stylesheet" href="../../bin/css/mini-basket.css">
+                <link rel="stylesheet" href="../../src/QUI/TemplateCologne/Controls/Payments.List.css">
+                <link rel="stylesheet" href="../../src/QUI/TemplateCologne/Controls/LangCurrencySwitch.css">
+                <link rel="stylesheet" href="../../bin/css/cologne.blue.css">
+                <style>body { zoom: ${zoom}; } .template-grid-row {flex-direction:column}</style>
+                <header class="page-content-header"><h1>Page title with several lines of text for the shop</h1></header>
+                <main class="default-content">
+                    <h1>Editorial heading with several lines of text for the page</h1>
+                    <div data-qui="control"><h2>Control</h2></div>
+                    <table><thead><tr><th>Title</th></tr></thead><tbody><tr><td>Small</td></tr></tbody>
+                        <tfoot><tr><th>Total</th></tr></tfoot></table>
+                    <table class="table-full"><tr><td>Small</td></tr></table>
+                    <div class="template-table-scroll"><table><tr><td style="white-space:nowrap">
+                        ${'Wide table '.repeat(40)}</td></tr></table></div>
+                    <table class="table-full articles-sum"><tr><td>Order</td></tr></table>
+                    <table class="table-full product-data-more-details-table"><tr><td>Shop</td></tr></table>
+                </main>
+                <div class="product-data"><header class="page-content-header">
+                    <h1>Product title with several lines of text for the shop</h1>
+                </header></div>
+                <div class="template-grid-row"><div data-brickid="1"></div></div>
+                <a class="toTop toTop__show" data-name="toTop" href="#top">↑</a>
+                <a class="toTop toTop__show" href="#top">↑</a>
+                <a href="#top">Link</a>`;
+            const loaded = new Promise(resolve => frame.onload = resolve);
+            document.body.append(frame);
+            await loaded;
+            const doc = frame.contentDocument;
+            await doc.fonts.ready;
+            const find = selector => doc.querySelector(selector);
+            const style = element => frame.contentWindow.getComputedStyle(element);
+            const panel = doc.createElement('div');
+            panel.className = 'slideout-panel default-content';
+            panel.innerHTML = `
+                <p class="text-lead">Lead</p>
+                <div data-qui><p class="text-lead">Control</p></div>
+                <table class="articles-sum"><tr><td><p class="text-lead">Order</p></td></tr></table>
+                <div class="cologne-titleBar"><a class="cologne-header-logo-link"><img class="logo"></a></div>`;
+            doc.body.append(panel);
+            doc.documentElement.style.setProperty('--_q-controlConf-cologne-background', 'silver');
+            check(style(panel).backgroundColor === 'rgb(192, 192, 192)', 'Project background');
+            doc.documentElement.style.setProperty('--theme--qui-colors-background', 'ivory');
+            check(style(panel).backgroundColor === 'rgb(255, 255, 240)', 'Opaque slideout background');
+            check(style(doc.body).backgroundColor === style(panel).backgroundColor, 'Shared background');
+            check(style(panel.querySelector('p')).fontSize === '16px', 'Editorial lead');
+            panel.style.setProperty('--font-size-lg', '18px');
+            check(style(panel.querySelector('p')).fontSize === '18px', 'Inherited lead size');
+            panel.style.setProperty('--qui-text-lead', '20px');
+            check(style(panel.querySelector('p')).fontSize === '20px', 'Custom lead size');
+            for (const paragraph of panel.querySelectorAll('[data-qui] p, table p')) {
+                check(style(paragraph).fontSize === style(paragraph.parentElement).fontSize, 'Lead scope limit');
+            }
+            panel.style.setProperty('--qui-nav-height', '72px');
+            panel.style.setProperty('--qui-cologne-logo-width', '160px');
+            panel.style.setProperty('--qui-cologne-logo-max-width', '120px');
+            const logoImage = panel.querySelector('img');
+            check(style(logoImage).objectFit === 'contain', 'Logo proportions');
+            check(logoImage.clientWidth <= 120 && logoImage.clientWidth <= panel.clientWidth, 'Logo width cap');
+            panel.remove();
+            doc.documentElement.style.removeProperty('--theme--qui-colors-background');
+            doc.documentElement.style.removeProperty('--_q-controlConf-cologne-background');
+            const editorial = find('main h1');
+            const size = parseFloat(style(editorial).fontSize);
+            check(size > previous && size <= 33.17, 'Fluid heading ' + width);
+            previous = size;
+            check(Math.abs(parseFloat(style(editorial).lineHeight) - (1.1 * size + 2.8)) < 0.1, 'Line height');
+            const product = find('.product-data h1');
+            const page = find('header h1');
+            check(Math.abs(parseFloat(style(product).fontSize) - 33.166) < 0.01, 'Product size');
+            check(style(page).fontSize === style(product).fontSize, 'Page size');
+            check(style(page).lineHeight === style(product).lineHeight, 'Page spacing');
+            const measure = 50 * parseFloat(style(doc.documentElement).fontSize);
+            check(style(product).maxWidth !== measure + 'px', 'Product title keeps its own width');
+            const headers = doc.createElement('section');
+            headers.innerHTML = `
+                <header class="page-header"><div class="page-header-container">
+                    <div class="template-grid-container"></div>
+                </div></header>
+                <header class="page-content-header page-content-header-emotion">
+                    <div class="page-content-header-emotion-container"></div>
+                </header>
+                <header class="page-content-header"></header>`;
+            doc.body.append(headers);
+            for (const header of headers.children) {
+                const container = header.firstElementChild || header;
+                const text = container.firstElementChild || container;
+                text.innerHTML = '<h1>Title</h1><div class="page-content-emotion-short"></div>';
+                if (container !== header) {
+                    const side = style(container).paddingLeft;
+                    check(side === style(container).paddingTop, 'Default header padding');
+                    container.style.setProperty('--qui-cologne-page-header-padding-block', '32px 24px');
+                    check(style(container).paddingTop === '32px' && style(container).paddingBottom === '24px',
+                        'Header block padding');
+                    check(style(container).paddingLeft === side && style(container).paddingRight === side,
+                        'Header side padding');
+                }
+                for (const element of text.children) {
+                    element.textContent = 'LongTitle'.repeat(60);
+                    check(style(element).maxWidth === measure + 'px', 'Header maximum width');
+                    check(element.clientWidth === Math.min(measure, text.clientWidth),
+                        'Header text width');
+                    check(element.scrollWidth <= element.clientWidth, 'Header text wrapping');
+                }
+            }
+            headers.remove();
+            check(Math.abs(parseFloat(style(product).lineHeight) - 39.8) < 0.1, 'Product spacing');
+            for (const heading of [page, product, editorial]) {
+                check(heading.scrollWidth <= heading.clientWidth, 'Title overflow');
+            }
+            check(style(find('[data-qui] h2')).fontSize === '28px', 'Control size');
+            const fixture = doc.createElement('section');
+            fixture.className = 'product-data-more-sheet default-content';
+            fixture.innerHTML = `
+                <small>Small</small><span class="text-small">Small</span><span class="small">Small</span>
+                <p class="text-muted">Hint</p>
+                <div class="lcs-button lcs-button__no-hover">
+                    <span class="lcs-button-currency-code text-muted">EUR</span>
+                </div>
+                <figure><figcaption>Caption</figcaption></figure>
+                <div data-brickid="caption"><figure><figcaption>Control caption</figcaption></figure></div>
+                <span class="quiqqer-productList-product-list-artno-value">SKU</span>
+                <span class="text-small text-primary-900 bg-primary-50">Colors</span>
+                <div class="btn-container btn-container--center"><button class="btn">Buy</button></div>
+                <span class="quiqqer-order-basket-articles-article-productno">SKU</span>
+                <span class="qui-products-price-display-vat">VAT</span>
+                <div class="form-text">Form hint</div>
+                <nav class="quiqqer-breadcrumb"><ul>
+                    <li><a class="quiqqer-breadcrumb-link">Home</a></li><li>Page</li>
+                </ul></nav>
+                <div data-qui="basket">
+                    <h2 class="quiqqer-order-basket-small-articles-article-content-header">Basket</h2>
+                </div>
+                <button class="btn btn-warning" style="transition:none" disabled>Warning</button>
+                <div class="quiqqer-products-category-menu-navigation"><ul><li>Category</li></ul></div>
+                <div class="product-data-more-tabs"><ul><li>Tab</li></ul></div>
+                <div data-qui="control"><ol><li>Control</li></ol></div>
+                <div class="control-template"><figure><figcaption data-name="control-caption">Control</figcaption></figure>
+                    <ul><li>Control</li></ul></div>
+                <div class="quiqqer-products-productList-filter-container"><ul><li>Filter</li></ul></div>
+                <div class="quiqqer-menu-megaMenu"><ul><li>First</li><li>Next</li></ul></div>
+                <div><ul><li>End</li></ul></div>
+                <div><ol><li>End</li></ol></div>
+                <ul><li>Outer<ol><li>Nested</li><li>Second</li></ol><p>More</p></li></ul><p>Following text</p>
+                <ol><li>Ordered</li></ol><p>Following text</p>
+                <img alt="" style="float:left;width:20px;height:20px"><hr>
+            `;
+            doc.body.append(fixture);
+            const computed = selector => style(fixture.querySelector(selector));
+            for (const selector of ['small', '.text-small', '.small']) {
+                check(computed(selector).fontSize === '12.6px', 'Small size ' + selector);
+            }
+            const root = doc.documentElement;
+            for (const weight of [400, 700]) {
+                const parent = doc.createElement('div');
+                parent.style.fontWeight = weight;
+                parent.innerHTML = '<span class="font-weight-bolder">Relative</span>'
+                    + '<span class="font-weight-bold">Fixed</span>'
+                    + '<span class="quiqqer-control-payments-list-entry-data-title">Payment</span>';
+                fixture.append(parent);
+                const expected = weight === 400 ? '700' : '900';
+                check(style(parent.children[0]).fontWeight === expected, 'Relative weight');
+                check(style(parent.children[1]).fontWeight === '700', 'Fixed weight');
+                check(style(parent.children[2]).fontWeight === expected, 'Payment title');
+            }
+            const colors = computed('.text-primary-900');
+            check(colors.color !== colors.backgroundColor, 'Independent utility colors');
+            root.style.setProperty('--qui-colors-primary-900', 'navy');
+            root.style.setProperty('--qui-colors-primary-50', 'white');
+            check(colors.color === 'rgb(0, 0, 128)' && colors.backgroundColor === 'rgb(255, 255, 255)',
+                'Project shades');
+            root.style.removeProperty('--qui-colors-primary-900');
+            root.style.removeProperty('--qui-colors-primary-50');
+            check(computed('.btn-container').justifyContent === 'center', 'Centered buttons');
+            if (width === 360) {
+                check(fixture.querySelector('.btn').offsetWidth === fixture.querySelector('.btn-container').offsetWidth,
+                    'Mobile button width');
+            }
+
+            const footer = doc.createElement('footer');
+            footer.className = 'template-footer';
+            footer.innerHTML = `
+                <div class="template-footer-bricks-entry"><a href="#brick">Brick</a></div>
+                <a class="btn btn-primary" href="#button">Button</a>
+                <a class="btn-primary" href="#variant">Variant</a>
+                <div data-qui="control"><a href="#control">Control</a></div>`;
+            doc.body.append(footer);
+            const pixel = doc.createElement('canvas').getContext('2d');
+            const copyright = doc.createElement('div');
+            copyright.className = 'cologne-footer-copyright';
+            footer.append(copyright);
+            for (const compact of [false, true]) {
+                footer.classList.toggle('template-footer__small', compact);
+                for (const shade of [240, 40]) {
+                    footer.style.setProperty('--qui-cologne-footer-background', 'rgb(' + [shade, shade, shade] + ')');
+                    footer.style.setProperty('--qui-cologne-footer-link', 'red');
+                    check(style(copyright).borderTopWidth === '1px', 'Visible copyright divider');
+                    pixel.fillStyle = style(copyright).borderTopColor;
+                    pixel.fillRect(0, 0, 1, 1);
+                    const [red, green, blue, alpha] = pixel.getImageData(0, 0, 1, 1).data;
+                    const expected = CSS.supports('color', 'color-mix(in srgb, white, black)') ? shade * 0.9 : 221;
+                    check([red, green, blue].every(value => value === expected) && alpha === 255, 'Copyright divider');
+                    footer.style.setProperty('--qui-cologne-footer-copyright-border-color', 'blue');
+                    check(style(copyright).borderTopColor === 'rgb(0, 0, 255)', 'Copyright override');
+                    footer.style.removeProperty('--qui-cologne-footer-copyright-border-color');
+                }
+            }
+            footer.style.removeProperty('--qui-cologne-footer-link');
+            const link = footer.querySelector('a');
+            const buttonColor = style(footer.querySelector('.btn')).color;
+            const controlColor = style(footer.querySelector('[data-qui] a')).color;
+            for (const compact of [false, true]) {
+                footer.classList.toggle('template-footer__small', compact);
+                for (const normal of ['', 'navy']) {
+                    for (const hover of ['', 'maroon']) {
+                        footer.style.setProperty('--_q-controlConf-footer-link', normal);
+                        footer.style.setProperty('--_q-controlConf-footer-link-hover', hover);
+                        check(style(link).color === (normal ? 'rgb(0, 0, 128)' : 'rgb(33, 100, 174)'), 'Footer link');
+                        link.focus();
+                        if (link.matches(':focus-visible')) {
+                            check(style(link).color === (hover ? 'rgb(128, 0, 0)' :
+                                normal ? 'rgb(0, 0, 128)' : 'rgb(33, 100, 174)'), 'Footer focus');
+                        }
+                        link.blur();
+                        check(style(footer.querySelector('.btn')).color === buttonColor, 'Footer button');
+                        check(style(footer.querySelector('.btn-primary:not(.btn)')).color === buttonColor,
+                            'Standalone button variant');
+                        check(style(footer.querySelector('[data-qui] a')).color === controlColor, 'Footer control');
+                    }
+                }
+            }
+
+            const navigation = doc.createElement('section');
+            navigation.innerHTML = `
+                <div class="cologne-header-menu-wrapper cologne-header-menu-wrapper--transparent">
+                    <header class="cologne-header" style="transition:none">
+                        <button class="shop-category-menu-button" type="button">Menu</button>
+                        <div class="cologne-header-logo">Logo</div>
+                        <div class="cologne-header-nav">
+                            <ul class="quiqqer-menu-megaMenu-list">
+                                <li class="quiqqer-menu-megaMenu-list-item">
+                                    <a href="#main">Main</a>
+                                    <div class="quiqqer-menu-megaMenu-list-item-menu"><a href="#child">Child</a></div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="cologne-header-control">Basket</div>
+                    </header>
+                </div>
+                <header class="page-header">Title</header>`;
+            doc.body.append(navigation);
+            const menu = navigation.querySelector('.cologne-header');
+            const list = menu.querySelector('ul');
+            const mega = list.parentElement;
+            mega.classList.add('quiqqer-menu-megaMenu');
+            for (const variant of ['simple', 'standard', 'icons-list', 'iconsDesc', 'image']) {
+                const panel = doc.createElement('div');
+                panel.className = 'quiqqer-menu-megaMenu-children-' + variant;
+                mega.append(panel);
+                check(style(panel).backgroundColor === 'rgb(255, 255, 255)', 'Default submenu ' + variant);
+                mega.style.setProperty('--qui-cologne-nav-submenu-background', 'ivory');
+                check(style(panel).backgroundColor === 'rgb(255, 255, 240)', 'Theme submenu ' + variant);
+                mega.style.setProperty('--qui-megaMenu-submenu-bgColor', 'silver');
+                check(style(panel).backgroundColor === 'rgb(192, 192, 192)', 'Control submenu ' + variant);
+                mega.style.removeProperty('--qui-megaMenu-submenu-bgColor');
+                mega.style.removeProperty('--qui-cologne-nav-submenu-background');
+                panel.remove();
+            }
+            const image = navigation.querySelector('.page-header');
+            menu.style.setProperty('--_q-controlConf-nav-link', 'navy');
+            menu.style.setProperty('--_q-controlConf-nav-fixed-background', 'white');
+            check(style(menu).backgroundColor === 'rgba(0, 0, 0, 0)', 'Transparent header');
+            check(style(image).paddingTop === '100px', 'Reserved title space');
+            check(style(list.querySelector('a')).color === 'rgb(255, 255, 255)', 'Initial navigation');
+            check(style(list.querySelector('div a')).color === 'rgb(96, 105, 117)', 'Dropdown contrast');
+            menu.classList.add('cologne-header-fixed');
+            check(style(menu).height === '60px' && style(menu).backgroundColor === 'rgb(255, 255, 255)',
+                'Sticky header');
+            check(style(list.querySelector('a')).color === 'rgb(0, 0, 128)', 'Sticky navigation');
+            const mainLink = list.querySelector('a');
+            mainLink.parentElement.classList.add('quiqqer-menu-megaMenu-list-item--current');
+            check(style(mainLink).color === 'rgb(0, 0, 128)', 'Current link inherits configured color');
+            mainLink.parentElement.classList.remove('quiqqer-menu-megaMenu-list-item--current');
+            list.style.setProperty('--qui-megaMenu-link-color', 'green');
+            list.style.setProperty('--qui-megaMenu-link-color--hover', 'maroon');
+            check(style(mainLink).color === 'rgb(0, 128, 0)', 'Control link color');
+            if (width > 767) {
+                mainLink.focus();
+                check(style(mainLink).color === 'rgb(128, 0, 0)', 'Control focus color');
+                mainLink.blur();
+            }
+            menu.classList.remove('cologne-header-fixed');
+            image.remove();
+            check(style(menu).backgroundColor === 'rgb(255, 255, 255)', 'Missing header image');
+            for (const alignment of ['center', 'flex-start', 'flex-end']) {
+                menu.style.setProperty('--_q-controlConf-nav-alignment', alignment);
+                check(style(list).justifyContent === alignment, 'Navigation alignment');
+            }
+            if (width === 360) {
+                const opener = menu.querySelector('.shop-category-menu-button').getBoundingClientRect();
+                const logo = menu.querySelector('.cologne-header-logo').getBoundingClientRect();
+                const basketBox = menu.querySelector('.cologne-header-control').getBoundingClientRect();
+                check(opener.right <= logo.left && logo.right <= basketBox.left, 'Mobile header spacing');
+            }
+            check(style(list.firstElementChild).paddingInlineStart === '0px', 'MegaMenu indent');
+            navigation.remove();
+            footer.remove();
+
+            const basket = fixture.querySelector('h2');
+            check(style(basket).fontSize === '15.4px', 'Basket size');
+            const headings = [basket, product];
+            for (let level = 1; level <= 6; level++) {
+                const heading = doc.createElement('h' + level);
+                const utility = doc.createElement('span');
+                utility.className = 'h' + level;
+                fixture.append(heading, utility);
+                const stacked = heading.cloneNode();
+                stacked.className = utility.className;
+                fixture.append(stacked);
+                check(style(stacked).fontSize === style(heading).fontSize, 'Stacked heading size ' + level);
+                check(style(utility).fontSize === style(fixture).fontSize, 'Utility size ' + level);
+                headings.push(heading, utility, stacked);
+            }
+            for (const color of ['black', 'white']) {
+                fixture.style.color = product.parentElement.style.color = color;
+                for (const theme of ['', 'green']) {
+                    for (const element of [fixture, product.parentElement]) {
+                        element.style.setProperty('--qui-colors-heading', theme);
+                    }
+                    for (const heading of headings) {
+                        check(style(heading).color === (theme ? 'rgb(0, 128, 0)' : style(fixture).color),
+                            'Heading color ' + heading.tagName);
+                    }
+                }
+            }
+            const context = doc.createElement('canvas').getContext('2d');
+            const colorChannels = selector => {
+                context.fillStyle = computed(selector).color;
+                context.fillRect(0, 0, 1, 1);
+                return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+            };
+            const defaultMuted = computed('.text-muted').color;
+            for (const [token, expected] of [['', 'rgb(85, 94, 104)'],
+                ['--text-muted', 'rgb(0, 0, 255)'], ['--qui-colors-text-muted', 'rgb(0, 0, 255)']]) {
+                if (token) root.style.setProperty(token, 'blue');
+                for (const selector of ['.text-muted', '.lcs-button-currency-code', '.qui-products-price-display-vat', '.form-text',
+                    '.quiqqer-productList-product-list-artno-value', '.quiqqer-order-basket-articles-article-productno', '.quiqqer-breadcrumb-link']) {
+                    check('rgb(' + colorChannels(selector).join(', ') + ')' === expected, 'Muted ' + selector);
+                }
+                check(computed('.quiqqer-breadcrumb li:last-child').color === style(fixture).color,
+                    'Last breadcrumb');
+                if (token) root.style.removeProperty(token);
+            }
+            root.style.setProperty('--qui-colors-text-muted', 'initial');
+            root.style.setProperty('--text-muted', 'purple');
+            check(computed('.form-text').color === 'rgb(128, 0, 128)', 'Legacy child variables');
+            root.style.removeProperty('--text-muted');
+            root.style.removeProperty('--qui-colors-text-muted');
+            root.style.setProperty('--qui-colors-text', 'black');
+            const supportsMix = CSS.supports('color', 'color-mix(in srgb, black, white)');
+            check((computed('.text-muted').color !== defaultMuted) === supportsMix &&
+                computed('.text-muted').color === computed('.lcs-button-currency-code').color &&
+                computed('.text-muted').color === computed('.qui-products-price-display-vat').color,
+                'Shared muted color with themed text');
+            root.style.removeProperty('--qui-colors-text');
+            fixture.style.color = 'navy';
+            check(computed('figcaption').color === 'rgb(0, 0, 128)', 'Caption inherits text color');
+            fixture.style.color = '';
+            fixture.style.setProperty('--qui-fs-sm', '13px');
+            check(computed('figcaption').fontSize === '13px', 'Configured caption size');
+            fixture.style.removeProperty('--qui-fs-sm');
+            fixture.style.setProperty('--qui-colors-warning-contrast', 'navy');
+            check(computed('.btn-warning').color === 'rgb(0, 0, 128)', 'Disabled warning contrast');
+            fixture.style.setProperty('--qui-colors-primary', 'purple');
+            for (const selector of [':scope > ul > li', 'li > ol > li']) {
+                const item = fixture.querySelector(selector);
+                check(frame.contentWindow.getComputedStyle(item, '::marker').color === 'rgb(128, 0, 128)',
+                    'Editorial marker ' + selector);
+            }
+            for (const selector of ['nav li', '[data-qui] li', '.control-template li', '.quiqqer-menu-megaMenu li']) {
+                check(computed(selector).paddingInlineStart === '0px', 'Control indent ' + selector);
+            }
+            for (const selector of ['nav li + li', '.quiqqer-menu-megaMenu li + li']) {
+                check(computed(selector).marginBlockStart === '0px', 'Navigation spacing ' + selector);
+            }
+            for (const size of [16, 20]) {
+                root.style.fontSize = size + 'px';
+                check(computed('figcaption').fontSize === size * 0.75 + 'px', 'Caption size');
+                check(computed('[data-brickid] figcaption').fontSize === size + 'px', 'Control caption size');
+                check(computed('[data-name="control-caption"]').fontSize === size + 'px', 'Template caption size');
+                const spacing = computed('p.text-muted').marginBottom;
+                check(parseFloat(spacing) === size * 1.25, 'Paragraph spacing');
+                check(computed('ul:has(+ p)').marginBottom === spacing, 'List before paragraph');
+                check(computed(':scope > ol:has(+ p)').marginBottom === spacing, 'Ordered list before paragraph');
+                for (const selector of ['nav ul', '[data-qui] ol', '.control-template ul', '.product-data-more-tabs ul',
+                    '.quiqqer-products-category-menu-navigation ul', '.quiqqer-products-productList-filter-container ul']) {
+                    check(computed(selector).marginBottom === '16px', 'Control spacing ' + selector);
+                }
+                for (const list of fixture.querySelectorAll('div:not([class], [data-qui]) > :is(ul, ol), li > ol')) {
+                    check(style(list).marginBottom === '0px', 'List end ' + list.tagName);
+                }
+                check(computed('li > ol').marginTop === size / 4 + 'px', 'Nested list');
+                check(computed('li > ol').paddingLeft === '18px', 'Nested indent');
+                check(computed('li > ol li').paddingInlineStart === size / 4 + 'px', 'Item indent');
+                check(computed('li > ol li + li').marginTop === size * 0.375 + 'px', 'Sibling spacing');
+                check(computed('ul + p').marginTop === '0px', 'Paragraph after list');
+                check(computed('hr').clear === 'none' && computed('hr').float === 'none', 'Rule beside float');
+            }
+            fixture.style.setProperty('--qui-spacing', '24px');
+            check(computed('ul:has(+ p)').marginBottom === '24px', 'Configured list spacing');
+            check(computed('p.text-muted').marginBottom === '24px', 'Configured paragraph spacing');
+            root.style.fontSize = '';
+            fixture.remove();
+            const main = find('main');
+            const sample = doc.createElement('span');
+            sample.textContent = 'Text';
+            main.append(sample);
+            for (const element of [sample, editorial]) {
+                element.style.cssText = '--qui-heading-fontWeight:700;--qui-colors-heading:green;--qui-heading-line-height:2';
+                for (const utility of ['fw-heading', 'color-heading', 'lh-heading', 'fw-heading color-heading lh-heading']) {
+                    element.className = utility;
+                    const computed = style(element);
+                    if (utility.includes('fw-heading')) check(computed.fontWeight === '700', 'Weight');
+                    if (utility.includes('color-heading')) check(computed.color === 'rgb(0, 128, 0)', 'Color');
+                    if (utility.includes('lh-heading')) {
+                        check(Math.abs(parseFloat(computed.lineHeight) - 2 * parseFloat(computed.fontSize)) < 0.01, 'Utility spacing');
+                    }
+                }
+            }
+            check(find('table').offsetWidth < main.offsetWidth, 'Intrinsic width');
+            check(style(find('table')).borderCollapse === 'collapse', 'Editorial borders');
+            check(style(find('tfoot th')).borderBottomWidth === '1px', 'Footer border');
+            for (const selector of ['.articles-sum', '.product-data-more-details-table']) {
+                check(style(find(selector)).borderCollapse === 'separate', 'Shop borders ' + selector);
+            }
+            check(find('.table-full').offsetWidth === main.offsetWidth, 'Full width');
+            check(find('.product-data-more-details-table').offsetWidth < main.offsetWidth, 'Product table');
+            check(find('.articles-sum').offsetWidth < main.offsetWidth, 'Order table');
+            const scroll = find('.template-table-scroll');
+            check(scroll.scrollWidth > scroll.clientWidth && style(scroll).overflowX === 'auto', 'Scroll');
+            for (const link of doc.querySelectorAll('.toTop')) {
+                check(link.offsetHeight >= 44 && link.offsetWidth >= 44, 'Button size');
+                check(style(link).right === '14px' && style(link).bottom === '14px', 'Button position');
+                link.focus();
+                check(style(link).outlineWidth === '2px', 'Keyboard focus');
+            }
+            check(style(find('a:last-child')).position === 'static', 'Independent link');
+            const row = find('.template-grid-row');
+            const brick = row.firstElementChild;
+            for (const display of ['block', 'flex']) {
+                row.style.display = display;
+                for (const name of ['control-template', 'control-body', 'control-content', 'control-header']) {
+                    brick.innerHTML = '<div class="' + name + '">Content</div>';
+                    const footer = doc.createElement('div');
+                    footer.className = 'quiqqer-brick-footer control-footer';
+                    footer.textContent = 'Footer';
+                    const originalMargin = style(brick.firstChild).marginBottom;
+                    if (name === 'control-body' || name === 'control-content') {
+                        check(originalMargin === '0px', 'Last control ' + name);
+                        for (const tag of ['h1', 'h2', 'h3', 'h4', 'h5']) {
+                            brick.firstChild.replaceChildren(doc.createElement(tag));
+                            check(style(brick.firstChild.firstChild).marginTop === '0px', name + ' first ' + tag);
+                            if (tag === 'h1' || tag === 'h2') {
+                                check(style(brick.firstChild.firstChild).marginBottom === '0px', name + ' single ' + tag);
+                            }
+                            brick.firstChild.prepend(doc.createElement('p'));
+                            check(style(brick.firstChild.lastChild).marginTop === '0px', name + ' after text ' + tag);
+                        }
+                        brick.firstChild.innerHTML = '<h1>Title</h1><h2>Section</h2><p>Text</p><p>End</p>';
+                        check(style(brick.firstChild.lastChild).marginBottom === '0px', 'Final paragraph ' + name);
+                        if (name === 'control-body') {
+                            const paragraph = brick.firstChild.querySelector('p');
+                            const embedded = doc.createElement('div');
+                            embedded.dataset.qui = 'control';
+                            embedded.innerHTML = '<p>Nested</p>';
+                            brick.firstChild.prepend(embedded);
+                            check(style(embedded.firstChild).marginBottom === style(paragraph).marginBottom,
+                                'Nested control preserves paragraph spacing');
+                        }
+                    }
+                    row.append(footer);
+                    const gap = footer.getBoundingClientRect().top - brick.firstChild.getBoundingClientRect().bottom;
+                    check(gap === 42 * zoom, display + ' ' + name + ' gap ' + gap);
+                    footer.remove();
+                    check(style(brick.firstChild).marginBottom === originalMargin, 'Without footer');
+                    if (name !== 'control-template') {
+                        footer.className = 'control-footer';
+                        brick.append(footer);
+                        const internal = footer.getBoundingClientRect().top - brick.firstChild.getBoundingClientRect().bottom;
+                        check(internal === 42 * zoom, 'Internal footer ' + name);
+                        footer.remove();
+                    }
+                }
+
+                brick.innerHTML = '<div class="qui-control-list"><div class="control-template">List</div>'
+                    + '<div data-name="pagination"></div></div>';
+                const list = brick.firstChild;
+                const metadata = doc.createElement('script');
+                metadata.type = 'application/ld+json';
+                list.append(metadata);
+                const footer = doc.createElement('div');
+                footer.className = 'quiqqer-brick-footer control-footer';
+                footer.textContent = 'Footer';
+                const script = doc.createElement('script');
+                row.append(script, footer);
+                const gap = footer.getBoundingClientRect().top - list.firstChild.getBoundingClientRect().bottom;
+                check(gap === 42 * zoom, display + ' list footer gap ' + gap);
+                find('[data-name="pagination"]').textContent = 'Next page';
+                check(style(list.firstChild).marginBottom === '28px', 'Visible pagination');
+                script.remove();
+                footer.remove();
+            }
+            frame.remove();
+        }
+    }
+    result.textContent = checks + ' checks passed';
+}
+run();
+</script>

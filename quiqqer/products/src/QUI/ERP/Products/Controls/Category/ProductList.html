@@ -9,6 +9,7 @@
         {assign var=brickNoPadding value="brick-no-spacing"}
     {/if}
     <section class="template-brick-container template-brick-productCategoryPrefix brick-id-{$Brick->getAttribute('id')}">
+        {capture assign=brickContent}
         <div class="template-grid-row {$brickNoPadding}">
             {if $Brick->getAttribute('frontendTitle')}
             <header class="left-sidebar-filter-header">
@@ -19,6 +20,8 @@
             {assign var=t value=$Brick->setSetting('showTitle', false)}
             {$Brick->create()}
         </div>
+        {/capture}
+        {fetch template="template/brick.html" Brick=$Brick content=$brickContent}
     </section>
     {/foreach}
 {/if}
@@ -57,7 +60,7 @@
                 {locale group="quiqqer/products" var="category.control.productlist.sortby"}
                 <select name="sort" style="display: none">
                     {foreach $sorts as $sort}
-                    <option value="{$sort.value}">{$sort.title}</option>
+                    <option value="{$sort.value|escape:'html'}">{$sort.title|escape:'html'}</option>
                     {/foreach}
                 </select>
             </label>
@@ -123,13 +126,12 @@
         </div>
     </div>
 
-    {if $count}
-    <div class="quiqqer-products-productList-products-more" {if $more == false}style="opacity: 0;"{/if}>
+    {* ProductList binds the pagination target before the first result update. *}
+    <div class="quiqqer-products-productList-products-more" {if !$count || !$more}style="opacity: 0;"{/if}>
         <div class="button btn btn-secondary btn-outline disabled">
             {locale group="quiqqer/products" var="category.control.productlist.button.more"}
         </div>
     </div>
-    {/if}
 
     <noscript>
         {$Pagination->create()}
@@ -158,6 +160,7 @@
         {assign var=brickNoPadding value="brick-no-spacing"}
     {/if}
     <section class="template-brick-container template-brick-productCategorySuffix brick-id-{$Brick->getAttribute('id')}">
+        {capture assign=brickContent}
         <div class="template-grid-row {$brickNoPadding}">
             {if $Brick->getAttribute('frontendTitle')}
             <header class="left-sidebar-filter-header">
@@ -168,6 +171,8 @@
             {assign var=t value=$Brick->setSetting('showTitle', false)}
             {$Brick->create()}
         </div>
+        {/capture}
+        {fetch template="template/brick.html" Brick=$Brick content=$brickContent}
     </section>
     {/foreach}
 {/if}

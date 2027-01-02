@@ -20,6 +20,10 @@
 
         <image src="URL_OPT_DIR/quiqqer/template-cologne/bin/images/Logo.png"/>
 
+        <preview>
+            <image src="URL_OPT_DIR/quiqqer/template-cologne/bin/images/Readme.png"/>
+        </preview>
+
         <support>
             <email><![CDATA[support@quiqqer.com]]></email>
             <forum><![CDATA[https://community.quiqqer.com]]></forum>

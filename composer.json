@@ -19,7 +19,7 @@
     },
     "require": {
         "php": "^8.2",
-        "quiqqer/core": "^2.24",
+        "quiqqer/core": "^2.46",
         "quiqqer/qui": "^1.13.0",
         "quiqqer/bricks": "^2.46",
         "quiqqer/fontawesome": "^6",
@@ -40,10 +40,16 @@
     },
     "suggest": {
         "quiqqer/ai-mcp": "Exposes the Cologne developer and editorial skills through QUIQQER MCP.",
+        "quiqqer/faq": "Provides the FAQ list and category views supported by Cologne.",
         "quiqqer/order-cancellation-policy": "Adds a cancellation form link to the predefined footer.",
         "quiqqer/presentation-bricks": "Provides the WallpaperText control used by Cologne demo data.",
         "quiqqer/shipping": "Displays product shipping times when configured.",
         "quiqqer/stock-management": "Displays product stock information when configured."
+    },
+    "extra": {
+        "quiqqer": {
+            "demodata": true
+        }
     },
     "autoload": {
         "psr-4": {

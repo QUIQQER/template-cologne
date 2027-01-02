@@ -66,6 +66,9 @@ function categoryContent() {
 }
 
 function fixture({
+    delayQui = false,
+    parsing = false,
+    legacyLoader = false,
     hash = '',
     navigation = 'navigate',
     kind = 'content',
@@ -78,8 +81,9 @@ function fixture({
     initialFocus,
     insideCategory = true,
     legacyHeader = null,
+    defaultOffset = 80,
     childOffset = 80,
-    windowOffset = 80
+    windowOffset = defaultOffset === null ? undefined : defaultOffset
 } = {}) {
     const location = new URL('https://example.test/faq' + hash);
     const history = [];
@@ -90,6 +94,7 @@ function fixture({
         matches: !reducedMotion,
         addEventListener(name, listener) { this[name] = listener; }
     };
+    const listeners = new Map();
     const window = {
         location,
         history: {
@@ -104,9 +109,8 @@ function fixture({
         scroll({top, behavior}) {
             scrolls.push({top, smooth: behavior === 'smooth'});
         },
-        addEventListener() {},
-        addEvent(name, listener) { listener(); },
-        removeEventListener() {},
+        addEventListener(name, listener) { listeners.set(name, listener); },
+        removeEventListener(name) { listeners.delete(name); },
         requestAnimationFrame: callback => frames.push(callback)
     };
 
@@ -179,19 +183,33 @@ function fixture({
             if (name === 'click') topClick = listener;
         }
     };
+    const menuButton = {
+        dataset: {name: 'menu-toggle', categoryLabel: 'Categories'},
+        getAttribute: () => 'Menu',
+        setAttribute() {},
+        addEventListener(name, callback) { this[name] = callback; }
+    };
+    const menu = {
+        querySelector: selector => selector === '[data-name="menu-toggle"]' ? menuButton : null,
+        getBoundingClientRect: () => ({height: 80}),
+        dispatchEvent() {}
+    };
     const document = {
         activeElement: initialFocus,
         baseURI: location.href,
-        readyState: 'complete',
-        body: {hasClass: name => !!category && name === 'type-quiqqer-products-types-category'},
+        readyState: parsing ? 'loading' : 'complete',
+        body: {classList: {contains: name => !!category && name === 'type-quiqqer-products-types-category'}},
         documentElement: {style: {scrollBehavior: '', setProperty() {}}},
-        getElement: selector => selector === '.cologne-header' ? legacyHeader : category?.elements[selector] ?? null,
         querySelector(selector) {
+            if (selector === '.cologne-header') return legacyHeader;
+            if (delayQui && selector === '[data-name="main-menu"]') return menu;
+            if (category?.elements[selector]) return category.elements[selector];
             if (selector === 'a.toTop[href="#top"]') return topLink;
             return selector === '#answer' ? document.getElementById('answer') : null;
         },
         getElementById: id => ids.get(id) ?? null,
         addEventListener(name, listener) {
+            if (name === 'DOMContentLoaded') this.finishParsing = listener;
             if (name === 'click') handleAnchor = listener;
         }
     };
@@ -230,8 +248,17 @@ function fixture({
         }
     };
     let Motion;
+    let releaseQui;
+    let initializations = 0;
     const context = {
+        whenQuiLoaded() {
+            if (delayQui) {
+                return new Promise(resolve => { releaseQui = resolve; });
+            }
+            return {then: callback => callback()};
+        },
         URL,
+        Event,
         MENU_BREAK_POINT: 900,
         SHOW_MENU_AFTER_SCROLL_POS: false,
         document,
@@ -250,20 +277,41 @@ function fixture({
         },
         clearTimeout: callback => timers.delete(callback),
         performance: {getEntriesByType: () => [{type: navigation}]},
-        COLOGNE_DEFAULT_SCROLL_OFFSET: 80,
+        COLOGNE_DEFAULT_SCROLL_OFFSET: defaultOffset,
         SCROLL_OFFSET: childOffset,
         define(name, deps, factory) { Motion = factory(); },
         require(deps, ready) {
+            if (deps[0] === 'Locale') {
+                assert.deepEqual([...deps], ['Locale', 'lang/en']);
+                releaseQui = ready;
+                return;
+            }
+            if (deps[0] === 'utils/Controls') {
+                ready({});
+                return;
+            }
             const QUI = {
                 getWindowSize: () => ({x: 1200}),
                 getScroll: () => ({y: 0}),
                 addEvent() {},
-                setAttribute() {},
+                setAttribute() { initializations++; },
                 Controls: {getById: id => id === '12' ? control : false}
             };
             ready(QUI, {iOSversion: () => false}, Motion);
         }
     };
+    const loader = context.require;
+    if (legacyLoader) {
+        delete context.require;
+        delete context.whenQuiLoaded;
+        window.QUIQQER_LOCALE = ['lang/en'];
+    }
+    if (defaultOffset === null) {
+        delete context.COLOGNE_DEFAULT_SCROLL_OFFSET;
+        if (windowOffset === undefined) {
+            delete window.SCROLL_OFFSET;
+        }
+    }
     motion.runInNewContext(context);
     init.runInNewContext(context);
 
@@ -309,7 +357,11 @@ function fixture({
 
     return {
         click, frames, document, item, sibling, nested, target, accordion, attributes, ids, history, location,
-        scrolls, runPending,
+        scrolls, runPending, listeners, menuButton,
+        releaseQui: () => releaseQui(),
+        installLoader: () => { context.require = loader; },
+        includeAgain: () => init.runInNewContext(context),
+        get initializations() { return initializations; },
         tab(shiftKey = false) {
             // Model the browser's focus order and the bubbling focusin event.
             const order = [...category.links];
@@ -440,6 +492,60 @@ test('nested Bricks entries open through to the outer accordion', () => {
     assert.equal(f.document.activeElement, f.target);
 });
 
+test('child templates can include the script twice without repeating the initial jump', () => {
+    const f = fixture({hash: '#answer'});
+    f.includeAgain();
+    f.runPending();
+    assert.equal(f.initializations, 1);
+    assert.equal(f.scrolls.length, 1);
+});
+
+test('older headers wait for DOM and locale modules while input cancels the jump', () => {
+    const f = fixture({hash: '#answer', parsing: true, legacyLoader: true});
+    f.listeners.get('wheel')();
+    f.document.readyState = 'interactive';
+    f.document.finishParsing();
+    assert.equal(f.initializations, 0);
+    f.installLoader();
+    f.document.readyState = 'complete';
+    f.listeners.get('load')();
+    assert.equal(f.initializations, 0);
+    f.releaseQui();
+    f.runPending();
+    assert.equal(f.initializations, 1);
+    assert.deepEqual(f.scrolls, []);
+});
+
+test('delayed QUI readiness initializes once and opens the linked accordion once', async () => {
+    const f = fixture({hash: '#answer', delayQui: true});
+    assert.equal(f.initializations, 0);
+    assert.equal(f.menuButton.click, undefined);
+    assert.equal(f.item.open, false);
+    assert.equal(f.frames.length, 0);
+    f.releaseQui();
+    await Promise.resolve();
+    assert.equal(f.initializations, 1);
+    assert.equal(typeof f.menuButton.click, 'function');
+    f.runPending();
+    assert.equal(f.item.open, true);
+    assert.equal(f.scrolls.length, 1);
+    assert.equal(f.listeners.has('wheel'), false);
+});
+
+test('input before QUI readiness cancels the initial jump but allows later clicks', async () => {
+    const f = fixture({hash: '#answer', delayQui: true});
+    f.listeners.get('wheel')();
+    f.releaseQui();
+    await Promise.resolve();
+    f.runPending();
+    assert.equal(f.initializations, 1);
+    assert.equal(f.item.open, false);
+    assert.deepEqual(f.scrolls, []);
+    f.click();
+    assert.equal(f.item.open, true);
+    assert.equal(f.scrolls.length, 1);
+});
+
 test('direct entry before control import uses markup options and requests instant scrolling', () => {
     const f = fixture({hash: '#answer', imported: false, stayOpen: true});
     f.frames.shift()();
@@ -483,9 +589,51 @@ test('the child footer toTop link scrolls to zero without opening an accordion',
     assert.deepEqual(f.history, []);
 });
 
+test('anchor offsets follow the current menu height and respect child and window overrides', () => {
+    let height = 100;
+    const legacyHeader = {
+        querySelector: () => null,
+        classList: {add() {}, remove() {}},
+        style: {},
+        getBoundingClientRect: () => ({height})
+    };
+    const options = {legacyHeader, defaultOffset: null, childOffset: null, windowOffset: null};
+    const f = fixture(options);
+    f.attributes.delete('data-qui-offset');
+    f.click();
+    height = 60;
+    f.click();
+    height = 0;
+    f.click();
+    assert.deepEqual(f.scrolls.map(scroll => scroll.top), [380, 420, 500]);
+
+    const withoutMenu = fixture({...options, legacyHeader: null});
+    withoutMenu.attributes.delete('data-qui-offset');
+    withoutMenu.click();
+    assert.equal(withoutMenu.scrolls[0].top, 500);
+
+    height = 60;
+    for (const [childOffset, windowOffset, expected] of [
+        [0, undefined, 500],
+        [35, undefined, 465],
+        [0, null, 500],
+        [35, null, 465],
+        [35, 0, 500],
+        [35, 10, 490],
+        [null, 0, 500]
+    ]) {
+        const child = fixture({...options, childOffset, windowOffset});
+        child.attributes.delete('data-qui-offset');
+        child.click();
+        assert.equal(child.scrolls[0].top, expected);
+    }
+});
+
 test('a child header without data-name supplies the offset when none is configured', () => {
     const legacyHeader = {
         querySelector: () => null,
+        classList: {add() {}, remove() {}},
+        style: {},
         getBoundingClientRect: () => ({height: 65})
     };
     const f = fixture({legacyHeader, childOffset: null, windowOffset: null});
@@ -509,6 +657,22 @@ test('exact go_ ID wins and unrelated controls are untouched', () => {
     assert.equal(other.item.open, false);
     assert.equal(other.sibling.open, true);
 });
+test('only the second README link triggers template scrolling to the same anchor', () => {
+    const f = fixture();
+    const readme = readFileSync(join(__dirname, '../../README.md'), 'utf8');
+    const links = [...readme.matchAll(/<a href="#contact"[^>]*>/g)];
+    assert.equal(links.length, 2);
+    f.ids.set('contact', f.target);
+    const click = ([link]) => {
+        const disable = link.match(/data-qui-disableTemplateScroll="([^"]+)"/);
+        return f.click('#contact', disable ? {'data-qui-disableTemplateScroll': disable[1]} : {});
+    };
+    assert.equal(click(links[0]), false);
+    assert.deepEqual(f.scrolls, []);
+    assert.equal(click(links[1]), true);
+    assert.equal(f.scrolls.length, 1);
+});
+
 test('opt-out, malformed fragment and external URL keep native navigation', () => {
     const f = fixture();
     assert.equal(f.click('#answer', {'data-qui-disableTemplateScroll': '1'}), false);

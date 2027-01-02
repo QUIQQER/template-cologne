@@ -1,0 +1,133 @@
+.badge,
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: var(--qui-badge-padding-y, 0.5em) var(--qui-badge-padding-x, 0.8em);
+    font-size: var(--qui-badge-fontSize, var(--qui-badge-fontSize--base, 0.85em));
+    font-weight: var(--qui-badge-fontWeight, normal);
+    line-height: 1;
+    color: var(--qui-badge-color, var(--qui-badge-neutral-color, inherit));
+    background-color: var(--qui-badge-bgColor, var(--qui-badge-neutral-bgColor, color-mix(in srgb, currentColor 8%, transparent)));
+    border: 0;
+    border-radius: var(--qui-badge-borderRadius, 0.75rem);
+    vertical-align: baseline;
+    white-space: nowrap;
+}
+
+.chip,
+.badge-pill {
+    border-radius: var(--qui-radius-pill, 999px);
+}
+
+.badge-sm,
+.chip-sm {
+    --qui-badge-fontSize: var(--qui-badge-fontSize--sm, 0.7em);
+}
+
+.badge-lg,
+.chip-lg {
+    --qui-badge-fontSize: var(--qui-badge-fontSize--lg, 1em);
+}
+
+.badge-neutral,
+.chip-neutral {
+    --qui-badge-color: var(--qui-badge-neutral-color, inherit);
+    --qui-badge-bgColor: var(--qui-badge-neutral-bgColor, color-mix(in srgb, currentColor 8%, transparent));
+}
+
+.badge-primary,
+.chip-primary {
+    --qui-badge-bgColor: var(--qui-badge-primary-bgColor, var(--qui-colors-primary, #3986dd));
+    --qui-badge-color: var(--qui-badge-primary-color, var(--qui-colors-primary-contrast, #fff));
+}
+
+.badge-primary-light,
+.chip-primary-light {
+    --qui-badge-bgColor: var(--qui-badge-primary-light-bgColor, color-mix(in srgb, var(--qui-colors-primary, #3986dd) 15%, transparent));
+    --qui-badge-color: var(--qui-badge-primary-light-color, var(--qui-colors-text, inherit));
+}
+
+.badge-secondary,
+.chip-secondary {
+    --qui-badge-bgColor: var(--qui-badge-secondary-bgColor, var(--qui-colors-secondary, #6c757d));
+    --qui-badge-color: var(--qui-badge-secondary-color, var(--qui-colors-secondary-contrast, #fff));
+}
+
+.badge-secondary-light,
+.chip-secondary-light {
+    --qui-badge-bgColor: var(--qui-badge-secondary-light-bgColor, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 15%, transparent));
+    --qui-badge-color: var(--qui-badge-secondary-light-color, var(--qui-colors-text, inherit));
+}
+
+.badge-success,
+.chip-success {
+    --qui-badge-bgColor: var(--qui-badge-success-bgColor, var(--qui-colors-success, #28a745));
+    --qui-badge-color: var(--qui-badge-success-color, var(--qui-colors-success-contrast, #fff));
+}
+
+.badge-success-light,
+.chip-success-light {
+    --qui-badge-bgColor: var(--qui-badge-success-light-bgColor, color-mix(in srgb, var(--qui-colors-success, #28a745) 15%, transparent));
+    --qui-badge-color: var(--qui-badge-success-light-color, var(--qui-colors-text, inherit));
+}
+
+.badge-danger,
+.chip-danger {
+    --qui-badge-bgColor: var(--qui-badge-danger-bgColor, var(--qui-colors-danger, #dc4139));
+    --qui-badge-color: var(--qui-badge-danger-color, var(--qui-colors-danger-contrast, #fff));
+}
+
+.badge-danger-light,
+.chip-danger-light {
+    --qui-badge-bgColor: var(--qui-badge-danger-light-bgColor, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 15%, transparent));
+    --qui-badge-color: var(--qui-badge-danger-light-color, var(--qui-colors-text, inherit));
+}
+
+.badge-warning,
+.chip-warning {
+    --qui-badge-bgColor: var(--qui-badge-warning-bgColor, var(--qui-colors-warning, #ffd147));
+    --qui-badge-color: var(--qui-badge-warning-color, var(--qui-colors-warning-contrast, #333));
+}
+
+.badge-warning-light,
+.chip-warning-light {
+    --qui-badge-bgColor: var(--qui-badge-warning-light-bgColor, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 15%, transparent));
+    --qui-badge-color: var(--qui-badge-warning-light-color, var(--qui-colors-text, inherit));
+}
+
+.badge-info,
+.chip-info {
+    --qui-badge-bgColor: var(--qui-badge-info-bgColor, var(--qui-colors-info, #51a1c0));
+    --qui-badge-color: var(--qui-badge-info-color, var(--qui-colors-info-contrast, #fff));
+}
+
+.badge-info-light,
+.chip-info-light {
+    --qui-badge-bgColor: var(--qui-badge-info-light-bgColor, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 15%, transparent));
+    --qui-badge-color: var(--qui-badge-info-light-color, var(--qui-colors-text, inherit));
+}
+
+.badge-dark,
+.chip-dark {
+    --qui-badge-bgColor: var(--qui-badge-dark-bgColor, var(--qui-colors-dark, #393f46));
+    --qui-badge-color: var(--qui-badge-dark-color, var(--qui-colors-dark-contrast, #fff));
+}
+
+.badge-dark-light,
+.chip-dark-light {
+    --qui-badge-bgColor: var(--qui-badge-dark-light-bgColor, color-mix(in srgb, var(--qui-colors-dark, #393f46) 15%, transparent));
+    --qui-badge-color: var(--qui-badge-dark-light-color, var(--qui-colors-text, inherit));
+}
+
+.badge-light,
+.chip-light {
+    --qui-badge-bgColor: var(--qui-badge-light-bgColor, var(--qui-colors-light, #e5e5e5));
+    --qui-badge-color: var(--qui-badge-light-color, var(--qui-colors-light-contrast, #393f46));
+}
+
+.badge-white,
+.chip-white {
+    --qui-badge-bgColor: var(--qui-badge-white-bgColor, var(--qui-colors-white, #fafafa));
+    --qui-badge-color: var(--qui-badge-white-color, var(--qui-colors-white-contrast, #393f46));
+}

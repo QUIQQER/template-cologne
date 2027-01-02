@@ -10,6 +10,40 @@ define('package/quiqqer/template-cologne/bin/javascript/BasketNavigation', [
 
     const pending = {mobile: null, desktop: null};
 
+    function isValidDestination(destination, target) {
+        if (target.protocol !== 'https:' && target.protocol !== 'http:') {
+            return false;
+        }
+
+        // Check explicit hosts before URL normalization hides empty ports or shortened IPv4 addresses.
+        const authority = destination.match(/^(?:https?:)?\/\/([^/?#]*)/i);
+        if (!authority) {
+            return !/^[^/?#]*:/.test(destination);
+        }
+
+        if (
+            !authority[1] ||
+            /@|:$|:\d{6,}$/.test(authority[1]) ||
+            target.port === '0' ||
+            /[\s<>"]/u.test(destination) ||
+            /^(?:https?:)?\/\/https?\/\//i.test(destination)
+        ) {
+            return false;
+        }
+
+        const host = target.hostname.replace(/\.$/, '');
+        if (host.startsWith('[')) {
+            return true; // URL already validated the IPv6 literal.
+        }
+        if (/^\d+(?:\.\d+){3}$/.test(host)) {
+            return host === authority[1].split(':')[0].replace(/\.$/, '');
+        }
+
+        return host.length <= 253 && host.split('.').every(label =>
+            /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)
+        );
+    }
+
     const getNavigationUrl = function(mobile) {
         const device = mobile ? 'mobile' : 'desktop';
         if (pending[device]) {
@@ -27,11 +61,22 @@ define('package/quiqqer/template-cologne/bin/javascript/BasketNavigation', [
                 onCancel: reject
             });
         }).then(function(url) {
-            if (typeof url !== 'string' || !url) {
+            if (
+                typeof url !== 'string' ||
+                /^[\s\p{Cf}]*(?:#|$)/u.test(url) ||
+                /[\p{Cc}\\]/u.test(url)
+            ) {
                 throw new Error('No basket destination available.');
             }
 
-            return url;
+            const destination = url.trim();
+            const target = new URL(destination, document.baseURI);
+
+            if (!isValidDestination(destination, target)) {
+                throw new Error('Invalid basket destination.');
+            }
+
+            return destination;
         }).catch(function() {
             QUI.getMessageHandler().then(function(Messages) {
                 Messages.addAttention(QUILocale.get('quiqqer/template-cologne', 'basket.navigation.unavailable'));

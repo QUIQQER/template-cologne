@@ -6,7 +6,9 @@
 <link as="font" crossorigin type="font/woff2" rel="preload" href="{$Template->getTemplateUrl('bin/fonts/maven-pro-v11-latin-700.woff2')}" />
 
 <link rel="stylesheet" href="{$Template->getTemplateUrl('bin/css/variables.css')}"/>
+{template_event name="quiqqer::template::header::afterCSSVariables" Template=$Template}
 <link rel="stylesheet" href="{$Template->getTemplateUrl('bin/css/style.css')}"/>
+<link rel="stylesheet" href="{$Template->getTemplateUrl('bin/css/overline.css')}"/>
 <link rel="stylesheet" href="{$Template->getTemplateUrl('bin/css/buttons.css')}"/>
 <link rel="stylesheet" href="{$Template->getTemplateUrl('bin/css/form.css')}"/>
 <link rel="stylesheet" href="{$Template->getTemplateUrl('bin/css/faq.css')}"/>
@@ -18,3 +20,6 @@
 <link rel="stylesheet" href="{$Template->getTemplateUrl('bin/css/product-bricks.css')}"/>
 
 <link rel="stylesheet" href="{$Template->getTemplateUrl('bin/css/cologne.blue.css')}"/>
+{if $Template->getAttribute('includeDemoCss')}
+    <link rel="stylesheet" href="{$Template->getTemplateUrl('bin/css/demo.css')|escape:'html'}"/>
+{/if}

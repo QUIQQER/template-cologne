@@ -1,13 +1,26 @@
-<div class="cologne-breadcrumb">
+{assign var=breadcrumbTitle value=$Site->getAttribute('title')|default:''}
+{assign var=showBreadcrumbTitle value=(($pageTitle == 'breadcrumb' || $pageTitle == 'both') && $breadcrumbTitle|trim !== '')}
+{assign var=Breadcrumb value=$Template->getAttribute('Breadcrumb')}
+{capture assign=breadcrumbHtml}
+    {if $Breadcrumb}{$Breadcrumb->create()}{/if}
+{/capture}
+{if $showBreadcrumbTitle || $breadcrumbHtml|trim !== ''}
+<div class="cologne-breadcrumb{if $Template->getAttribute('breadcrumbShowTitle')} cologne-breadcrumb--with-title{/if}">
     <div class="cologne-breadcrumb-wrapper">
         <div class="cologne-grid-container">
-            {if $pageTitle == 'breadcrumb' || $pageTitle == 'both'}
+            {if $showBreadcrumbTitle}
             <h1 class="page-title">
-                {$Site->getAttribute('title')}
+                {$breadcrumbTitle|escape:'html'}
             </h1>
             {/if}
 
-            {control control="\QUI\Controls\Breadcrumb"}
+            {if $breadcrumbHtml|trim !== ''}
+            <div class="cologne-breadcrumb-nav cologne-breadcrumb-nav--{$Template->getAttribute('breadcrumbAppearance')|escape:'html'}"
+                 style="--_q-controlConf-breadcrumb-spacing: {$Template->getAttribute('breadcrumbSpacing')|escape:'html'}">
+                {$breadcrumbHtml}
+            </div>
+            {/if}
         </div>
     </div>
 </div>
+{/if}

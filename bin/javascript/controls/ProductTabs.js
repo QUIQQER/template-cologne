@@ -55,7 +55,7 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/ProductTabs', [
             }
 
             const getTabs = () => Array.from(list.querySelectorAll('[data-name="tab"]'));
-            const panels = Array.from(sheets.querySelectorAll(':scope > [data-name="panel"]'));
+            const getPanels = () => Array.from(sheets.querySelectorAll(':scope > [data-name="panel"]'));
             const article = root.closest('[data-name="product"]');
             const parent = article && article.parentElement;
 
@@ -63,31 +63,53 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/ProductTabs', [
             // Scope the server's ID pairs before Product.js resolves them document-wide.
             const prefix = 'tabs-' + this.getId() + '-';
 
-            for (const tab of getTabs()) {
-                const panel = panels.find(item => item.id === tab.getAttribute('aria-controls'));
+            const scopedId = id => id.startsWith(prefix) ? id : prefix + id;
+            const missing = (this.$missingPanels ??= new WeakMap());
+            const inactive = (this.$inactivePanels ??= new WeakSet());
+            const managedLabels = (this.$panelLabels ??= new WeakMap());
 
-                if (!panel || tab.id.startsWith(prefix)) {
-                    continue;
+            const findPanel = (tab, panels) => {
+                const id = tab.getAttribute('aria-controls') ?? missing.get(tab);
+                if (!id) {
+                    return null;
                 }
 
-                tab.id = prefix + tab.id;
-                panel.id = prefix + panel.id;
-                tab.setAttribute('aria-controls', panel.id);
-                panel.setAttribute('aria-labelledby', tab.id);
-            }
+                const matches = panels.filter(panel => panel.id && scopedId(panel.id) === scopedId(id));
+                return matches.length === 1 ? matches[0] : null;
+            };
+
+            const hasAvailablePanel = (tab, panels) => {
+                const panel = findPanel(tab, panels);
+                return panel && !panel.hidden && (!panel.inert || inactive.has(panel));
+            };
+
+            const available = (tab, panels) => hasAvailablePanel(tab, panels) && isAvailable(tab);
 
             const syncTabStop = () => {
                 const tabs = getTabs();
+                const panels = getPanels();
                 const selected = tabs.find(tab => tab.getAttribute('aria-selected') === 'true');
+                const focused = tabs.find(tab => tab.ownerDocument.activeElement === tab);
 
                 // A child template can block the selected tab without changing the active panel.
-                const entry = selected && isAvailable(selected) ? selected : tabs.find(isAvailable);
+                const entry = selected && available(selected, panels)
+                    ? selected
+                    : tabs.find(tab => available(tab, panels));
 
                 for (const tab of tabs) {
                     const tabIndex = tab === entry ? 0 : -1;
                     if (tab.tabIndex !== tabIndex) {
                         tab.tabIndex = tabIndex;
                     }
+                }
+
+                if (
+                    entry &&
+                    focused &&
+                    entry !== focused &&
+                    (focused === selected || !hasAvailablePanel(focused, panels))
+                ) {
+                    entry.focus();
                 }
 
                 return selected;
@@ -101,22 +123,65 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/ProductTabs', [
                     return;
                 }
 
-                const selected = syncTabStop();
-                if (!selected) {
-                    return;
+                const panels = getPanels();
+                const labels = new Map();
+
+                for (const tab of getTabs()) {
+                    const panel = findPanel(tab, panels);
+                    const controls = tab.getAttribute('aria-controls');
+
+                    if (!panel) {
+                        if (controls) {
+                            missing.set(tab, controls);
+                            tab.removeAttribute('aria-controls');
+                        }
+                        continue;
+                    }
+
+                    if (!tab.id.startsWith(prefix)) {
+                        tab.id = scopedId(tab.id);
+                    }
+                    if (!panel.id.startsWith(prefix)) {
+                        panel.id = scopedId(panel.id);
+                    }
+                    if (controls !== panel.id) {
+                        tab.setAttribute('aria-controls', panel.id);
+                    }
+                    missing.delete(tab);
+                    labels.set(panel, tab.id);
                 }
 
+                const selected = syncTabStop();
                 for (const panel of panels) {
-                    const active = panel.id === selected.getAttribute('aria-controls');
-                    panel.tabIndex = active ? 0 : -1;
-                    panel.setAttribute('aria-hidden', String(!active));
-                    panel.inert = !active;
+                    const label = labels.get(panel);
+                    const current = panel.getAttribute('aria-labelledby');
+                    if (label && (!current || current === managedLabels.get(panel) || scopedId(current) === label)) {
+                        if (current !== label) {
+                            panel.setAttribute('aria-labelledby', label);
+                        }
+                        managedLabels.set(panel, label);
+                    } else if (!label && current && current === managedLabels.get(panel)) {
+                        panel.removeAttribute('aria-labelledby');
+                        managedLabels.delete(panel);
+                    }
+
+                    const active = Boolean(selected && label === selected.id && !panel.hidden);
+                    if (active && inactive.delete(panel)) {
+                        panel.inert = false;
+                    } else if (!active && !panel.inert) {
+                        panel.inert = true;
+                        inactive.add(panel);
+                    }
+                    panel.tabIndex = active && !panel.inert ? 0 : -1;
+                    panel.setAttribute('aria-hidden', String(!active || Boolean(panel.inert)));
                     panel.classList.toggle('hide', !active);
                 }
             };
 
             const attributeFilter = [
                 'aria-selected',
+                'aria-controls',
+                'id',
                 'disabled',
                 'hidden',
                 'open',
@@ -126,7 +191,14 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/ProductTabs', [
                 'class',
                 'style'
             ];
-            this.$observer = new MutationObserver(sync);
+            this.$observer = new MutationObserver(changes => {
+                // Ignore changes inside editorial content and nested controls.
+                if (changes.some(({target}) =>
+                    target === sheets || target.parentElement === sheets || !sheets.contains(target)
+                )) {
+                    sync();
+                }
+            });
 
             // Ancestors can block the whole product. Only watch descendants inside the tab list.
             for (let node = list; node; node = node.parentElement) {
@@ -137,6 +209,13 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/ProductTabs', [
                     subtree: node === list
                 });
             }
+
+            this.$observer.observe(sheets, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['id', 'hidden', 'inert', 'aria-labelledby']
+            });
 
             sync();
 
@@ -169,23 +248,26 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/ProductTabs', [
 
                 event.preventDefault();
 
+                const start = event.target;
+                let attempted;
                 for (let remaining = tabs.length; remaining > 0; remaining--) {
                     index = (index + step + tabs.length) % tabs.length;
                     const target = tabs[index];
-                    if (!isAvailable(target)) {
+                    if (!available(target, getPanels())) {
                         continue;
                     }
 
                     const before = target.ownerDocument.activeElement;
+                    attempted = target;
                     target.focus();
                     const focused = target.ownerDocument.activeElement;
 
                     // A child template may redirect focus outside the tab list.
-                    if (focused !== target && focused !== before) {
+                    if (focused !== target && focused !== before && focused !== target.ownerDocument.body) {
                         return;
                     }
 
-                    if (focused !== target || !isAvailable(target)) {
+                    if (focused !== target || !getTabs().includes(target) || !available(target, getPanels())) {
                         continue;
                     }
 
@@ -193,6 +275,16 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/ProductTabs', [
                         target.click();
                     }
                     return;
+                }
+
+                const focused = start.ownerDocument.activeElement;
+                if (
+                    attempted &&
+                    (focused === attempted || focused === start.ownerDocument.body) &&
+                    getTabs().includes(start) &&
+                    isAvailable(start)
+                ) {
+                    start.focus();
                 }
             };
 

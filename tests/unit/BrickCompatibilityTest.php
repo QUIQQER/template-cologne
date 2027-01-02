@@ -17,7 +17,7 @@ final class BrickCompatibilityTest extends TestCase
         $root = '/quiqqer/bricks/templateAreas';
         $expected = [];
 
-        foreach (['headerSuffix', 'footerPrefix', 'footer'] as $name) {
+        foreach (['topBanner', 'navAction', 'headerSuffix', 'footerPrefix', 'footer'] as $name) {
             $expected[] = "$root/areas/area[@name='$name']";
         }
 
@@ -27,7 +27,7 @@ final class BrickCompatibilityTest extends TestCase
             $expected[] = "$root/areas/area[@name='$name'][@site-type='products/category']";
         }
 
-        foreach (['startPage', 'noSidebar', 'noSidebarThin', 'leftSidebar', 'rightSidebar'] as $layout) {
+        foreach (['startPage', 'noSidebar', 'fullWidth', 'noSidebarThin', 'leftSidebar', 'rightSidebar'] as $layout) {
             $path = "$root/layouts/layout[@layout='layout/$layout']";
             $expected[] = "$path/area[@name='contentPrefix']";
             $expected[] = "$path/area[@name='contentSuffix']";

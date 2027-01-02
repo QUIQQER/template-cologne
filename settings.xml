@@ -5,6 +5,10 @@
             <config>
                 <section name="templateCologne.settings">
 
+                    <conf name="includeDemoStyling">
+                        <type><![CDATA[bool]]></type>
+                        <defaultvalue>0</defaultvalue>
+                    </conf>
                     <conf name="homeLink">
                         <type><![CDATA[bool]]></type>
                         <defaultvalue>0</defaultvalue>
@@ -12,19 +16,105 @@
                     <conf name="homeLinkText">
                         <type><![CDATA[string]]></type>
                     </conf>
+                    <conf name="logoTitle">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="logoMaxWidth">
+                        <type><![CDATA[integer]]></type>
+                        <defaultvalue>0</defaultvalue>
+                    </conf>
+                    <conf name="logoWidth">
+                        <type><![CDATA[integer]]></type>
+                        <defaultvalue>0</defaultvalue>
+                    </conf>
                     <conf name="logoHeight">
                         <type><![CDATA[integer]]></type>
                         <defaultvalue>60</defaultvalue>
                     </conf>
 
+                    <conf name="bricks.bgColor">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>#f5f5f5</defaultvalue>
+                    </conf>
+                    <conf name="bricks.textColor">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>#222222</defaultvalue>
+                    </conf>
+                    <conf name="overline.style">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>line</defaultvalue>
+                    </conf>
+                    <conf name="overline.textColor">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>neutral</defaultvalue>
+                    </conf>
+                    <conf name="typography.text.fontSize">
+                        <type><![CDATA[integer]]></type>
+                    </conf>
+                    <conf name="typography.text.fontWeight">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="typography.heading.fontWeight">
+                        <type><![CDATA[string]]></type>
+                    </conf>
                     <conf name="typography.contentTablesScrollable">
                         <type><![CDATA[bool]]></type>
                         <defaultvalue>0</defaultvalue>
                     </conf>
                     <!-- currency and language switch -->
+                    <conf name="currencyLangSwitch.languagePosition">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>topbar</defaultvalue>
+                    </conf>
                     <conf name="currencyLangSwitch.controlType">
                         <type><![CDATA[string]]></type>
                         <defaultvalue>currencyAndLang</defaultvalue>
+                    </conf>
+
+                    <conf name="currencyLangSwitch.languageDisplay">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>default</defaultvalue>
+                    </conf>
+                    <conf name="social.nav">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>legacy</defaultvalue>
+                    </conf>
+                    <conf name="social.show.footer">
+                        <type><![CDATA[bool]]></type>
+                        <defaultvalue>0</defaultvalue>
+                    </conf>
+                    <conf name="social.facebook">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="social.x">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="social.instagram">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="social.linkedin">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="social.pinterest">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="social.youtube">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="social.tiktok">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="social.whatsapp">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="social.telegram">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="social.github">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="social.gitlab">
+                        <type><![CDATA[string]]></type>
                     </conf>
 
                     <!-- ecommerce settings -->
@@ -93,13 +183,109 @@
                     </conf>
 
                     <!-- nav -->
+                    <conf name="navStyle">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>default</defaultvalue>
+                    </conf>
+                    <conf name="navMaxWidth">
+                        <type><![CDATA[integer]]></type>
+                        <defaultvalue>0</defaultvalue>
+                    </conf>
+                    <conf name="navAlignment">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>center</defaultvalue>
+                    </conf>
+                    <conf name="logoDark">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="colorMainContrast">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="buttonFontColor">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="navBackground">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="navFixedBackground">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="navLink">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="navLinkHover">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="navHoverBackground">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="navInitialTransparentLogo">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="navInitialTransparent">
+                        <type><![CDATA[bool]]></type>
+                        <defaultvalue>false</defaultvalue>
+                    </conf>
+                    <conf name="navInitialLink">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="navInitialLinkHover">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="navInitialHoverBackground">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="colorFooterLink">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="colorFooterLinkHover">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="accountPosition">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>topbar</defaultvalue>
+                    </conf>
+                    <conf name="footer.backgroundImageEnabled">
+                        <type><![CDATA[bool]]></type>
+                        <defaultvalue>0</defaultvalue>
+                    </conf>
+                    <conf name="footer.backgroundImage">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue></defaultvalue>
+                    </conf>
+                    <conf name="footer.backgroundImageFit">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>cover</defaultvalue>
+                    </conf>
+                    <conf name="footer.backgroundImagePosition">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>center center</defaultvalue>
+                    </conf>
+                    <conf name="showToTopBar">
+                        <type><![CDATA[bool]]></type>
+                        <defaultvalue>0</defaultvalue>
+                    </conf>
+                    <conf name="toTopBarStyle">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>default</defaultvalue>
+                    </conf>
+
                     <conf name="showNavAfterScroll">
                         <type><![CDATA[number]]></type>
+                        <defaultvalue>0</defaultvalue>
+                    </conf>
+                    <conf name="navAutoHide">
+                        <type><![CDATA[bool]]></type>
                         <defaultvalue>0</defaultvalue>
                     </conf>
                     <conf name="setMenuPosBackOnInit">
                         <type><![CDATA[bool]]></type>
                         <defaultvalue>false</defaultvalue>
+                    </conf>
+
+                    <conf name="search">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>input</defaultvalue>
                     </conf>
 
                     <!-- nav / menu: independent -->
@@ -109,6 +295,13 @@
                     <!-- multilingual: JSON {lang: menuId}, plain menu id = old format -->
                     <conf name="menuId">
                         <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="menuIdLoggedIn">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="inheritIndependentMenu">
+                        <type><![CDATA[bool]]></type>
+                        <defaultvalue>0</defaultvalue>
                     </conf>
                     <conf name="showFirstLevelIcons">
                         <type><![CDATA[bool]]></type>
@@ -182,9 +375,29 @@
                     </conf>
 
                     <!-- header img height position  -->
+                    <conf name="header.textColor">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue></defaultvalue>
+                    </conf>
+                    <conf name="header.textAlign">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>left</defaultvalue>
+                    </conf>
+                    <conf name="mainContentSpacingTop">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>inherit</defaultvalue>
+                    </conf>
+                    <conf name="mainContentSpacingBottom">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>inherit</defaultvalue>
+                    </conf>
                     <conf name="headerHeight">
                         <type><![CDATA[integer]]></type>
                         <defaultvalue>250</defaultvalue>
+                    </conf>
+                    <conf name="headerHeightMobile">
+                        <type><![CDATA[integer]]></type>
+                        <defaultvalue>0</defaultvalue>
                     </conf>
                     <conf name="headerImagePosition">
                         <type><![CDATA[string]]></type>
@@ -210,6 +423,36 @@
                     </conf>
 
                     <!-- show breadcrumb -->
+                    <conf name="breadcrumb.position">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>afterHeader</defaultvalue>
+                    </conf>
+                    <conf name="breadcrumb.appearance">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>default</defaultvalue>
+                    </conf>
+                    <conf name="breadcrumb.showTitle">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="breadcrumb.titleText">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="breadcrumb.firstItemText">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="breadcrumb.fontSize">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="breadcrumb.separator">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="breadcrumb.lastItemStyle">
+                        <type><![CDATA[string]]></type>
+                    </conf>
+                    <conf name="breadcrumb.spacing">
+                        <type><![CDATA[string]]></type>
+                        <defaultvalue>normal</defaultvalue>
+                    </conf>
                     <conf name="showBreadcrumbStartPage">
                         <type><![CDATA[bool]]></type>
                         <defaultvalue>0</defaultvalue>
@@ -308,6 +551,24 @@
                                 />
                             </title>
 
+                            <input conf="templateCologne.settings.colorMainContrast" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.general.colorMainContrast"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.buttonFontColor" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.general.buttonFontColor"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.includeDemoStyling" type="checkbox">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.general.includeDemoStyling"/>
+                                </text>
+                            </input>
+
                             <input conf="templateCologne.settings.homeLink" type="checkbox">
                                 <text>
                                     <locale group="quiqqer/template-cologne"
@@ -324,7 +585,21 @@
                                 </text>
                             </input>
 
-                            <!-- logo height -->
+                            <input conf="templateCologne.settings.logoTitle" type="text" data-qui="controls/lang/InputMultiLang">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.general.logoTitle"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.logoMaxWidth" type="number" min="0">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.general.logoMaxWidth"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.logoWidth" type="number" min="0">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.general.logoWidth"/>
+                                </text>
+                            </input>
                             <input conf="templateCologne.settings.logoHeight" type="number">
                                 <text>
                                     <locale group="quiqqer/template-cologne"
@@ -337,6 +612,90 @@
                                     />
                                 </description>
                             </input>
+                            <input conf="templateCologne.settings.bricks.bgColor" type="color"
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="brick.settings.bgColor"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.bricks.textColor" type="color"
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="brick.settings.textColor"/>
+                                </text>
+                            </input>
+                            <select conf="templateCologne.settings.overline.style">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style"/>
+                                </text>
+                                <option value="line">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.line"/>
+                                </option>
+                                <option value="dot">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.dot"/>
+                                </option>
+                                <option value="bar">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.bar"/>
+                                </option>
+                                <option value="number">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.number"/>
+                                </option>
+                                <option value="line-number">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.line-number"/>
+                                </option>
+                                <option value="badge">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.badge"/>
+                                </option>
+                                <option value="badge-dot">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.badge-dot"/>
+                                </option>
+                                <option value="badge-ghost">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.badge-ghost"/>
+                                </option>
+                                <option value="underline">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.underline"/>
+                                </option>
+                                <option value="slash">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.slash"/>
+                                </option>
+                                <option value="hash">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.hash"/>
+                                </option>
+                                <option value="hash-fa">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.hash-fa"/>
+                                </option>
+                                <option value="plain">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.style.plain"/>
+                                </option>
+                            </select>
+                            <select conf="templateCologne.settings.overline.textColor">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.textColor"/>
+                                </text>
+                                <option value="neutral">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.textColor.neutral"/>
+                                </option>
+                                <option value="primary">
+                                    <locale group="quiqqer/template-cologne" var="settings.overline.textColor.primary"/>
+                                </option>
+                            </select>
+                            <input conf="templateCologne.settings.typography.text.fontSize" type="number" min="1" max="100">
+                                <text><locale group="quiqqer/template-cologne" var="settings.typography.text.fontSize"/></text>
+                            </input>
+                            <select conf="templateCologne.settings.typography.text.fontWeight">
+                                <text><locale group="quiqqer/template-cologne" var="settings.typography.text.fontWeight"/></text>
+                                <option value=""><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.default"/></option>
+                                <option value="400">400</option>
+                                <option value="500">500</option>
+                                <option value="700">700</option>
+                            </select>
+                            <select conf="templateCologne.settings.typography.heading.fontWeight">
+                                <text><locale group="quiqqer/template-cologne" var="settings.typography.heading.fontWeight"/></text>
+                                <option value=""><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.default"/></option>
+                                <option value="400">400</option>
+                                <option value="500">500</option>
+                                <option value="700">700</option>
+                            </select>
                             <input conf="templateCologne.settings.typography.contentTablesScrollable" type="checkbox">
                                 <text>
                                     <locale group="quiqqer/template-cologne"
@@ -362,6 +721,20 @@
 
 
                             <!-- checkout and basket page design -->
+                            <select conf="templateCologne.settings.currencyLangSwitch.languagePosition">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.currencyLangSwitch.languagePosition"/>
+                                </text>
+                                <option value="topbar">
+                                    <locale group="quiqqer/template-cologne" var="settings.currencyLangSwitch.languagePosition.topbar"/>
+                                </option>
+                                <option value="footer">
+                                    <locale group="quiqqer/template-cologne" var="settings.currencyLangSwitch.languagePosition.footer"/>
+                                </option>
+                                <option value="both">
+                                    <locale group="quiqqer/template-cologne" var="settings.currencyLangSwitch.languagePosition.both"/>
+                                </option>
+                            </select>
                             <select conf="templateCologne.settings.currencyLangSwitch.controlType">
                                 <text>
                                     <locale group="quiqqer/template-cologne"
@@ -391,6 +764,73 @@
                                     />
                                 </option>
                             </select>
+                            <select conf="templateCologne.settings.currencyLangSwitch.languageDisplay">
+                                <text><locale group="quiqqer/template-cologne" var="settings.currencyLangSwitch.languageDisplay"/></text>
+                                <option value="default">
+                                    <locale group="quiqqer/template-cologne" var="settings.currencyLangSwitch.languageDisplay.default"/>
+                                </option>
+                                <option value="flag">
+                                    <locale group="quiqqer/template-cologne" var="settings.currencyLangSwitch.languageDisplay.flag"/>
+                                </option>
+                                <option value="text">
+                                    <locale group="quiqqer/template-cologne" var="settings.currencyLangSwitch.languageDisplay.text"/>
+                                </option>
+                                <option value="flagAndText">
+                                    <locale group="quiqqer/template-cologne" var="settings.currencyLangSwitch.languageDisplay.flagAndText"/>
+                                </option>
+                            </select>
+                        </settings>
+
+                        <settings title="templateCologne.settings" name="templateCologne.settings.social">
+                            <title><locale group="quiqqer/template-cologne" var="settings.social.nav"/></title>
+                            <select conf="templateCologne.settings.social.nav">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.nav"/></text>
+                                <option value="legacy">
+                                    <locale group="quiqqer/template-cologne" var="settings.social.nav.legacy"/>
+                                </option>
+                                <option value="configured">
+                                    <locale group="quiqqer/template-cologne" var="settings.social.nav.configured"/>
+                                </option>
+                                <option value="disabled">
+                                    <locale group="quiqqer/template-cologne" var="settings.social.nav.disabled"/>
+                                </option>
+                            </select>
+                            <input conf="templateCologne.settings.social.show.footer" type="checkbox">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.show.footer"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.social.facebook" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.facebook"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.social.x" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.x"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.social.instagram" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.instagram"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.social.linkedin" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.linkedin"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.social.pinterest" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.pinterest"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.social.youtube" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.youtube"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.social.tiktok" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.tiktok"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.social.whatsapp" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.whatsapp"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.social.telegram" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.telegram"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.social.github" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.github"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.social.gitlab" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.social.gitlab"/></text>
+                            </input>
                         </settings>
 
                         <settings title="templateCologne.settings"
@@ -669,12 +1109,125 @@
                                 />
                             </title>
 
-                            <text>
+                            <description>
                                 <locale group="quiqqer/template-cologne"
                                         var="settings.nav.text"/>
-                            </text>
+                            </description>
 
+                            <select conf="templateCologne.settings.navStyle">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.style"/>
+                                </text>
+                                <option value="default">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.style.default"/>
+                                </option>
+                                <option value="defaultWithBigButtons">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.style.bigButtons"/>
+                                </option>
+                                <option value="pill">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.style.pill"/>
+                                </option>
+                            </select>
+                            <input conf="templateCologne.settings.navMaxWidth" type="number" min="0">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.maxWidth"/>
+                                </text>
+                            </input>
+                            <select conf="templateCologne.settings.navAlignment">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.alignment"/>
+                                </text>
+                                <option value="left">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.alignment.left"/>
+                                </option>
+                                <option value="center">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.alignment.center"/>
+                                </option>
+                                <option value="right">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.alignment.right"/>
+                                </option>
+                            </select>
+                            <input conf="templateCologne.settings.logoDark" class="media-image">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.logoDark"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.navBackground" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.background"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.navFixedBackground" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.fixedBackground"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.navLink" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.link"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.navLinkHover" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.linkHover"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.navHoverBackground" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.hoverBackground"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.navInitialTransparentLogo" class="media-image">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.initialTransparentLogo"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.navInitialTransparent" type="checkbox">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.initialTransparent"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.navInitialLink" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.initialLink"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.navInitialLinkHover" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.initialLinkHover"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.navInitialHoverBackground" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.initialHoverBackground"/>
+                                </text>
+                            </input>
                             <!-- nav: show nav after scrolling x pixel -->
+                            <select conf="templateCologne.settings.accountPosition">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.accountPosition"/>
+                                </text>
+                                <option value="topbar">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.accountPosition.topbar"/>
+                                </option>
+                                <option value="before">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.accountPosition.before"/>
+                                </option>
+                                <option value="after">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.accountPosition.after"/>
+                                </option>
+                                <option value="disabled">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.accountPosition.disabled"/>
+                                </option>
+                            </select>
                             <input conf="templateCologne.settings.showNavAfterScroll" type="number" min="0">
                                 <text>
                                     <locale group="quiqqer/template-cologne"
@@ -688,7 +1241,27 @@
                                 </description>
                             </input>
 
+                            <select conf="templateCologne.settings.search">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.search"/>
+                                </text>
+                                <option value="input">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.search.input"/>
+                                </option>
+                                <option value="inputAndIcon">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.search.inputAndIcon"/>
+                                </option>
+                                <option value="hide">
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.search.hide"/>
+                                </option>
+                            </select>
+
                             <!-- nav: set menu position back by scrolling to menu init position -->
+                            <input conf="templateCologne.settings.navAutoHide" type="checkbox">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.nav.autoHide"/>
+                                </text>
+                            </input>
                             <input conf="templateCologne.settings.setMenuPosBackOnInit" type="checkbox">
                                 <text>
                                     <locale group="quiqqer/template-cologne"
@@ -733,6 +1306,35 @@
                                 <description>
                                     <locale group="quiqqer/template-cologne"
                                             var="settings.independentMenu.menuId.desc"
+                                    />
+                                </description>
+                            </input>
+                            <input conf="templateCologne.settings.menuIdLoggedIn"
+                                   type="text"
+                                   data-qui="package/quiqqer/menu/bin/Controls/Independent/InputMultiLang">
+                                <text>
+                                    <locale group="quiqqer/template-cologne"
+                                            var="settings.independentMenu.menuIdLoggedIn"
+                                    />
+                                </text>
+
+                                <description>
+                                    <locale group="quiqqer/template-cologne"
+                                            var="settings.independentMenu.menuIdLoggedIn.desc"
+                                    />
+                                </description>
+                            </input>
+
+                            <input conf="templateCologne.settings.inheritIndependentMenu"
+                                   type="checkbox">
+                                <text>
+                                    <locale group="quiqqer/template-cologne"
+                                            var="settings.independentMenu.inheritIndependentMenu"
+                                    />
+                                </text>
+                                <description>
+                                    <locale group="quiqqer/template-cologne"
+                                            var="settings.independentMenu.inheritIndependentMenu.desc"
                                     />
                                 </description>
                             </input>
@@ -888,6 +1490,28 @@
                             </select>
 
 
+                            <select conf="templateCologne.settings.mainContentSpacingTop">
+                                <text><locale group="quiqqer/template-cologne" var="spacing.Top"/></text>
+                                <option value="inherit"><locale group="quiqqer/template-cologne" var="spacing.legacy"/></option>
+                                <option value="disabled"><locale group="quiqqer/template-cologne" var="spacing.disabled"/></option>
+                                <option value="small"><locale group="quiqqer/template-cologne" var="spacing.small"/></option>
+                                <option value="base"><locale group="quiqqer/template-cologne" var="spacing.base"/></option>
+                                <option value="medium"><locale group="quiqqer/template-cologne" var="spacing.medium"/></option>
+                                <option value="large"><locale group="quiqqer/template-cologne" var="spacing.large"/></option>
+                                <option value="extraLarge"><locale group="quiqqer/template-cologne" var="spacing.extraLarge"/></option>
+                            </select>
+
+                            <select conf="templateCologne.settings.mainContentSpacingBottom">
+                                <text><locale group="quiqqer/template-cologne" var="spacing.Bottom"/></text>
+                                <option value="inherit"><locale group="quiqqer/template-cologne" var="spacing.legacy"/></option>
+                                <option value="disabled"><locale group="quiqqer/template-cologne" var="spacing.disabled"/></option>
+                                <option value="small"><locale group="quiqqer/template-cologne" var="spacing.small"/></option>
+                                <option value="base"><locale group="quiqqer/template-cologne" var="spacing.base"/></option>
+                                <option value="medium"><locale group="quiqqer/template-cologne" var="spacing.medium"/></option>
+                                <option value="large"><locale group="quiqqer/template-cologne" var="spacing.large"/></option>
+                                <option value="extraLarge"><locale group="quiqqer/template-cologne" var="spacing.extraLarge"/></option>
+                            </select>
+
                             <!-- header: image size -->
                             <text>
                                 <locale group="quiqqer/template-cologne"
@@ -901,6 +1525,20 @@
                                     />
                                 </text>
                             </input>
+
+                            <input conf="templateCologne.settings.headerHeightMobile" type="number">
+                                <text><locale group="quiqqer/template-cologne" var="settings.header.height.mobile"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.header.textColor" type="color"
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text><locale group="quiqqer/template-cologne" var="header.textColor"/></text>
+                            </input>
+                            <select conf="templateCologne.settings.header.textAlign">
+                                <text><locale group="quiqqer/template-cologne" var="header.textAlign"/></text>
+                                <option value="left"><locale group="quiqqer/template-cologne" var="header.align.left"/></option>
+                                <option value="center"><locale group="quiqqer/template-cologne" var="header.align.center"/></option>
+                                <option value="right"><locale group="quiqqer/template-cologne" var="header.align.right"/></option>
+                            </select>
 
                             <!-- header: image position -->
                             <select conf="templateCologne.settings.headerImagePosition">
@@ -1240,6 +1878,86 @@
                                 <locale group="quiqqer/template-cologne"
                                         var="settings.breadcrumb.text"/>
                             </text>
+                            <select conf="templateCologne.settings.breadcrumb.position">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.position"/>
+                                </text>
+                                <option value="afterHeader">
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.position.afterHeader"/>
+                                </option>
+                                <option value="afterMenu">
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.position.afterMenu"/>
+                                </option>
+                            </select>
+                            <select conf="templateCologne.settings.breadcrumb.appearance">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.appearance"/>
+                                </text>
+                                <option value="none">
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.appearance.none"/>
+                                </option>
+                                <option value="default">
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.appearance.default"/>
+                                </option>
+                                <option value="subtle-surface">
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.appearance.subtleSurface"/>
+                                </option>
+                                <option value="pill-surface">
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.appearance.pillSurface"/>
+                                </option>
+                                <option value="pill-border">
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.appearance.pillBorder"/>
+                                </option>
+                            </select>
+                            <select conf="templateCologne.settings.breadcrumb.showTitle">
+                                <text><locale group="quiqqer/template-cologne" var="settings.breadcrumb.showTitle"/></text>
+                                <option value=""><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.default"/></option>
+                                <option value="enable"><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.enable"/></option>
+                                <option value="disable"><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.disable"/></option>
+                            </select>
+                            <input conf="templateCologne.settings.breadcrumb.titleText" type="text" data-qui="controls/lang/InputMultiLang">
+                                <text><locale group="quiqqer/template-cologne" var="settings.breadcrumb.titleText"/></text>
+                            </input>
+                            <input conf="templateCologne.settings.breadcrumb.firstItemText" type="text" data-qui="controls/lang/InputMultiLang">
+                                <text><locale group="quiqqer/template-cologne" var="settings.breadcrumb.firstItemText"/></text>
+                            </input>
+                            <select conf="templateCologne.settings.breadcrumb.fontSize">
+                                <text><locale group="quiqqer/template-cologne" var="settings.breadcrumb.fontSize"/></text>
+                                <option value=""><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.default"/></option>
+                                <option value="xs"><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.xs"/></option>
+                                <option value="s"><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.s"/></option>
+                                <option value="normal"><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.normal"/></option>
+                                <option value="lg"><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.lg"/></option>
+                                <option value="xl"><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.xl"/></option>
+                            </select>
+                            <input conf="templateCologne.settings.breadcrumb.separator" type="text">
+                                <text><locale group="quiqqer/template-cologne" var="settings.breadcrumb.separator"/></text>
+                            </input>
+                            <select conf="templateCologne.settings.breadcrumb.lastItemStyle">
+                                <text><locale group="quiqqer/template-cologne" var="settings.breadcrumb.lastItemStyle"/></text>
+                                <option value=""><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.default"/></option>
+                                <option value="none"><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.none"/></option>
+                                <option value="primary"><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.primary"/></option>
+                                <option value="bold"><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.bold"/></option>
+                                <option value="primary-bold"><locale group="quiqqer/template-cologne" var="settings.breadcrumb.option.primary-bold"/></option>
+                            </select>
+                            <select conf="templateCologne.settings.breadcrumb.spacing">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.spacing"/>
+                                </text>
+                                <option value="disabled">
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.spacing.disabled"/>
+                                </option>
+                                <option value="small">
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.spacing.small"/>
+                                </option>
+                                <option value="normal">
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.spacing.normal"/>
+                                </option>
+                                <option value="large">
+                                    <locale group="quiqqer/template-cologne" var="settings.breadcrumb.spacing.large"/>
+                                </option>
+                            </select>
                             <input conf="templateCologne.settings.showBreadcrumbStartPage"
                                    type="checkbox">
                                 <text>
@@ -1285,6 +2003,72 @@
                         <!--...................-->
                         <!-- Predefined footer -->
                         <!--...................-->
+                        <settings title="templateCologne.settings" name="templateCologne.settings.footer">
+                            <title>
+                                <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImage"/>
+                            </title>
+                            <input conf="templateCologne.settings.footer.backgroundImageEnabled" type="checkbox"
+                                   data-qui="package/quiqqer/core/bin/QUI/controls/settings/Dependency">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImageEnabled"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.footer.backgroundImage" class="media-image"
+                                   data-dependency="templateCologne.settings.footer.backgroundImageEnabled"
+                                   data-dependency-options="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImage"/>
+                                </text>
+                            </input>
+                            <select conf="templateCologne.settings.footer.backgroundImageFit"
+                                   data-dependency="templateCologne.settings.footer.backgroundImageEnabled"
+                                   data-dependency-options="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImageFit"/>
+                                </text>
+                                <option value="cover">
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImageFit.cover"/>
+                                </option>
+                                <option value="contain">
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImageFit.contain"/>
+                                </option>
+                            </select>
+                            <select conf="templateCologne.settings.footer.backgroundImagePosition"
+                                   data-dependency="templateCologne.settings.footer.backgroundImageEnabled"
+                                   data-dependency-options="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImagePosition"/>
+                                </text>
+                                <option value="left top">
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImagePosition.leftTop"/>
+                                </option>
+                                <option value="center top">
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImagePosition.centerTop"/>
+                                </option>
+                                <option value="right top">
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImagePosition.rightTop"/>
+                                </option>
+                                <option value="left center">
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImagePosition.leftCenter"/>
+                                </option>
+                                <option value="center center">
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImagePosition.centerCenter"/>
+                                </option>
+                                <option value="right center">
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImagePosition.rightCenter"/>
+                                </option>
+                                <option value="left bottom">
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImagePosition.leftBottom"/>
+                                </option>
+                                <option value="center bottom">
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImagePosition.centerBottom"/>
+                                </option>
+                                <option value="right bottom">
+                                    <locale group="quiqqer/template-cologne" var="settings.footer.backgroundImagePosition.rightBottom"/>
+                                </option>
+                            </select>
+                        </settings>
+
                         <!-- predefined footer: Short text -->
                         <settings title="templateCologne.settings"
                                   name="templateCologne.settings.predefinedFooter">
@@ -1293,12 +2077,52 @@
                                         var="settings.predefinedFooter.shortText"
                                 />
                             </title>
-                            <text>
+                            <description>
                                 <locale group="quiqqer/template-cologne"
                                         var="settings.predefinedFooter.shortText.info"
                                 />
-                            </text>
+                            </description>
                             <!-- show -->
+                            <input conf="templateCologne.settings.showToTopBar" type="checkbox">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="template.button.toTop"/>
+                                </text>
+                            </input>
+                            <select conf="templateCologne.settings.toTopBarStyle">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.toTopBarStyle"/>
+                                </text>
+                                <option value="default">
+                                    <locale group="quiqqer/template-cologne" var="settings.toTopBarStyle.default"/>
+                                </option>
+                                <option value="outline">
+                                    <locale group="quiqqer/template-cologne" var="settings.toTopBarStyle.outline"/>
+                                </option>
+                                <option value="outline-light">
+                                    <locale group="quiqqer/template-cologne" var="settings.toTopBarStyle.outlineLight"/>
+                                </option>
+                                <option value="badge">
+                                    <locale group="quiqqer/template-cologne" var="settings.toTopBarStyle.badge"/>
+                                </option>
+                                <option value="dashed">
+                                    <locale group="quiqqer/template-cologne" var="settings.toTopBarStyle.dashed"/>
+                                </option>
+                                <option value="stacked">
+                                    <locale group="quiqqer/template-cologne" var="settings.toTopBarStyle.stacked"/>
+                                </option>
+                            </select>
+                            <input conf="templateCologne.settings.colorFooterLink" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.colorFooterLink"/>
+                                </text>
+                            </input>
+                            <input conf="templateCologne.settings.colorFooterLinkHover" type="color" data-realvalue=""
+                                   data-qui-options-references="1" data-qui-options-dark="1">
+                                <text>
+                                    <locale group="quiqqer/template-cologne" var="settings.colorFooterLinkHover"/>
+                                </text>
+                            </input>
                             <input conf="templateCologne.settings.predefinedFooter.shortText"
                                    type="checkbox">
                                 <text>
@@ -1581,13 +2405,100 @@
             </window>
         </settings>
 
-        <wysiwyg class="page-content">
+        <wysiwyg class="page-content default-content">
             <css src="//fonts.googleapis.com/css?family=Maven+Pro:400,500,700"/>
+            <css src="URL_OPT_DIR/quiqqer/template-cologne/bin/css/variables.css"/>
             <css src="URL_OPT_DIR/quiqqer/template-cologne/bin/css/style.css"/>
             <css src="URL_OPT_DIR/quiqqer/template-cologne/bin/css/buttons.css"/>
             <css src="URL_OPT_DIR/quiqqer/template-cologne/bin/css/form.css"/>
             <css src="URL_OPT_DIR/quiqqer/template-cologne/bin/css/editor/editor.css"/>
 
+            <styles>
+                <style element="p">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.textLead"/>
+                    <attributes>
+                        <attribute name="class">text-lead</attribute>
+                    </attributes>
+                </style>
+                <style element="a">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.btn.primary"/>
+                    <attributes>
+                        <attribute name="class">btn btn-primary</attribute>
+                    </attributes>
+                </style>
+                <style element="a">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.btn.primary.small"/>
+                    <attributes>
+                        <attribute name="class">btn btn-primary btn-small</attribute>
+                    </attributes>
+                </style>
+                <style element="a">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.btn.primary.large"/>
+                    <attributes>
+                        <attribute name="class">btn btn-primary btn-large</attribute>
+                    </attributes>
+                </style>
+                <style element="a">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.btn.primary.outline"/>
+                    <attributes>
+                        <attribute name="class">btn btn-primary-outline</attribute>
+                    </attributes>
+                </style>
+                <style element="a">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.btn.secondary"/>
+                    <attributes>
+                        <attribute name="class">btn btn-secondary</attribute>
+                    </attributes>
+                </style>
+                <style element="a">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.btn.secondary.outline"/>
+                    <attributes>
+                        <attribute name="class">btn btn-secondary-outline</attribute>
+                    </attributes>
+                </style>
+                <style element="a">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.btn.light"/>
+                    <attributes>
+                        <attribute name="class">btn btn-light</attribute>
+                    </attributes>
+                </style>
+                <style element="a">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.btn.dark"/>
+                    <attributes>
+                        <attribute name="class">btn btn-dark</attribute>
+                    </attributes>
+                </style>
+                <style element="a">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.btn.dark.outline"/>
+                    <attributes>
+                        <attribute name="class">btn btn-dark-outline</attribute>
+                    </attributes>
+                </style>
+                <style element="a">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.btn.white"/>
+                    <attributes>
+                        <attribute name="class">btn btn-white</attribute>
+                    </attributes>
+                </style>
+                <style element="a">
+                    <locale group="quiqqer/template-cologne"
+                            var="editor.element.btn.white.outline"/>
+                    <attributes>
+                        <attribute name="class">btn btn-white-outline</attribute>
+                    </attributes>
+                </style>
+            </styles>
         </wysiwyg>
 
     </project>

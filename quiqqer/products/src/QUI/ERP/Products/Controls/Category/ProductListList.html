@@ -84,11 +84,14 @@
     {if !$hidePrice}
     <div class="quiqqer-productList-product-list-price font-weight-medium">
         {if $Product->getAttribute('hasVariablePrice')}
-            {locale
-                group="quiqqer/erp"
-                var="price.starting.from"
-                price={control control="QUI\ERP\Products\Controls\Price" Price=$Product->getPrice()}
-            }
+            {assign var=Price value=$Product->getPrice()}
+            {if $Price}
+                {locale
+                    group="quiqqer/erp"
+                    var="price.starting.from"
+                    price={control control="QUI\ERP\Products\Controls\Price" Price=$Price}
+                }
+            {/if}
         {else}
 
             {assign var=OfferPrice value=$this->getProductOldPriceDisplay($Product)}
@@ -98,9 +101,12 @@
             </div>
             {/if}
 
-            <div class="quiqqer-productList-product-list-price-regular">
-                {$Product->getPriceDisplay()->create()}
-            </div>
+            {assign var=PriceDisplay value=$Product->getPriceDisplay()}
+            {if $PriceDisplay}
+                <div class="quiqqer-productList-product-list-price-regular">
+                    {$PriceDisplay->create()}
+                </div>
+            {/if}
         {/if}
     </div>
     {/if}

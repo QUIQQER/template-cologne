@@ -3,6 +3,63 @@
          xsi:noNamespaceSchemaLocation="https://www.quiqqer.com/docs/schemas/2.x/locale.xsd">
 <locales>
     <groups name="quiqqer/template-cologne" datatype="php,js">
+        <locale name="header.textColor" context="administration">
+            <de><![CDATA[Header-Textfarbe]]></de>
+        </locale>
+        <locale name="header.textAlign" context="administration">
+            <de><![CDATA[Header-Textausrichtung]]></de>
+        </locale>
+        <locale name="header.align.left" context="administration">
+            <de><![CDATA[Links]]></de>
+        </locale>
+        <locale name="header.align.center" context="administration">
+            <de><![CDATA[Mittig]]></de>
+        </locale>
+        <locale name="header.align.right" context="administration">
+            <de><![CDATA[Rechts]]></de>
+        </locale>
+        <locale name="header.useTemplateSetting" context="administration">
+            <de><![CDATA[Projektfarbe]]></de>
+        </locale>
+        <locale name="header.useSiteSetting" context="administration">
+            <de><![CDATA[Seitenfarbe]]></de>
+        </locale>
+        <locale name="header.useDefaultColor" context="administration">
+            <de><![CDATA[Standardfarbe]]></de>
+        </locale>
+        <locale name="spacing.Top" context="administration">
+            <de><![CDATA[Abstand oben]]></de>
+        </locale>
+        <locale name="spacing.Bottom" context="administration">
+            <de><![CDATA[Abstand unten]]></de>
+        </locale>
+        <locale name="spacing.legacy" context="administration">
+            <de><![CDATA[Gemeinsame Einstellung]]></de>
+        </locale>
+        <locale name="spacing.disabled" context="administration">
+            <de><![CDATA[Keiner]]></de>
+        </locale>
+        <locale name="spacing.small" context="administration">
+            <de><![CDATA[Klein]]></de>
+        </locale>
+        <locale name="spacing.base" context="administration">
+            <de><![CDATA[Normal]]></de>
+        </locale>
+        <locale name="spacing.medium" context="administration">
+            <de><![CDATA[Mittel]]></de>
+        </locale>
+        <locale name="spacing.large" context="administration">
+            <de><![CDATA[Groß]]></de>
+        </locale>
+        <locale name="spacing.extraLarge" context="administration">
+            <de><![CDATA[Sehr groß]]></de>
+        </locale>
+        <locale name="separator.width" context="administration">
+            <de><![CDATA[Trennerbreite (z. B. 100%)]]></de>
+        </locale>
+        <locale name="separator.height" context="administration">
+            <de><![CDATA[Trennerhöhe (z. B. 24px)]]></de>
+        </locale>
         <locale name="package.title" context="administration">
             <de><![CDATA[QUIQQER E-Commerce Cologne - Template]]></de>
         </locale>
@@ -10,6 +67,42 @@
             <de><![CDATA[Responsives E-Commerce-Template für QUIQQER.]]></de>
         </locale>
         <!-- global brick settings -->
+        <locale name="brick.settings.bgImage" context="administration">
+            <de><![CDATA[Baustein Hintergrundbild]]></de>
+        </locale>
+        <locale name="brick.settings.enableBgColor" context="administration">
+            <de><![CDATA[Baustein Hintergrundfarbe aktivieren]]></de>
+        </locale>
+        <locale name="brick.settings.enableSelect.disable" context="administration">
+            <de><![CDATA[Deaktivieren]]></de>
+        </locale>
+        <locale name="brick.settings.enableSelect.enable.useBrickSetting" context="administration">
+            <de><![CDATA[Aktivieren: Baustein Einstellung verwenden]]></de>
+        </locale>
+        <locale name="brick.settings.enableSelect.enable.useTemplateSetting" context="administration">
+            <de><![CDATA[Aktivieren: Template Einstellung verwenden]]></de>
+        </locale>
+        <locale name="brick.settings.bgColor" context="administration">
+            <de><![CDATA[Baustein Hintergrundfarbe]]></de>
+        </locale>
+        <locale name="brick.settings.enableTextColor" context="administration">
+            <de><![CDATA[Baustein Textfarbe aktivieren]]></de>
+        </locale>
+        <locale name="brick.settings.textColor" context="administration">
+            <de><![CDATA[Baustein Textfarbe]]></de>
+        </locale>
+        <locale name="brick.settings.separatorTop.enable" context="administration">
+            <de><![CDATA[Oberen Separator (Trennung) aktivieren]]></de>
+        </locale>
+        <locale name="brick.settings.separatorTop.image" context="administration">
+            <de><![CDATA[Oberer Separator (Trennung)]]></de>
+        </locale>
+        <locale name="brick.settings.separatorBottom.enable" context="administration">
+            <de><![CDATA[Unteren Separator (Trennung) aktivieren]]></de>
+        </locale>
+        <locale name="brick.settings.separatorBottom.image" context="administration">
+            <de><![CDATA[Unterer Separator (Trennung)]]></de>
+        </locale>
         <locale name="brick.general.fullWidth" context="administration">
             <de><![CDATA[Baustein nimmt volle Breite. Funktioniert nur in 2 Bausteinzonen: Header Suffix und Footer Prefix.]]></de>
         </locale>
@@ -17,6 +110,219 @@
             <de><![CDATA[Kein Abstand von oben und unten. Hilfreich für Bausteine, die sich auf die ganze Breite der Seite erstrecken.]]></de>
         </locale>
         <!-- areas -->
+        <locale name="area.navAction.title" context="administration">
+            <de>Navigationsaktionen</de>
+        </locale>
+        <locale name="area.navAction.description" context="administration">
+            <de>Aktionen im Kopfbereich und im mobilen Menü</de>
+        </locale>
+        <locale name="settings.general.logoTitle" context="administration">
+            <de>Logo-Hinweis beim Überfahren</de>
+        </locale>
+        <locale name="settings.nav.accountPosition" context="administration">
+            <de>Kontosymbol</de>
+        </locale>
+        <locale name="settings.nav.accountPosition.topbar" context="administration">
+            <de>Topbar</de>
+        </locale>
+        <locale name="settings.nav.accountPosition.before" context="administration">
+            <de>Vor den Navigationsaktionen</de>
+        </locale>
+        <locale name="settings.nav.accountPosition.after" context="administration">
+            <de>Nach den Navigationsaktionen</de>
+        </locale>
+        <locale name="settings.nav.accountPosition.disabled" context="administration">
+            <de>Ausgeblendet</de>
+        </locale>
+        <locale name="settings.nav.autoHide" context="administration">
+            <de>Fixierte Navigation beim Abwärtsscrollen ausblenden</de>
+        </locale>
+        <locale name="settings.currencyLangSwitch.languageDisplay" context="administration">
+            <de><![CDATA[Sprachschalter in der Topbar]]></de>
+        </locale>
+        <locale name="settings.currencyLangSwitch.languageDisplay.default" context="administration">
+            <de><![CDATA[Standard]]></de>
+        </locale>
+        <locale name="settings.currencyLangSwitch.languageDisplay.flag" context="administration">
+            <de><![CDATA[Flagge]]></de>
+        </locale>
+        <locale name="settings.currencyLangSwitch.languageDisplay.text" context="administration">
+            <de><![CDATA[Sprachkürzel]]></de>
+        </locale>
+        <locale name="settings.currencyLangSwitch.languageDisplay.flagAndText" context="administration">
+            <de><![CDATA[Flagge und Sprachkürzel]]></de>
+        </locale>
+        <locale name="settings.social.show.footer" context="administration">
+            <de><![CDATA[Social-Links im Footer]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.showTitle" context="administration">
+            <de><![CDATA[Breadcrumb-Beschriftung]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.titleText" context="administration">
+            <de><![CDATA[Beschriftungstext]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.firstItemText" context="administration">
+            <de><![CDATA[Erster Eintrag]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.fontSize" context="administration">
+            <de><![CDATA[Schriftgröße]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.separator" context="administration">
+            <de><![CDATA[Trennzeichen]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.lastItemStyle" context="administration">
+            <de><![CDATA[Letzter Eintrag]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.default" context="administration">
+            <de><![CDATA[Standard]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.enable" context="administration">
+            <de><![CDATA[Anzeigen]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.disable" context="administration">
+            <de><![CDATA[Ausblenden]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.none" context="administration">
+            <de><![CDATA[Keine]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.primary" context="administration">
+            <de><![CDATA[Primärfarbe]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.bold" context="administration">
+            <de><![CDATA[Fett]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.primary-bold" context="administration">
+            <de><![CDATA[Primärfarbe und fett]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.xs" context="administration">
+            <de><![CDATA[XS]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.s" context="administration">
+            <de><![CDATA[S]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.normal" context="administration">
+            <de><![CDATA[M]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.lg" context="administration">
+            <de><![CDATA[L]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.option.xl" context="administration">
+            <de><![CDATA[XL]]></de>
+        </locale>
+        <locale name="settings.social.nav" context="administration">
+            <de><![CDATA[Soziale Netzwerke in der Navigation]]></de>
+        </locale>
+        <locale name="settings.social.nav.legacy" context="administration">
+            <de><![CDATA[Links aus dem Topbar-Inhalt]]></de>
+        </locale>
+        <locale name="settings.social.nav.configured" context="administration">
+            <de><![CDATA[Eingetragene Links]]></de>
+        </locale>
+        <locale name="settings.social.nav.disabled" context="administration">
+            <de><![CDATA[Ausblenden]]></de>
+        </locale>
+        <locale name="settings.social.facebook" context="administration">
+            <de><![CDATA[Facebook]]></de>
+        </locale>
+        <locale name="settings.social.x" context="administration">
+            <de><![CDATA[X]]></de>
+        </locale>
+        <locale name="settings.social.instagram" context="administration">
+            <de><![CDATA[Instagram]]></de>
+        </locale>
+        <locale name="settings.social.linkedin" context="administration">
+            <de><![CDATA[LinkedIn]]></de>
+        </locale>
+        <locale name="settings.social.pinterest" context="administration">
+            <de><![CDATA[Pinterest]]></de>
+        </locale>
+        <locale name="settings.social.youtube" context="administration">
+            <de><![CDATA[YouTube]]></de>
+        </locale>
+        <locale name="settings.social.tiktok" context="administration">
+            <de><![CDATA[TikTok]]></de>
+        </locale>
+        <locale name="settings.social.whatsapp" context="administration">
+            <de><![CDATA[WhatsApp]]></de>
+        </locale>
+        <locale name="settings.social.telegram" context="administration">
+            <de><![CDATA[Telegram]]></de>
+        </locale>
+        <locale name="settings.social.github" context="administration">
+            <de><![CDATA[GitHub]]></de>
+        </locale>
+        <locale name="settings.social.gitlab" context="administration">
+            <de><![CDATA[GitLab]]></de>
+        </locale>
+        <locale name="settings.currencyLangSwitch.languagePosition" context="administration">
+            <de>Position der Sprachauswahl</de>
+        </locale>
+        <locale name="settings.currencyLangSwitch.languagePosition.topbar" context="administration">
+            <de>Topbar</de>
+        </locale>
+        <locale name="settings.currencyLangSwitch.languagePosition.footer" context="administration">
+            <de>Fußbereich</de>
+        </locale>
+        <locale name="settings.currencyLangSwitch.languagePosition.both" context="administration">
+            <de>Topbar und Fußbereich</de>
+        </locale>
+        <locale name="area.topBanner.title" context="administration">
+            <de>Oberes Banner</de>
+        </locale>
+        <locale name="area.topBanner.description" context="administration">
+            <de>Bausteine oberhalb der Topbar</de>
+        </locale>
+        <locale name="settings.overline.style" context="administration">
+            <de>Stil der Dachzeile</de>
+        </locale>
+        <locale name="settings.overline.textColor" context="administration">
+            <de>Textfarbe der Dachzeile</de>
+        </locale>
+        <locale name="settings.overline.textColor.neutral" context="administration">
+            <de>Geerbt</de>
+        </locale>
+        <locale name="settings.overline.textColor.primary" context="administration">
+            <de>Primärfarbe</de>
+        </locale>
+        <locale name="settings.overline.style.line" context="administration">
+            <de>Linie</de>
+        </locale>
+        <locale name="settings.overline.style.dot" context="administration">
+            <de>Punkt</de>
+        </locale>
+        <locale name="settings.overline.style.bar" context="administration">
+            <de>Balken</de>
+        </locale>
+        <locale name="settings.overline.style.number" context="administration">
+            <de>Nummer</de>
+        </locale>
+        <locale name="settings.overline.style.line-number" context="administration">
+            <de>Linie und Nummer</de>
+        </locale>
+        <locale name="settings.overline.style.badge" context="administration">
+            <de>Plakette</de>
+        </locale>
+        <locale name="settings.overline.style.badge-dot" context="administration">
+            <de>Plakette mit Punkt</de>
+        </locale>
+        <locale name="settings.overline.style.badge-ghost" context="administration">
+            <de>Plakette mit Rahmen</de>
+        </locale>
+        <locale name="settings.overline.style.underline" context="administration">
+            <de>Unterstrichen</de>
+        </locale>
+        <locale name="settings.overline.style.slash" context="administration">
+            <de>Schrägstrich</de>
+        </locale>
+        <locale name="settings.overline.style.hash" context="administration">
+            <de>Raute</de>
+        </locale>
+        <locale name="settings.overline.style.hash-fa" context="administration">
+            <de>Rautensymbol</de>
+        </locale>
+        <locale name="settings.overline.style.plain" context="administration">
+            <de>Nur Text</de>
+        </locale>
         <locale name="area.headerSuffix.title" context="administration">
             <de><![CDATA[Unterhalb des Kopfbereiches (Header Suffix)]]></de>
         </locale>
@@ -102,6 +408,12 @@
         <locale name="admin.layout.noSidebar.description">
             <de><![CDATA[Layout ohne Sidebars. Wird oft für alle anderen Seiten verwendet, die keine Sidebars haben, und nicht als Startseite gedacht sind.]]></de>
         </locale>
+        <locale name="admin.layout.fullWidth">
+            <de><![CDATA[Volle Breite]]></de>
+        </locale>
+        <locale name="admin.layout.fullWidth.description">
+            <de><![CDATA[Inhalt über die gesamte Breite ohne Seitenleiste.]]></de>
+        </locale>
         <locale name="admin.layout.noSidebarThin">
             <de><![CDATA[Keine Sidebar (schmal)]]></de>
         </locale>
@@ -138,10 +450,31 @@
                         0202 2454545
                     </span>
 
-                    <a href="#" class="topbar-social-link"><span class="fa fa-facebook">&nbsp;</span></a>
-                    <a href="#" class="topbar-social-link"><span class="fa-brands fa-x-twitter">&nbsp;</span></a>
+                    <a href="#" class="topbar-social-link" data-name="topbar-social-link" aria-label="Facebook"><span class="fa fa-facebook" aria-hidden="true">&nbsp;</span></a>
+                    <a href="#" class="topbar-social-link" data-name="topbar-social-link" aria-label="X"><span class="fa-brands fa-x-twitter" aria-hidden="true">&nbsp;</span></a>
+                    <a href="https://dev.quiqqer.com/quiqqer/template-cologne"
+                       class="topbar-social-link" data-name="topbar-social-link" target="_blank" rel="noopener noreferrer"
+                       aria-label="Cologne-Quellcode auf GitLab"><span class="fa-brands fa-gitlab" aria-hidden="true"></span></a>
 
 ]]></de>
+        </locale>
+        <locale name="template.mobileSocial.title">
+            <de><![CDATA[Folgen Sie uns]]></de>
+        </locale>
+        <locale name="settings.nav.style" context="administration">
+            <de><![CDATA[Navigationsstil]]></de>
+        </locale>
+        <locale name="settings.nav.style.default" context="administration">
+            <de><![CDATA[Standard]]></de>
+        </locale>
+        <locale name="settings.nav.style.bigButtons" context="administration">
+            <de><![CDATA[Große Schaltflächen]]></de>
+        </locale>
+        <locale name="settings.nav.style.pill" context="administration">
+            <de><![CDATA[Pillenform]]></de>
+        </locale>
+        <locale name="settings.nav.maxWidth" context="administration">
+            <de><![CDATA[Maximale Navigationsbreite (px, 0 = ∞)]]></de>
         </locale>
         <locale name="template.basket.removeProductFromBasket">
             <de><![CDATA[Produkt aus dem Warenkorb löschen]]></de>
@@ -215,9 +548,24 @@
         <locale name="siteSettings.independentMenuId.desc">
             <de><![CDATA[Die Option ermöglicht es, ein separates und unabhängiges Menü für eine einzelne Seite zu setzen.]]></de>
         </locale>
+        <locale name="siteSettings.independentMenuIdLoggedIn">
+            <de><![CDATA[Eigenes Menü für eingeloggte Benutzer]]></de>
+        </locale>
+        <locale name="siteSettings.independentMenuIdLoggedIn.desc">
+            <de><![CDATA[Wenn ein Benutzer eingeloggt ist, wird dieses Menü für diese Seite statt des normalen Menüs verwendet.]]></de>
+        </locale>
         <!-- template settings -->
         <locale name="settings.menu.title">
             <de><![CDATA[Template Cologne Einstellungen]]></de>
+        </locale>
+        <locale name="settings.general.colorMainContrast" context="administration">
+            <de><![CDATA[Textfarbe auf der Hauptfarbe]]></de>
+        </locale>
+        <locale name="settings.general.buttonFontColor" context="administration">
+            <de><![CDATA[Button-Textfarbe (optional)]]></de>
+        </locale>
+        <locale name="settings.general.includeDemoStyling">
+            <de><![CDATA[Demo-Design einbinden]]></de>
         </locale>
         <locale name="settings.general.title">
             <de><![CDATA[Allgemeine Einstellungen]]></de>
@@ -231,11 +579,140 @@
         <locale name="settings.general.homeLinkText">
             <de><![CDATA[Link-Text]]></de>
         </locale>
+        <locale name="settings.breadcrumb.appearance" context="administration">
+            <de><![CDATA[Darstellung]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.appearance.none" context="administration">
+            <de><![CDATA[Kein zusätzliches Styling]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.appearance.default" context="administration">
+            <de><![CDATA[Standard mit unterem Rand]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.appearance.subtleSurface" context="administration">
+            <de><![CDATA[Dezenter Hintergrund]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.appearance.pillSurface" context="administration">
+            <de><![CDATA[Pill mit Hintergrundfläche]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.appearance.pillBorder" context="administration">
+            <de><![CDATA[Pill mit Rand]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.spacing" context="administration">
+            <de><![CDATA[Abstand oben und unten]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.spacing.disabled" context="administration">
+            <de><![CDATA[Deaktiviert]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.spacing.small" context="administration">
+            <de><![CDATA[Klein]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.spacing.normal" context="administration">
+            <de><![CDATA[Normal]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.spacing.large" context="administration">
+            <de><![CDATA[Groß]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImageEnabled" context="administration">
+            <de><![CDATA[Hintergrundbild verwenden]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImage" context="administration">
+            <de><![CDATA[Hintergrundbild]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImageFit" context="administration">
+            <de><![CDATA[Bilddarstellung]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImageFit.cover" context="administration">
+            <de><![CDATA[Fläche ausfüllen (cover)]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImageFit.contain" context="administration">
+            <de><![CDATA[Vollständig einpassen (contain)]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImagePosition" context="administration">
+            <de><![CDATA[Bildposition]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImagePosition.leftTop" context="administration">
+            <de><![CDATA[Links oben]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImagePosition.centerTop" context="administration">
+            <de><![CDATA[Mitte oben]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImagePosition.rightTop" context="administration">
+            <de><![CDATA[Rechts oben]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImagePosition.leftCenter" context="administration">
+            <de><![CDATA[Links mittig]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImagePosition.centerCenter" context="administration">
+            <de><![CDATA[Mitte]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImagePosition.rightCenter" context="administration">
+            <de><![CDATA[Rechts mittig]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImagePosition.leftBottom" context="administration">
+            <de><![CDATA[Links unten]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImagePosition.centerBottom" context="administration">
+            <de><![CDATA[Mitte unten]]></de>
+        </locale>
+        <locale name="settings.footer.backgroundImagePosition.rightBottom" context="administration">
+            <de><![CDATA[Rechts unten]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.position" context="administration">
+            <de><![CDATA[Position der Breadcrumb]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.position.afterHeader" context="administration">
+            <de><![CDATA[Nach dem Kopfbereich]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.position.afterMenu" context="administration">
+            <de><![CDATA[Nach dem Menü]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.position.inheritance" context="administration">
+            <de><![CDATA[Gilt auch für Unterseiten, bis dort eine eigene Position gewählt wird.]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.visibility" context="administration">
+            <de><![CDATA[Breadcrumb anzeigen]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.visibility.hideBranch" context="administration">
+            <de><![CDATA[Auf dieser Seite und allen Unterseiten ausblenden]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.visibility.show" context="administration">
+            <de><![CDATA[Nur auf dieser Seite anzeigen]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.visibility.showBranch" context="administration">
+            <de><![CDATA[Auf dieser Seite und allen Unterseiten anzeigen]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.visibility.showDescendants" context="administration">
+            <de><![CDATA[Nur auf Unterseiten anzeigen]]></de>
+        </locale>
+        <locale name="settings.breadcrumb.inherit" context="administration">
+            <de><![CDATA[Vorgabe übernehmen]]></de>
+        </locale>
+        <locale name="settings.nav.logoDark" context="administration">
+            <de><![CDATA[Navigationslogo im Dunkelmodus]]></de>
+        </locale>
+        <locale name="settings.nav.initialTransparentLogo" context="administration">
+            <de><![CDATA[Logo bei transparenter Navigation]]></de>
+        </locale>
+        <locale name="settings.general.logoMaxWidth" context="administration">
+            <de><![CDATA[Maximale Logobreite in px (0 = automatisch)]]></de>
+        </locale>
+        <locale name="settings.general.logoWidth" context="administration">
+            <de><![CDATA[Logobreite in px (0 = automatisch)]]></de>
+        </locale>
         <locale name="settings.general.logoHeight">
             <de><![CDATA[Logo-Höhe]]></de>
         </locale>
         <locale name="settings.general.logoHeight.desc">
             <de><![CDATA[Maximale Logo-Höhe. Bitte beachte, dass das Logo nie größer als das Menü wird.]]></de>
+        </locale>
+        <locale name="settings.typography.text.fontSize" context="administration">
+            <de><![CDATA[Textgröße (px)]]></de>
+        </locale>
+        <locale name="settings.typography.text.fontWeight" context="administration">
+            <de><![CDATA[Schriftgewicht des Textes]]></de>
+        </locale>
+        <locale name="settings.typography.heading.fontWeight" context="administration">
+            <de><![CDATA[Schriftgewicht der Überschriften]]></de>
         </locale>
         <locale name="settings.typography.contentTablesScrollable.title" context="administration">
             <de><![CDATA[Tabellen in redaktionellen Inhalten horizontal scrollbar machen]]></de>
@@ -385,11 +862,80 @@
             <de><![CDATA[Zeigt im Copyright-Bereich einen Link zum Widerrufsformular an. Erfordert das installierte Paket <b>quiqqer/order-cancellation-policy</b> sowie eine vorhandene Seite vom Typ <b>Widerrufsformular</b>.]]></de>
         </locale>
         <!-- nav settings -->
+        <locale name="settings.colorFooterLink" context="administration">
+            <de><![CDATA[Links]]></de>
+        </locale>
+        <locale name="settings.colorFooterLinkHover" context="administration">
+            <de><![CDATA[Links bei Mauszeiger oder Tastaturfokus]]></de>
+        </locale>
+        <locale name="settings.nav.alignment" context="administration">
+            <de><![CDATA[Menüausrichtung]]></de>
+        </locale>
+        <locale name="settings.nav.alignment.left" context="administration">
+            <de><![CDATA[Links]]></de>
+        </locale>
+        <locale name="settings.nav.alignment.center" context="administration">
+            <de><![CDATA[Mittig]]></de>
+        </locale>
+        <locale name="settings.nav.alignment.right" context="administration">
+            <de><![CDATA[Rechts]]></de>
+        </locale>
+        <locale name="settings.nav.background" context="administration">
+            <de><![CDATA[Menühintergrund]]></de>
+        </locale>
+        <locale name="settings.nav.fixedBackground" context="administration">
+            <de><![CDATA[Hintergrund bei fixiertem Menü]]></de>
+        </locale>
+        <locale name="settings.nav.link" context="administration">
+            <de><![CDATA[Linkfarbe]]></de>
+        </locale>
+        <locale name="settings.nav.linkHover" context="administration">
+            <de><![CDATA[Linkfarbe bei Hover und Fokus]]></de>
+        </locale>
+        <locale name="settings.nav.hoverBackground" context="administration">
+            <de><![CDATA[Hintergrund bei Hover und Fokus]]></de>
+        </locale>
+        <locale name="settings.nav.initialTransparent" context="administration">
+            <de><![CDATA[Menü über dem Kopfbild bis zur Fixierung transparent anzeigen]]></de>
+        </locale>
+        <locale name="settings.nav.initialLink" context="administration">
+            <de><![CDATA[Linkfarbe über dem Kopfbild]]></de>
+        </locale>
+        <locale name="settings.nav.initialLinkHover" context="administration">
+            <de><![CDATA[Linkfarbe über dem Kopfbild bei Hover und Fokus]]></de>
+        </locale>
+        <locale name="settings.nav.initialHoverBackground" context="administration">
+            <de><![CDATA[Hintergrund über dem Kopfbild bei Hover und Fokus]]></de>
+        </locale>
         <locale name="settings.nav.title">
             <de><![CDATA[Menüeinstellungen]]></de>
         </locale>
         <locale name="settings.nav.text">
             <de><![CDATA[Diese Einstellungen betreffen die Hauptnavigation.]]></de>
+        </locale>
+        <locale name="settings.toTopBarStyle" context="administration">
+            <de><![CDATA[Stil der Leiste „Zurück zum Seitenanfang“]]></de>
+        </locale>
+        <locale name="settings.toTopBarStyle.default" context="administration">
+            <de><![CDATA[Standard (Icon + Text)]]></de>
+        </locale>
+        <locale name="settings.toTopBarStyle.outline" context="administration">
+            <de><![CDATA[Umrandeter Button]]></de>
+        </locale>
+        <locale name="settings.toTopBarStyle.outlineLight" context="administration">
+            <de><![CDATA[Umrandeter Button (hell)]]></de>
+        </locale>
+        <locale name="settings.toTopBarStyle.badge" context="administration">
+            <de><![CDATA[Icon-Kreis über Text]]></de>
+        </locale>
+        <locale name="settings.toTopBarStyle.dashed" context="administration">
+            <de><![CDATA[Gestrichelte Linien]]></de>
+        </locale>
+        <locale name="settings.toTopBarStyle.stacked" context="administration">
+            <de><![CDATA[Icon über Text]]></de>
+        </locale>
+        <locale name="siteSettings.showNavAfterScroll.desc" context="administration">
+            <de><![CDATA[Schwelle in Pixeln. Leer lassen, um die Projekteinstellung zu übernehmen. Bei 0 wird das Menü ab dem ersten Scrollpixel fixiert.]]></de>
         </locale>
         <locale name="settings.nav.showNavAfterScroll">
             <de><![CDATA[Navigation nach Scrollen anzeigen]]></de>
@@ -397,6 +943,18 @@
         <locale name="settings.nav.showNavAfterScroll.desc" html="true">
             <de><![CDATA[Standardmäßig "klebt" das Menü am oberen Browserrand, sobald das Menü beim Scrollen an den Rand stößt.
              Setzt man z. B. <strong>500</strong>, bedeutet das, dass das Menü erst dann von oben aufpoppt, wenn man mindestens 500 px nach unten scrollt.]]></de>
+        </locale>
+        <locale name="settings.nav.search">
+            <de><![CDATA[Suche in Navigation]]></de>
+        </locale>
+        <locale name="settings.nav.search.input">
+            <de><![CDATA[Eingabefeld]]></de>
+        </locale>
+        <locale name="settings.nav.search.inputAndIcon">
+            <de><![CDATA[Suchsymbol]]></de>
+        </locale>
+        <locale name="settings.nav.search.hide">
+            <de><![CDATA[Ausgeblendet]]></de>
         </locale>
         <locale name="settings.nav.setMenuPosBackOnInit">
             <de><![CDATA[Menü-Position zurücksetzen oben]]></de>
@@ -417,6 +975,18 @@
         </locale>
         <locale name="settings.independentMenu.menuId.desc">
             <de><![CDATA[Wenn ein eigenes Menü ausgewählt ist, wird dieses als Navigation angezeigt. Das Menü kann pro Sprache festgelegt werden; Sprachen ohne eigene Auswahl verwenden das Menü der Standardsprache.]]></de>
+        </locale>
+        <locale name="settings.independentMenu.menuIdLoggedIn">
+            <de><![CDATA[Menü für eingeloggte Benutzer auswählen]]></de>
+        </locale>
+        <locale name="settings.independentMenu.menuIdLoggedIn.desc">
+            <de><![CDATA[Wenn ein Benutzer eingeloggt ist, wird dieses Menü statt des normalen eigenen Menüs angezeigt. Das Menü kann pro Sprache festgelegt werden; Sprachen ohne eigene Auswahl verwenden das Menü der Standardsprache.]]></de>
+        </locale>
+        <locale name="settings.independentMenu.inheritIndependentMenu">
+            <de><![CDATA[Seitenmenüs vererben]]></de>
+        </locale>
+        <locale name="settings.independentMenu.inheritIndependentMenu.desc">
+            <de><![CDATA[Für jedes leere Menüfeld gilt die nächste Auswahl einer übergeordneten Seite. Nach der Anmeldung hat auch ein geerbtes Anmeldemenü Vorrang vor dem normalen Seitenmenü.]]></de>
         </locale>
         <locale name="settings.independentMenu.showFirstLevelIcons">
             <de><![CDATA[Icons in der ersten Ebene anzeigen]]></de>
@@ -446,6 +1016,9 @@
             <de><![CDATA[Höhe (in Pixel)]]></de>
         </locale>
         <!-- header settings: image position -->
+        <locale name="settings.header.height.mobile" context="administration">
+            <de><![CDATA[Mobile Mindesthöhe in Pixeln (leer oder 0 übernimmt die Desktop-Höhe)]]></de>
+        </locale>
         <locale name="settings.header.imagePosition.text">
             <de><![CDATA[Position des Bildes]]></de>
         </locale>
@@ -653,6 +1226,42 @@
         </locale>
         <locale name="ERP.Products.Controls.Category.ProductList.categoryLabel">
             <de><![CDATA[Kategorien]]></de>
+        </locale>
+        <locale name="editor.element.textLead">
+            <de><![CDATA[Template: Führender Text (lead)]]></de>
+        </locale>
+        <locale name="editor.element.btn.primary">
+            <de><![CDATA[Template Button: primär (brand)]]></de>
+        </locale>
+        <locale name="editor.element.btn.primary.small">
+            <de><![CDATA[Template Button: primär (brand) (klein)]]></de>
+        </locale>
+        <locale name="editor.element.btn.primary.large">
+            <de><![CDATA[Template Button: primär (brand) (groß)]]></de>
+        </locale>
+        <locale name="editor.element.btn.primary.outline">
+            <de><![CDATA[Template Button: primär mit Ring (brand)]]></de>
+        </locale>
+        <locale name="editor.element.btn.secondary">
+            <de><![CDATA[Template Button: sekundär]]></de>
+        </locale>
+        <locale name="editor.element.btn.secondary.outline">
+            <de><![CDATA[Template Button: sekundär mit Ring]]></de>
+        </locale>
+        <locale name="editor.element.btn.light">
+            <de><![CDATA[Template Button: hell]]></de>
+        </locale>
+        <locale name="editor.element.btn.dark">
+            <de><![CDATA[Template Button: dunkel]]></de>
+        </locale>
+        <locale name="editor.element.btn.dark.outline">
+            <de><![CDATA[Template Button: dunkel mit Ring]]></de>
+        </locale>
+        <locale name="editor.element.btn.white">
+            <de><![CDATA[Template Button: weiß]]></de>
+        </locale>
+        <locale name="editor.element.btn.white.outline">
+            <de><![CDATA[Template Button: weiß mit Ring]]></de>
         </locale>
     </groups>
     <groups name="quiqqer/template-cologne" datatype="js">

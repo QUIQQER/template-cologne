@@ -1,5 +1,6 @@
-<div class="cologne-header-menu-wrapper">
-    <header class="cologne-header cologne-header-menu template-columns" data-name="main-menu">
+<div class="cologne-header-menu-wrapper{if $Template->getAttribute('navInitialTransparent')} cologne-header-menu-wrapper--transparent{/if}">
+    <header class="cologne-header cologne-header-menu template-columns" data-name="main-menu"
+            data-nav-style="{$Template->getAttribute('navStyle')|escape:'html'}">
 
         {* <!-- Menu prefix: shop category menu and logo --> *}
         {fetch template="template/menu/menuPrefix.html" Logo=$Logo showCategoryMenu=$showCategoryMenu Template=$Template}
@@ -8,7 +9,9 @@
             {$Menu->create()}
         </div>
 
-        {* <!-- Menu suffix: user login --> *}
-        {fetch template="template/menu/menuSuffix.html" createBasketButton=$createBasketButton basketStyle=$basketStyle initialBasketPrice=$initialBasketPrice}
+        {fetch template="template/menu/menuSuffix.html"
+            Template=$Template Project=$Project Site=$Site BricksManager=$BricksManager
+            createBasketButton=$createBasketButton basketStyle=$basketStyle initialBasketPrice=$initialBasketPrice
+        }
     </header>
 </div>

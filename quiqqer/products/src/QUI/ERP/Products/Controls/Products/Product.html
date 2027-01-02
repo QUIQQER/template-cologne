@@ -19,7 +19,7 @@
 
         <div class="product-data-price">
             {if $Site->getProject()->getConfig('templateCologne.settings.showRetailPrice')}
-            {if $Product->hasOfferPrice()}
+            {if $Product->hasOfferPrice() && $PriceOldDisplay}
             <!-- Offer price (Angebotspreis) -->
             <div class="product-data-price-retail text-muted">
                 {$PriceOldDisplay->create()}
@@ -34,9 +34,11 @@
             </div>
             {/if}
             {/if}
+            {if $PriceDisplay}
             <div class="product-data-price-main">
                 {$PriceDisplay->create()}
             </div>
+            {/if}
         </div>
 
         {assign var=counter value=count($detailFields)}

@@ -19,6 +19,22 @@ Keep `quiqqer/template-cologne` as the template parent. A child requiring `^2` c
 
 ## 2. Review common breakpoints
 
+Run the [synthetic inheritance tests](../tests/migration/test_child_inheritance.py) from the root of the parent source checkout. Release archives may omit the `tests/` directory.
+
+```sh
+python3 -B tests/migration/test_child_inheritance.py
+php -n tests/standalone/product-tab-content.php
+node tests/javascript/product-tabs.test.cjs
+```
+
+The Python tests model file selection with small in-memory overrides and inspect the parent source. The PHP test supplies resolved product values to ProductTabs. The JavaScript tests simulate tab interactions. Check the actual URLs, rendered markup and event handlers in the isolated shop.
+
+### Stylesheets and menu
+
+Follow [styles.html](../template/head/styles.html) from the page entry point. Check the order of the stylesheet links and the URL returned by `$Template->getTemplateUrl()` for each file. With a child `buttons.css`, only that file should come from the child. Remove the override in the test branch, rebuild the bundles and verify the parent URL returns.
+
+Follow [mainMenu.html](../template/mainMenu.html) through the prefix, menu control and suffix. Check each partial independently for a child override. Preserve the category toggle and basket arguments. Test the mobile opener with categories enabled and disabled, then check the basket button in checkout.
+
 ### Header and account control
 
 Compare [topBar.html](../template/topBar.html). A copied header that calls `$User->getId()` directly can fail on anonymous requests if the object is absent. Use the same user control as the parent.
@@ -37,12 +53,15 @@ Before replacing a copied tab block, list all child field IDs, translated notice
 
 ### Theme and focus
 
+For a synthetic test, override only `bin/css/cologne.blue.css` in the child. Match the parent selector `.product-data-more button.product-data-more-tabs-tab.active` and set its color to navy. Verify that the parent `products.css` loads before the child palette and that the active button's computed color is `rgb(0, 0, 128)` with both cold and warm caches. Remove the override, rebuild the bundles and verify the original color returns.
+
 Selectors limited to `li.product-data-more-tabs-tab` miss the new button elements. Extend child rules to the button selector and check the active, inactive and focused states. Preserve legacy selectors where both versions are supported. Verify text contrast against the actual background, including translucent layers and textures. A missing texture can change the result.
 
 ### Scripts and layout
 
 - Compare [footer scripts](../template/footer/scripts.html). Keep the conditional `contentTablesScrollable` loader and load the parent initializer once. Verify the child's own scripts and payment images still resolve.
 - Review [the page wrapper](../template/page.html) together with the [left](../layout/leftSidebar.html) and [right](../layout/rightSidebar.html) sidebar layouts. The rendered page should have one main landmark and one focusable `#cologne-main` target.
+- Place distinct synthetic bricks in each sidebar. Switch layouts with a warm cache and check that only the selected area's bricks appear, once each. Test a child [brick wrapper](../template/brick.html) and remove it to verify fallback. Toggle titles and spacing, including a Children Listing with its own title.
 - Check the child event handlers against [the parent event locations](../index.html). A test that overlays only HTML and CSS cannot verify PHP listeners, custom menus or layout wrappers.
 
 ## 3. Verify and roll back
@@ -50,5 +69,5 @@ Selectors limited to `li.product-data-more-tabs-tab` miss the new button element
 1. Rebuild the generated JavaScript and CSS bundles and clear the template and project caches in the test system. Test the first request in a fresh browser session as well as a reload. Check the console for missing modules.
 2. At 390 and 1440 pixels, inspect product and category pages for horizontal overflow, broken images and failed requests. Test keyboard navigation, the filter reset, tabs and a wide content table.
 3. Add a product to the basket. Check item, price and quantity on the first guest checkout request and after reload. Repeat with the classic and one-page site settings. Stop before submitting an order. Record any package patches required by the test environment.
-4. Install the actual child on the isolated system and repeat the checks with its event handlers, assets, translations and representative data. Record failures separately from checks that could not be run.
+4. Install the actual child on the isolated system and repeat the checks with its event handlers, assets, translations and synthetic data. Switch from a variant with a local PDF and a custom field to one without the PDF and with a different field set to zero, then back. Check the inherited description, current panels, navigation arrows and exactly one `middle-2` event per render. Record failures separately from checks that could not be run.
 5. Restore the original child and parent revisions, lockfile, settings and any changed data. Rebuild the bundles and repeat the baseline checks. Keep the migration branch and test evidence until the deployment decision.

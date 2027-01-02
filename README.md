@@ -74,9 +74,15 @@ adjust the minimum dependency accordingly before publishing.
 
 Add `scrollToLink` to an anchor or button. The target can come from the link's
 fragment or from `data-qui-target`; `data-qui-offset` defines an optional pixel
-offset.
+offset. Cologne also handles ordinary same-page fragment links automatically.
+Set `data-qui-disableTemplateScroll="1"` on an individual link or
+`scrollToLink` control to skip the template click handler. This leaves native
+navigation available and does not disable scrolling to an initial URL fragment.
 
 ```html
+<a href="#contact" data-qui-disableTemplateScroll="1">Jump to contact</a>
+<a href="#contact">Scroll to contact</a>
+
 <a class="scrollToLink" href="#contact" data-qui-offset="80">
     Contact us
 </a>

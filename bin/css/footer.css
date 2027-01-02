@@ -1,0 +1,188 @@
+/** footer
+ ===================================== */
+.template-footer-wrapper {
+    margin-top: auto;
+}
+
+.template-footer {
+    --_footerBackground: var(--qui-cologne-footer-background, #f8f8f8);
+    --_footerLink: var(--qui-cologne-footer-link, var(--_q-controlConf-footer-link, var(--qui-colors-link, #2164ae)));
+    --_footerHover: var(--qui-cologne-footer-link-hover,
+        var(--_q-controlConf-footer-link-hover, var(--qui-colors-link--hover, var(--_footerLink))));
+
+    background: var(--_footerBackground);
+    border-top: 1px solid #ddd;
+    clear: both;
+    float: none;
+    margin-top: auto;
+    padding-top: var(--qui-cologne-footer-padding-top, 2em);
+}
+
+.template-footer:has(> .template-footer-background) {
+    position: relative;
+    isolation: isolate;
+}
+
+.template-footer-background {
+    --_footerImageFit: var(--qui-cologne-footer-image-fit, var(--_q-controlConf-footer-image-fit, cover));
+    --_footerImagePosition: var(--qui-cologne-footer-image-position, var(--_q-controlConf-footer-image-position, center center));
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.template-footer-background picture,
+.template-footer-background img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.template-footer-background img {
+    object-fit: var(--_footerImageFit);
+    object-position: var(--_footerImagePosition);
+}
+
+.template-footer-background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--qui-cologne-footer-image-overlay, color-mix(in srgb, var(--_footerBackground) 85%, transparent));
+}
+
+@scope (.template-footer) to ([data-qui], [role="widget"], .footer-featuredProducts-control, .footer-payments-control) {
+    a[href]:not(:where(
+        .btn, .button, .qui-button, .tpl-btn, [class^="btn-"], [class*=" btn-"], [role="button"], [data-qui]
+    )) {
+        color: var(--_footerLink);
+
+        &:is(:hover, :focus-visible) {
+            color: var(--_footerHover);
+        }
+    }
+}
+
+.toTopBar {
+    display: flex;
+    justify-content: center;
+    padding: var(--qui-cologne-toTopBar-padding, 1em);
+    text-align: center;
+    text-decoration: none;
+}
+
+.toTopBar:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+.toTopBar__inner {
+    align-items: center;
+    display: flex;
+    gap: 0.5em;
+}
+
+.toTopBar--badge .toTopBar__inner,
+.toTopBar--stacked .toTopBar__inner {
+    flex-direction: column;
+}
+
+.toTopBar--badge i {
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    line-height: 2.5em;
+    width: 2.5em;
+}
+
+.toTopBar--dashed .toTopBar__inner {
+    width: 100%;
+}
+
+.toTopBar--dashed .toTopBar__inner::before,
+.toTopBar--dashed .toTopBar__inner::after {
+    border-top: 1px dashed currentColor;
+    content: "";
+    flex: 1;
+}
+
+/* bricks */
+.template-footer-bricks-entry {
+    margin-inline: 0;
+    margin-top: var(--qui-tpl-spacing--top, var(--qui-cologne-footer-brick-margin, var(--spacing-sm, 1rem)));
+    margin-bottom: var(--qui-tpl-spacing--bottom, var(--qui-cologne-footer-brick-margin, var(--spacing-sm, 1rem)));
+}
+
+.template-footer-bricks-entry .control-header {
+    margin-bottom: 3rem;
+}
+
+.template-footer-bricks-entry .control-header h1,
+.cologne-footer-predefined .control-header h2 {
+    font-size: 1.25rem;
+    text-align: left;
+}
+
+/* copyright */
+.cologne-footer-copyright {
+    background: #fff;
+    border-top: 1px solid var(--qui-cologne-footer-copyright-border-color, #ddd);
+    font-size: 0.85rem;
+    margin-top: 2rem;
+    padding: 2rem 0;
+    text-align: center;
+}
+
+@supports (color: color-mix(in srgb, white, black)) {
+    .cologne-footer-copyright {
+        border-top-color: var(--qui-cologne-footer-copyright-border-color,
+            color-mix(in srgb, var(--_footerBackground) 90%, black 10%));
+    }
+}
+
+.cologne-footer-copyright-wrapper {
+    display: flex;
+    justify-content: center;
+    gap: 1ch;
+}
+
+.cologne-footer-copyright__defaultText p:last-child {
+    margin-bottom: 0;
+}
+
+/****************/
+/* small footer */
+/****************/
+.template-footer__small {
+    border: none;
+    padding: 0;
+}
+
+.template-footer__small .cologne-footer-copyright {
+    margin-top: 0;
+}
+
+/***************************/
+/* Footer: custom template */
+/***************************/
+.cologne-footer-predefined-container {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.cologne-footer-predefined-entry {
+    flex-grow: 1;
+    margin: 20px 0;
+    padding: 0 20px;
+    width: 260px;
+}
+
+.cologne-footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.cologne-footer-social a {
+    border-radius: var(--qui-cologne-footer-social-radius, var(--qui-radius-sm, 0.25rem));
+}

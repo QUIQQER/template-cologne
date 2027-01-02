@@ -1,3 +1,9 @@
+/* Child templates may supply only the original width and color tokens. */
+:where(:root) {
+    --_qui-cologne-order-border: var(--_qui-cologne-theme-border-width)
+        var(--_qui-cologne-theme-border-style, solid) var(--_qui-cologne-theme-border-color);
+}
+
 /** Order Process
  =================================================== */
 .quiqqer-order-ordering-timeline a {
@@ -6,6 +12,23 @@
 
 .type-quiqqer-order-types-orderingProcess .content-template {
     padding: 0;
+}
+
+:where(.type-quiqqer-order-types-orderingProcess, .type-quiqqer-order-simple-checkout-types-simpleCheckout)
+    :is(input, select, textarea):where(:not([type="submit"], [type="button"], [type="reset"])):focus-visible {
+    outline: 2px solid var(--qui-colors-focus-ring, #174f91);
+    outline-offset: 2px;
+}
+
+:where(.type-quiqqer-order-types-orderingProcess, .type-quiqqer-order-simple-checkout-types-simpleCheckout)
+    :is(.content-message-error, .q-message-error, .q-message-danger) {
+    color: var(--q-message-error-color, #a32626);
+}
+
+:where(.type-quiqqer-order-types-orderingProcess, .type-quiqqer-order-simple-checkout-types-simpleCheckout)
+    :is(.q-message-error--solid, .q-message-danger--solid) {
+    background-color: #bf352e;
+    color: #fff;
 }
 
 /* bad button design in this template... */
@@ -33,14 +56,14 @@
 
 .quiqqer-order-basket-articles th {
     background: #f8f8f8;
-    border-bottom: 1px solid #ddd;
+    border-bottom: var(--_qui-cologne-order-border);
     border-left: none;
-    border-top: 1px solid #ddd;
+    border-top: var(--_qui-cologne-order-border);
     padding: 5px 10px;
 }
 
 th.quiqqer-order-basket-articles-header-pos {
-    border-left: 1px solid #ddd;
+    border-left: var(--_qui-cologne-order-border);
     text-align: left;
     width: 60px;
 }
@@ -59,7 +82,7 @@ th.quiqqer-order-basket-articles-header-price {
 }
 
 .quiqqer-order-basket-articles-header th:last-child {
-    border-right: 1px solid #ddd;
+    border-right: var(--_qui-cologne-order-border);
     width: 50px;
 }
 
@@ -149,7 +172,7 @@ td.quiqqer-order-basket-articles-article-remove button:hover {
     --gap: 1.5rem;
     
     background: #f8f8f8;
-    border: 1px solid #ddd;
+    border: var(--_qui-cologne-order-border);
     margin-top: 20px;
     padding: 20px;
     position: relative;
@@ -160,7 +183,7 @@ td.quiqqer-order-basket-articles-article-remove button:hover {
 }
 
 .quiqqer-order-basket-end > *:not(:first-child, :only-child) {
-    border-top: var(--_qui-cologne-theme-border-width) solid var(--_qui-cologne-theme-border-color);
+    border-top: var(--_qui-cologne-order-border);
     padding-top: var(--gap);
 }
 
@@ -183,7 +206,7 @@ td.quiqqer-order-basket-articles-article-remove button:hover {
 
 .quiqqer-order-basket-total {
     background: #f8f8f8;
-    border: 1px solid #ddd;
+    border: var(--_qui-cologne-order-border);
     margin-top: 20px;
     padding: 5px 10px;
     text-align: right;
@@ -234,7 +257,7 @@ td.quiqqer-order-basket-articles-article-remove button:hover {
 }
 
 .quiqqer-order-basket-articles-article-productno {
-    color: var(--text-muted);
+    color: var(--qui-colors-text-muted, var(--text-muted));
     font-size: 12px;
 }
 
@@ -247,7 +270,7 @@ td.quiqqer-order-basket-articles-article-remove button:hover {
 
 :is(.quiqqer-order-step-basket, .quiqqer-order-step-checkout) .quiqqer-product-guarantees summary {
     background: #f8f8f8;
-    border: 1px solid #ddd;
+    border: var(--_qui-cologne-order-border);
     font-weight: 600;
     gap: 15px;
     min-height: 48px;
@@ -287,7 +310,7 @@ td.quiqqer-order-basket-articles-article-remove button:hover {
 .quiqqer-order-ordering-step .quiqqer-order-customerData-comment {
     align-self: flex-start;
     background: #f8f8f8;
-    border: 1px solid #ddd;
+    border: var(--_qui-cologne-order-border);
     padding: 1rem;
 }
 
@@ -335,7 +358,7 @@ td.quiqqer-order-basket-articles-article-remove button:hover {
     }
 
     .quiqqer-order-basket-articles {
-        border: 1px solid #ddd;
+        border: var(--_qui-cologne-order-border);
     }
 
     .quiqqer-order-basket-articles table,
@@ -464,9 +487,9 @@ td.articles-article-information {
 
 .articles-article-header th {
     background: #f8f8f8;
-    border-bottom: 1px solid #ddd;
+    border-bottom: var(--_qui-cologne-order-border);
     border-left: none;
-    border-top: 1px solid #ddd;
+    border-top: var(--_qui-cologne-order-border);
     padding: 5px 10px;
     text-align: right;
 }
@@ -476,7 +499,7 @@ th.articles-article-header-information {
 }
 
 .articles-article-header .articles-article-header-pos {
-    border-left: 1px solid #ddd;
+    border-left: var(--_qui-cologne-order-border);
     text-align: left;
     width: 60px;
 }
@@ -498,7 +521,7 @@ th.articles-article-header-information {
 }
 
 .articles-article-header .articles-article-header-price {
-    border-right: 1px solid #ddd;
+    border-right: var(--_qui-cologne-order-border);
     width: 130px;
 }
 
@@ -521,7 +544,7 @@ th.articles-article-header-information {
 
 .quiqqer-order-step-checkout-notice label {
     background: #f8f8f8;
-    border: 1px solid #ddd;
+    border: var(--_qui-cologne-order-border);
     cursor: pointer;
     display: flex;
     padding: 10px;
@@ -529,7 +552,7 @@ th.articles-article-header-information {
 
 :where(.quiqqer-order-step-checkout-article) .articles-sum {
     background: #f8f8f8;
-    border: 1px solid #ddd;
+    border: var(--_qui-cologne-order-border);
     float: right;
     margin-top: 20px;
     padding: 5px 10px;
@@ -553,7 +576,7 @@ table.articles-sum td {
 
 @media screen and (max-width: 767px) {
     table.articles-article {
-        border: 1px solid #ddd;
+        border: var(--_qui-cologne-order-border);
         margin-top: 2rem;
     }
 
@@ -583,7 +606,7 @@ table.articles-sum td {
 /*****************/
 .quiqqer-order-ordering-step .quiqqer-order-step-processing {
     background: #f8f8f8;
-    border: 1px solid #ddd;
+    border: var(--_qui-cologne-order-border);
     float: none;
     margin-left: auto;
     margin-right: auto;
@@ -612,7 +635,7 @@ table.articles-sum td {
 /**********************/
 .quiqqer-order-control-orderLikeBasket .quiqqer-order-control-order-information-orderData-table {
     background: #f8f8f8;
-    border: 1px solid #ddd;
+    border: var(--_qui-cologne-order-border);
     padding: 5px 10px;
     width: 100% !important;
 }

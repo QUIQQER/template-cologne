@@ -2,11 +2,25 @@
 {if !$Template->getAttribute('showFooter')}
     {assign var=smallFooter value='template-footer__small'}
 {/if}
+{template_event name="quiqqer::template::body::footer::before" Template=$Template}
 <section data-nosnippet="true" class="template-footer-wrapper">
     <footer class="template-footer {$smallFooter}">
+        {template_event name="quiqqer::template::body::footer::start" Template=$Template}
         {if $Template->getAttribute('showFooter')}
+            {assign var=footerImage value=$Template->getAttribute('footerBackgroundImage')}
+            {if !empty($footerImage)}
+                <div class="template-footer-background" aria-hidden="true"
+                     style="--_q-controlConf-footer-image-fit: {$Template->getAttribute('footerBackgroundFit')|escape:'html'};
+                            --_q-controlConf-footer-image-position: {$Template->getAttribute('footerBackgroundPosition')|escape:'html'}">
+                    {image src=$footerImage alt="" loading="lazy"}
+                </div>
+            {/if}
+
             {* footer brick area *}
-            {fetch template="template/footer/bricks.html" BricksManager=$BricksManager Site=$Site Template=$Template}
+            {capture assign=footerBricks}
+                {fetch template="template/footer/bricks.html" BricksManager=$BricksManager Site=$Site Template=$Template}
+            {/capture}
+            {$footerBricks}
 
             {* pre-defined footer *}
             {fetch template="template/footer/predefinedFooter.html"
@@ -18,11 +32,35 @@
                 Template=$Template
             }
 
+            {assign var=footerLinks value=$Template->getAttribute('footerSocialLinks')}
+            {if $footerLinks}
+                {assign var=footerLinks value=QUI\TemplateCologne\Utils::filterFooterSocialLinks($footerLinks, $footerBricks)}
+            {/if}
+            {if $footerLinks}
+                <div class="cologne-grid-container cologne-footer-social">
+                    {fetch template="template/socialLinks.html" links=$footerLinks navigation=false}
+                </div>
+            {/if}
+
             {* footer copyright *}
             {fetch template="template/footer/copyright.html" Template=$Template}
+
+            {if $Template->getAttribute('showToTopBar')}
+                {assign var=barStyle value=$Template->getAttribute('toTopBarStyle')|default:'default'}
+                <a href="#top" data-name="toTopBar" class="toTopBar toTopBar--{$barStyle|escape:'html'}">
+                    {locale group="quiqqer/template-cologne" var="template.button.toTop" assign=barLabel}
+                    <span class="toTopBar__inner{if $barStyle == 'outline'} btn btn-primary-outline{elseif $barStyle == 'outline-light'} btn btn-light-outline{/if}">
+                        <i class="fa {if $barStyle == 'stacked' || $barStyle == 'badge'}fa-chevron-up{else}fa-arrow-up{/if}"
+                           aria-hidden="true"></i>
+                        {$barLabel|escape:'html'}
+                    </span>
+                </a>
+            {/if}
         {/if}
+        {template_event name="quiqqer::template::body::footer::end" Template=$Template}
     </footer>
 </section>
+{template_event name="quiqqer::template::body::footer::after" Template=$Template}
 
 {* to top icon *}
 {fetch template="template/footer/toTop.html" Template=$Template}

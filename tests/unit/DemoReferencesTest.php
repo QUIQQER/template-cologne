@@ -17,6 +17,22 @@ final class DemoReferencesTest extends TestCase
         self::assertTrue($xpath->evaluate('boolean(/data/project)'));
         self::assertSame([], $this->problems($xpath));
 
+        $home = '/data/project/sites/site[@identifier="home"]';
+        $category = $home . '/children/site[@identifier="products"]/attributes';
+        self::assertSame('${media:categoryMain}', $xpath->evaluate(
+            'string(' . $category . '/attribute[@name="image_emotion"])'
+        ));
+
+        foreach ([
+            'brick.startpageHeader' => 'products',
+            'brick.footer.logoAndSocial' => 'home'
+        ] as $identifier => $target) {
+            $brick = 'brick[@identifier="' . $identifier . '"]';
+            self::assertCount(1, $xpath->query($home . '/bricks/area/' . $brick));
+            $content = $xpath->evaluate('string(/data/bricks/' . $brick . '/attributes/attribute[@name="content"])');
+            self::assertStringContainsString('href="${siteurl:' . $target . '}"', $content);
+        }
+
         // The demo importer replaces boolean settings with an empty string.
         $footer = $xpath->query('//site[@identifier="home"]/bricks/area[@type="footer"]/brick');
         self::assertCount(4, $footer);

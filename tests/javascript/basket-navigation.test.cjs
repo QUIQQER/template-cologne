@@ -15,62 +15,165 @@ function fixture(overrides = {}) {
         Locale: {get: (group, key) => key}
     };
     vm.runInNewContext(source, {
+        URL,
+        document: {baseURI: 'https://shop.example/de/'},
         setTimeout, clearTimeout, ...overrides,
         define: (name, names, factory) => { navigation = factory(...names.map(name => dependencies[name])); }
     });
     return {navigation, requests, messages};
 }
 
-function buttonFixture(button, globals = {}) {
+function buttonFixture(button, globals = {}, delayImport = false) {
     const navigationModule = 'package/quiqqer/template-cologne/bin/javascript/BasketNavigation';
+    const basketModule = 'package/quiqqer/order/bin/frontend/controls/basket/Button';
+    const removalEvents = [];
+    let legacyContainer = {
+        className: 'cologne-header-control-basket',
+        contains(node) { return this.button === node; }
+    };
+    const menuWrapper = {
+        style: {height: '85vh'},
+        setStyle(name, value) { this.style[name] = value; },
+        contains(node) { return node.parent === this; }
+    };
+    let header;
+    const destroyed = [];
+    const events = {};
+    let instance;
+    let observer;
+    const injections = [];
+    let pendingImport;
     const loads = [];
     const deferred = [];
     let options;
     let definition;
     const dependencies = {
+        'package/quiqqer/template-cologne/bin/javascript/MiniBasketRemoval': {
+            open: basket => removalEvents.push(['open', basket]),
+            close: basket => removalEvents.push(['close', basket])
+        },
+        Locale: {get: () => 'Basket'},
         'qui/QUI': {setAttribute() {}, getWindowSize: () => ({x: 1024})},
         'qui/utils/System': {iOSversion: () => false},
-        'package/quiqqer/order/bin/frontend/controls/basket/Button': function(attributes) {
+        [basketModule]: function(attributes) {
             options = attributes;
-            this.inject = () => {};
+            this.mayBeDisplayed = () => true;
+            this.inject = target => {
+                injections.push(target);
+                target.button = this;
+            };
+            this.getElm = () => this;
+            this.destroy = () => destroyed.push(this);
         }
     };
+    function load(names, factory) {
+        loads.push(...names);
+        const run = () => factory(...names.map(name => dependencies[name] ?? {}));
+        if (delayImport && names.includes(basketModule)) {
+            pendingImport = run;
+            return;
+        }
+        return run();
+    }
     const context = {
         ...globals,
         MENU_BREAK_POINT: 768,
+        whenQuiLoaded: () => ({then: callback => callback()}),
         window: {
-            addEvent: (name, callback) => callback(),
             matchMedia: () => ({matches: false}),
             location: {hash: ''}
         },
         document: {
-            body: {hasClass: () => false},
+            documentElement: {},
+            body: {classList: {contains: () => false}},
             getElements: () => null,
-            getElement: selector => selector === '.cologne-header-control-basket' ? {} : null,
-            querySelector: () => null,
+            querySelector(selector) {
+                if (selector === '[data-name="main-menu"]') return header;
+                return selector === '.cologne-header-control-basket' ? legacyContainer : null;
+            },
             addEventListener() {}
         },
         Class: function(attributes) { return attributes; },
-        define: (name, names, factory) => {
-            loads.push(...names);
-            definition = factory(...names.map(name => dependencies[name] ?? {}));
+        MutationObserver: function(callback) {
+            observer = callback;
+            this.observe = () => {};
+            this.disconnect = () => {};
         },
+        Element: function() {
+            this.remove = () => { this.parent = null; };
+            this.inject = parent => { this.parent = parent; };
+            this.getSize = () => ({y: 50});
+            this.addEventListener = () => {};
+        },
+        define: (name, names, factory) => load(names, (...args) => {
+            definition = factory(...args);
+        }),
         require: (names, resolve, reject) => {
-            loads.push(...names);
             if (names.includes(navigationModule)) {
+                loads.push(...names);
                 deferred.push({resolve, reject});
                 return;
             }
-            resolve(...names.map(name => dependencies[name]));
+            load(names, resolve);
         }
     };
     const filename = button === 'header' ? 'init.js' : 'controls/Menu/Categories.js';
-    vm.runInNewContext(readFileSync(path.join(__dirname, '../../bin/javascript', filename), 'utf8'), context);
-    if (button === 'categories') definition.createBasketButton();
-    return {options, loads, deferred, navigationModule};
+    const script = readFileSync(path.join(__dirname, '../../bin/javascript', filename), 'utf8');
+    vm.createContext(context);
+    const initialize = () => vm.runInContext(script, context);
+    initialize();
+    if (button === 'categories' && !delayImport) definition.createBasketButton();
+    return {
+        loads, deferred, navigationModule, legacyContainer, menuWrapper, injections, removalEvents, destroyed,
+        refresh() {
+            if (button === 'header') observer();
+            else events.beforeopen();
+        },
+        reimport() {
+            instance.$onImport();
+        },
+        setHeader(value) {
+            header = value;
+        },
+        replaceContainer() {
+            legacyContainer = {...legacyContainer, button: null};
+            return legacyContainer;
+        },
+        get basketLoads() { return loads.filter(name => name === basketModule).length; },
+        get options() { return options; },
+        finishImport() {
+            delayImport = false;
+            pendingImport();
+        },
+        reopen() {
+            if (button === 'header') {
+                initialize();
+                return;
+            }
+            const node = {
+                getParent: () => menuWrapper,
+                getElement: () => null,
+                getElements: () => []
+            };
+            instance = Object.assign({}, definition, {
+                parent() {}, getElm: () => node, getAttribute: () => true,
+                Slideout: {on: (name, callback) => { events[name] = callback; }}
+            });
+            instance.$onImport();
+            events.beforeopen();
+        }
+    };
 }
 
 for (const button of ['header', 'categories']) {
+    test(button + ' connects the popup lifecycle to the shared removal guard', () => {
+        const f = buttonFixture(button);
+        const basket = {};
+        f.options.events.onShowBasketEnd(basket);
+        f.options.events.onDestroy.call(basket);
+        assert.deepEqual(f.removalEvents, [['open', basket], ['close', basket]]);
+    });
+
     test(`${button} initializes default actions without loading navigation`, () => {
         const f = buttonFixture(button);
         assert.equal(f.options.action, 'openSmallBasket');
@@ -113,6 +216,65 @@ for (const button of ['header', 'categories']) {
         assert.equal(await retry, '/cart');
     });
 }
+
+test('invalid basket destinations show one message per shared request and allow retry', async () => {
+    const f = fixture();
+    for (const value of [
+        '',
+        '   ',
+        '\u200b',
+        ' #checkout',
+        '/cart\n',
+        '/\\shop.example/cart',
+        'javascript:alert(1)',
+        'data:text/html,test',
+        'ftp://shop.example/cart',
+        'https:/cart',
+        'https:///cart',
+        'https://[broken/cart',
+        '//shop.example:99999/cart',
+        '//shop.example:0/cart',
+        '//shop.example@other.example/cart',
+        'https://https://shop.example/cart',
+        '//https//shop.example/cart',
+        '//shop.example:/cart',
+        '//shop.example:000080/cart',
+        '//.example/cart',
+        '//../cart',
+        '//-shop.example/cart',
+        '//shop_example/cart',
+        '//' + 'a'.repeat(64) + '.example/cart',
+        'https://127.1/cart',
+        'https://shop.example/cart with spaces',
+        '//shop..example/cart'
+    ]) {
+        const first = f.navigation.getNavigationUrl(false);
+        const second = f.navigation.getNavigationUrl(false);
+        f.requests.at(-1).resolve(value);
+        assert.deepEqual(await Promise.all([first, second]), [null, null], JSON.stringify(value));
+        assert.deepEqual(f.messages.splice(0), ['basket.navigation.unavailable']);
+    }
+});
+
+test('basket navigation preserves project paths and language domains after trimming', async () => {
+    const f = fixture();
+    for (const value of [
+        'fr/commande#adresse',
+        '/de/köln/kasse?schritt=2#zahlung',
+        'de/kasse?weiter=https://shop.example/de/',
+        '//köln.example/fr/commande',
+        'https://shop.example.fr/panier',
+        'http://127.0.0.1:8080/cart',
+        'https://[2001:db8::1]:8443/cart',
+        '../de/Warenkorb%20ansehen',
+        'http://localhost:8080/cart'
+    ]) {
+        const result = f.navigation.getNavigationUrl(true);
+        f.requests.at(-1).resolve(' ' + value + ' ');
+        assert.equal(await result, value);
+    }
+    assert.deepEqual(f.messages, []);
+});
 
 test('parallel clicks share a request and return the resolved destination', async () => {
     const f = fixture();
@@ -175,7 +337,109 @@ const orderTypes = [
     'quiqqer/order-simple-checkout:types/simpleCheckout'
 ];
 
+test('a pending import ignores an unrelated basket after the header disappears', () => {
+    const f = buttonFixture('header', {}, true);
+    const basket = {contains(node) { return node === this.button; }};
+    const header = {querySelector: selector => selector === '[data-name="basket"]' ? basket : null};
+    f.setHeader(header);
+    f.refresh();
+    f.setHeader(null);
+    f.finishImport();
+    assert.equal(f.injections.length, 0);
+    f.setHeader(header);
+    f.refresh();
+    assert.deepEqual(f.injections, [basket]);
+});
+
+test('a reused category menu replaces a detached basket and restores its height on checkout', () => {
+    const site = {type: 'quiqqer/products:types/product'};
+    const f = buttonFixture('categories', {QUIQQER_SITE: site});
+    f.reopen();
+    const first = f.injections[0];
+    first.remove();
+    f.reimport();
+    f.refresh();
+    f.refresh();
+    assert.equal(f.injections.length, 2);
+    assert.deepEqual(f.destroyed, [first.button]);
+    assert.equal(f.injections[1].parent, f.menuWrapper);
+    site.type = orderTypes[0];
+    f.reimport();
+    assert.equal(f.menuWrapper.style.height, '85vh');
+    assert.equal(f.destroyed.length, 2);
+});
+
+test('a late header and a replacement container each receive one basket', () => {
+    const site = {type: orderTypes[0]};
+    const f = buttonFixture('header', {QUIQQER_SITE: site});
+    assert.equal(f.basketLoads, 0);
+    site.type = 'quiqqer/products:types/product';
+    f.refresh();
+    const replacement = f.replaceContainer();
+    f.refresh();
+    f.refresh();
+    assert.deepEqual(f.injections, [f.legacyContainer, replacement]);
+    assert.deepEqual(f.destroyed, [f.legacyContainer.button]);
+    site.type = orderTypes[2];
+    f.reopen();
+    assert.equal(f.destroyed.length, 2);
+    assert.equal(f.injections.length, 2);
+});
+
+for (const button of ['header', 'categories']) {
+    test(`${button} releases the active basket on checkout and restores it once on return`, () => {
+        const product = 'quiqqer/products:types/product';
+        const site = {type: product};
+        const f = buttonFixture(button, {QUIQQER_SITE: site}, true);
+        f.finishImport();
+        if (button === 'categories') f.reopen();
+        for (const type of orderTypes) {
+            const active = f.injections.at(-1);
+            site.type = type;
+            f.refresh();
+            f.refresh();
+            assert.equal(f.destroyed.at(-1), active.button);
+            if (button === 'categories') assert.equal(active.parent, null);
+            site.type = product;
+            f.refresh();
+            f.refresh();
+            assert.equal(f.injections.length, f.destroyed.length + 1);
+        }
+        if (button === 'categories') f.reimport();
+        f.refresh();
+        assert.equal(f.injections.length, 4);
+    });
+}
+
 for (const type of orderTypes) {
+    for (const button of ['header', 'categories']) {
+        test(`${button} skips basket after switching to ${type} during import and on cached reuse`, () => {
+            const site = {type: 'quiqqer/products:types/product'};
+            const f = buttonFixture(button, {QUIQQER_SITE: site}, true);
+            assert.equal(f.options, undefined);
+            site.type = type;
+            f.finishImport();
+            if (button === 'categories') f.reopen();
+            assert.equal(f.options, undefined);
+            assert.deepEqual(f.injections, []);
+
+            f.reopen();
+            assert.equal(f.basketLoads, 1);
+            assert.equal(f.options, undefined);
+            assert.deepEqual(f.injections, []);
+
+            // The same cached control must still work when returning to the product.
+            site.type = 'quiqqer/products:types/product';
+            f.reopen();
+            assert.equal(f.injections.length, 1);
+            if (button === 'header') {
+                assert.equal(f.injections[0], f.legacyContainer);
+            } else {
+                assert.equal(f.injections[0].parent, f.menuWrapper);
+            }
+        });
+    }
+
     test('legacy header skips the basket on ' + type, () => {
         assert.equal(buttonFixture('header', {QUIQQER_SITE: {type}}).options, undefined);
     });
@@ -211,7 +475,7 @@ for (const target of ['button', 'icon', 'container']) {
             },
             define: (name, names, factory) => { definition = factory(...names.map(name => dependencies[name] ?? {})); }
         });
-        const node = {getParent: () => ({setStyle() {}}), getElement: () => null, getElements: () => []};
+        const node = {getParent: () => ({style: {}, setStyle() {}}), getElement: () => null, getElements: () => []};
         const instance = Object.assign({}, definition, {
             parent() {}, getElm: () => node, getAttribute: () => true,
             Slideout: {on: (name, callback) => { slideoutEvents[name] = callback; }},

@@ -1,4 +1,21 @@
 body {
-    background: #fff;
+    display: block !important;
     padding: 10px;
+}
+
+@scope (.default-content) to ([data-brickid], .quiqqer-brick-footer, [data-qui]) {
+    table:where(:not(
+        table table,
+        .template-table-scroll table,
+        .no-table-scroll,
+        [data-qui-disable-table-scroll="1"],
+        [class*="quiqqer-order-"],
+        .articles-article,
+        .articles-sum,
+        .product-data-more-details-table
+    )) {
+        display: block;
+        width: fit-content;
+        overflow-x: auto;
+    }
 }

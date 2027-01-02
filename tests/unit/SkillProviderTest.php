@@ -10,6 +10,27 @@ use QUI\TemplateCologne\MCP\SkillProvider;
 
 final class SkillProviderTest extends TestCase
 {
+    public function testLandingPageProtectsDraftIndexingAndRequiresVisualReview(): void
+    {
+        $skill = file_get_contents(
+            dirname(__DIR__, 2) . '/skills/content/quiqqer_template_cologne_create_landingpage.md'
+        );
+        self::assertIsString($skill);
+        foreach ([
+            'Do not set `noindex,nofollow` merely because a page is a draft.',
+            'Preserve existing publishing and indexing decisions.',
+            'Preview desktop and mobile layouts',
+            'Compare both with the agreed reference page or',
+            'recipe as the baseline',
+            'image cropping, text contrast',
+            'previews again after corrections and repeat the comparison',
+            'name each unavailable preview',
+            'incomplete until both views have been inspected'
+        ] as $requirement) {
+            self::assertStringContainsString($requirement, $skill);
+        }
+    }
+
     public function testCologneRegistersItsFourSkills(): void
     {
         $root = dirname(__DIR__, 2);

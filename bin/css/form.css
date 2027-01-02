@@ -1,28 +1,50 @@
+div.qui-select {
+    display: flex;
+}
+
 select,
 input,
 input[type="text"],
 input[type="email"],
 input[type="number"],
 input[type="tel"],
-textarea {
-    background: #fff;
-    border: 1px solid #c9c8c5;
-    border-radius: 0.25rem;
+textarea,
+div.qui-select {
+    background: var(--_input-background, var(--qui-input-backgroundColor, #fff));
+    border: var(--qui-input-borderWidth, 1px) var(--qui-input-borderStyle, solid)
+        var(--qui-input-borderColor, #c9c8c5);
+    border-radius: var(--qui-input-borderRadius, 0.25rem);
     font-family: 'Maven Pro', Verdana, sans-serif;
     line-height: 40px;
     outline: none;
     padding: 0 10px;
+
+    &:where(.qui-select) {
+        padding: 0;
+    }
+}
+
+input[type="submit"],
+textarea {
+    -moz-appearance: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+select,
+div.qui-select {
+    box-sizing: border-box;
+    height: 40px;
+    line-height: calc(40px - 2 * var(--qui-input-borderWidth, 1px));
 }
 
 select {
     -moz-appearance: none;
     -webkit-appearance: none;
-    background-color: #fff;
-    background-image: url("../images/arrow-select.svg");
+    background-image: url("/packages/quiqqer/template-cologne/bin/images/arrow-select.svg");
     background-position: calc(100% - 10px) center;
     background-repeat: no-repeat;
     background-size: 8px;
-    height: 40px;
     padding-bottom: 0;
     padding-right: 28px;
     padding-top: 0;
@@ -31,7 +53,6 @@ select {
     -o-transition: all 0.2s ease;
     -webkit-transition: all 0.2s ease;
     transition: all 0.2s ease;
-    color: inherit;
 }
 
 textarea {
@@ -40,21 +61,41 @@ textarea {
     padding-top: 10px;
 }
 
-input[type="text"]:hover,
-input[type="text"]:focus,
-input[type="email"]:hover,
-input[type="email"]:focus,
-input[type="number"]:hover,
-input[type="number"]:focus,
-input[type="tel"]:hover,
-input[type="tel"]:focus,
-input[type="password"]:hover,
-input[type="password"]:focus,
-select:hover,
-select:focus,
-textarea:hover,
-textarea:focus {
-    border-color: #a9a8a5;
+:is(input:where(:not([type])), input[type="text"], input[type="email"], input[type="number"],
+    input[type="tel"], input[type="password"], input[type="search"], textarea, select, div.qui-select) {
+    --_input-background: var(--qui-input-backgroundColor, #fff);
+    color: var(--qui-input-color, inherit);
+
+    /* Keep the login form's autofill shadow. */
+    :where(&) {
+        box-shadow: var(--qui-shadow-input, none);
+    }
+
+    &:where(:enabled, .qui-select):where(:not(.qui-select-disable, [disabled], [aria-disabled="true" i],
+        :has(> select:disabled))) {
+        &:hover {
+            --_input-background: var(--qui-input-backgroundColor--hover, var(--qui-input-backgroundColor, #fff));
+            color: var(--qui-input-color--hover, var(--qui-input-color, inherit));
+            border-color: var(--qui-input-borderColor--hover, #a9a8a5);
+        }
+
+        &:focus-within {
+            --_input-background: var(--qui-input-backgroundColor--focus, var(--qui-input-backgroundColor, #fff));
+            color: var(--qui-input-color--focus, var(--qui-input-color, inherit));
+            border-color: var(--qui-input-borderColor--focus, #a9a8a5);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--qui-colors-focus-ring, #174f91);
+        outline-offset: 2px;
+    }
+}
+
+/* Select.js resets the wrapper outline inline. */
+div.qui-select:is(:focus-visible, :has(> select:focus-visible)) {
+    outline: 2px solid var(--qui-colors-focus-ring, #174f91) !important;
+    outline-offset: 2px;
 }
 
 /* disabled */
@@ -101,46 +142,48 @@ input[type="search"] {
     margin-top: 1rem;
 }
 
+::placeholder {
+    color: var(--qui-input-placeholder-color, #99a6b5);
+}
+
 ::-webkit-input-placeholder { /* Chrome/Opera/Safari */
-    color: #99a6b5;
+    color: var(--qui-input-placeholder-color, #99a6b5);
 }
 
 ::-moz-placeholder { /* Firefox 19+ */
-    color: #99a6b5;
+    color: var(--qui-input-placeholder-color, #99a6b5);
 }
 
 :-ms-input-placeholder { /* IE 10+ */
-    color: #99a6b5;
+    color: var(--qui-input-placeholder-color, #99a6b5);
 }
 
 :-moz-placeholder { /* Firefox 18- */
-    color: #99a6b5;
+    color: var(--qui-input-placeholder-color, #99a6b5);
 }
 
 ::-moz-placeholder {
     opacity: 1;
 }
 
-/* height of qui select */
-div.qui-select {
-    height: 40px;
-    line-height: 40px;
-    display: flex;
-}
-
 div.qui-select .icon {
-    height: inherit;
+    height: 100%;
 }
 
 div.qui-select .text {
-    height: inherit;
+    height: 100%;
     line-height: inherit;
     width: calc(100% - 28px);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 div.qui-select .drop-icon {
-    height: inherit;
+    height: 100%;
     width: 28px;
+    flex-shrink: 0;
 }
 
 /*******************/
@@ -163,7 +206,7 @@ legend {
 }
 
 .form-text {
-    color: var(--text-muted);
+    color: var(--qui-colors-text-muted, var(--text-muted));
     font-size: var(--font-size-sm, 0.875rem);
     margin-top: var(--qui-spacing-xs, 0.5rem);
 }
@@ -383,5 +426,8 @@ fieldset {
 
 .qui-form input[type="submit"] {
     margin: 1rem 0 0 0;
+}
+
+.qui-form input[type="submit"]:where(:not(.btn-full)) {
     width: auto;
 }

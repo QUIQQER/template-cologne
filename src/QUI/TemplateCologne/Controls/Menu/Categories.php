@@ -71,16 +71,17 @@ class Categories extends QUI\Control
             return '';
         }
 
-        $cache = EventHandler::menuCacheName() . '/megaMenu/';
-        $cachePah = '';
+        $cache = self::cachePath($Project) . '/';
+        $cachePath = '';
 
         if (method_exists($this->getSite(), 'getCachePath')) {
-            $cachePah = $this->getSite()->getCachePath();
+            $cachePath = $this->getSite()->getCachePath();
         }
 
-        $cache .= md5(
-            $cachePah . serialize($this->getAttributes())
-        );
+        // Project and site are already represented by their stable cache paths.
+        $attributes = $this->getAttributes();
+        unset($attributes['Project'], $attributes['Site']);
+        $cache .= md5($cachePath . serialize($attributes));
 
         try {
             return QUI\Cache\Manager::get($cache);
@@ -107,6 +108,12 @@ class Categories extends QUI\Control
         QUI\Cache\Manager::set($cache, $result);
 
         return $result;
+    }
+
+    public static function cachePath(QUI\Projects\Project $Project): string
+    {
+        return EventHandler::menuCacheName() . '/megaMenu/cologne/'
+            . md5($Project->getName() . '/' . $Project->getLang());
     }
 
     /**

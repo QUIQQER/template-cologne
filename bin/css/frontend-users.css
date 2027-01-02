@@ -1,3 +1,9 @@
+/* Child templates may supply only the original width and color tokens. */
+:where(:root) {
+    --_qui-cologne-frontend-users-border: var(--_qui-cologne-theme-border-width)
+        var(--_qui-cologne-theme-border-style, solid) var(--_qui-cologne-theme-border-color);
+}
+
 .templateCologne-frontendUsers-profile-container-login {
     margin-bottom: 2rem;
     margin-top: 2rem;
@@ -11,7 +17,7 @@
 /* simple user info */
 /********************/
 .quiqqer-fupc-userinfo {
-    border: var(--_qui-cologne-theme-border-width) solid var(--_qui-cologne-theme-border-color);
+    border: var(--_qui-cologne-frontend-users-border);
     border-radius: 5px;
     margin-bottom: 1em;
     background: #fff;
@@ -44,9 +50,9 @@
 }
 
 .quiqqer-fupc-category-items-item {
-    border-top: var(--_qui-cologne-theme-border-width) solid var(--_qui-cologne-theme-border-color);
-    border-left: var(--_qui-cologne-theme-border-width) solid var(--_qui-cologne-theme-border-color);
-    border-right: var(--_qui-cologne-theme-border-width) solid var(--_qui-cologne-theme-border-color);
+    border-top: var(--_qui-cologne-frontend-users-border);
+    border-left: var(--_qui-cologne-frontend-users-border);
+    border-right: var(--_qui-cologne-frontend-users-border);
     clear: both;
     overflow: hidden;
     padding: 5px 0;
@@ -56,7 +62,7 @@
 }
 
 .quiqqer-fupc-category-items-item:last-child {
-    border-bottom: var(--_qui-cologne-theme-border-width) solid var(--_qui-cologne-theme-border-color);
+    border-bottom: var(--_qui-cologne-frontend-users-border);
     border-bottom-left-radius: 5px;
     border-bottom-right-radius: 5px;
 }
@@ -115,7 +121,7 @@
 :where(.loginAndRegister) .quiqqer-fu-login-container {
     background: #f8f8f8;
     padding: 1.5rem 2rem;
-    border: var(--_qui-cologne-theme-border-width) solid var(--_qui-cologne-theme-border-color);
+    border: var(--_qui-cologne-frontend-users-border);
     max-width: 400px;
     position: relative;
     width: 100%;

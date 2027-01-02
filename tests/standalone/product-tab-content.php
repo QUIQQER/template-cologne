@@ -76,3 +76,45 @@ checkTabs('visible entities', '<p>&#161;</p>', '<p>&#xA1;</p>', $both);
 checkTabs('escaped text', '<p>&lt;br&gt;</p>', '<p>&amp;#160;</p>', $both);
 checkTabs('media', '<p>&#160;<img src="image.png"></p>', '<video src="clip.mp4"></video>', $both);
 checkTabs('controls', '<div data-qui="test"></div>', '<p data-qui="test">&#xA0;</p>', $both);
+
+$description = 'Inherited description';
+$first = [
+    'Product' => new Product($description),
+    'Files' => new class {
+        public function create(): string
+        {
+            return '<a href="guide.pdf">Guide</a>';
+        }
+    },
+    'detailFields' => [
+        new Field(7, ['de' => 'Blue'])
+    ]
+];
+$second = [
+    'Product' => new Product($description),
+    'Files' => null,
+    'detailFields' => [
+        new Field(8, ['de' => 0])
+    ]
+];
+
+Shop::$engine = new Engine();
+foreach ([$first, $second, $first] as $step => $variant) {
+    $control = new ProductTabs($variant, true);
+    $control->getBody();
+    $engine = Shop::$engine;
+    $expected = $step === 1 ? ['Description', 'F8'] : ['Description', 'Files', 'F7'];
+    $fieldKey = $step === 1 ? 'F8' : 'F7';
+
+    if (
+        array_keys($engine->tabs) !== $expected
+        || $engine->content !== $description
+        || $engine->files !== $variant['Files']
+        || $engine->tabs[$fieldKey]['Field'] !== $variant['detailFields'][0]
+        || ($step === 1 && !$engine->tabs['F8']['localizedZero'])
+    ) {
+        throw new RuntimeException("Unexpected variant content at step $step");
+    }
+}
+
+echo "ok variant switch and return\n";

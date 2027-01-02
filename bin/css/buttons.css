@@ -16,7 +16,7 @@ a.qui-button,
     -moz-user-select: none;
     -ms-user-select: none;
     user-select: none;
-    border: 1px solid transparent;
+    border: var(--qui-btn-borderWidth, 1px) solid transparent;
     padding: .375rem .75rem;
     font-size: 1rem;
     line-height: 1.5;
@@ -27,7 +27,7 @@ a.qui-button,
     font-family: 'Maven Pro', Verdana, sans-serif;
     -webkit-box-shadow: none; /* qui-button reset */
     -moz-box-shadow: none; /* qui-button reset */
-    box-shadow: none; /* qui-button reset */
+    box-shadow: var(--qui-shadow-btn, none);
     float: none; /* qui-button reset */
 }
 
@@ -43,10 +43,14 @@ a.qui-button,
     }
 }
 
+.btn-full {
+    width: 100%;
+}
+
 /* Unqualified button links keep Cologne's link colors and transparent surface.
    The variant palettes below take precedence. */
 :where(a.btn, a.button) {
-    --_btn-color: var(--qui-colors-link, #3986dd);
+    --_btn-color: var(--_cologne-link, var(--qui-colors-link, #3986dd));
     --_btn-bg: transparent;
     --_btn-border: transparent;
     --_btn-hover-color: var(--_btn-normal-color);
@@ -58,7 +62,7 @@ a.qui-button,
 }
 
 :where(a.button:not(.btn)) {
-    --_btn-hover-color: var(--qui-btn-color, var(--qui-colors-link--hover, var(--_btn-color)));
+    --_btn-hover-color: var(--qui-btn-color, var(--_cologne-link-hover, var(--qui-colors-link--hover, var(--_btn-color))));
 }
 
 /* Resolve the palette on the button so a child can theme just one section.
@@ -174,7 +178,8 @@ a.qui-button,
     --_btn-bg: var(--qui-btn-warning-bg, var(--qui-colors-warning, #ffd147));
     --_btn-color: var(--qui-btn-warning-color, var(--qui-colors-warning-contrast, #333));
     --_btn-hover-bg: var(--qui-btn-warning-bg--hover, #efc137);
-    --_btn-hover-color: var(--qui-btn-warning-color--hover, var(--qui-btn-warning-color, #393f46));
+    --_btn-hover-color: var(--qui-btn-warning-color--hover,
+        var(--qui-btn-warning-color, var(--qui-colors-warning-contrast, #393f46)));
     --_btn-border: var(--qui-btn-warning-borderColor, var(--_btn-bg));
     --_btn-hover-border: var(--qui-btn-warning-borderColor--hover, var(--_btn-hover-bg));
     --_btn-disabled-color: var(--qui-btn-warning-color--disabled, var(--_btn-normal-color));
@@ -320,7 +325,8 @@ a.qui-button,
 .btn-link-body {
     --_btn-color: var(--qui-btn-link-body-color, currentColor);
     --_btn-hover-color: var(--qui-btn-link-body-color--hover, color-mix(in srgb, currentColor, white 10%));
-    --_btn-hover-bg: var(--qui-btn-link-body-bg--hover, transparent);
+    --_btn-hover-bg: var(--qui-btn-link-body-bg--hover,
+        var(--theme--qui-btn-link-body-bg--hover, color-mix(in srgb, currentColor 10%, transparent)));
     --_btn-disabled-color: var(--qui-btn-link-body-color--disabled, var(--_btn-normal-color));
 }
 
@@ -455,6 +461,7 @@ input[type="reset"],
 }
 
 button:focus-visible,
+a.toTop:focus-visible,
 .quiqqer-account-menu .quiqqer-account__login:focus-visible,
 a.qui-button:focus-visible,
 :where(a).button:focus-visible,
@@ -501,13 +508,17 @@ input[type="reset"].btn-large,
 /**
  * Button sizes
  */
-.btn-sm {
+.btn-sm,
+.qui-button.btn-sm,
+input:where([type="submit"], [type="button"], [type="reset"]).btn-sm {
     padding-block: 0.5em;
     padding-inline: 1em;
     font-size: .875em;
 }
 
-.btn-lg {
+.btn-lg,
+.qui-button.btn-lg,
+input:where([type="submit"], [type="button"], [type="reset"]).btn-lg {
     gap: 1em;
     font-size: 1.25em;
 }
@@ -523,11 +534,19 @@ input[type="reset"].btn-large,
  * Button icon & close
  */
 .btn-icon,
-.btn-close {
+.btn-close,
+input:is(.btn-icon, .btn-close),
+.qui-button:is(.btn-icon, .btn-close) {
     padding: 0;
     aspect-ratio: 1;
-    border-radius: .25rem;
-    width: 2.75em;
+    border-radius: var(--qui-btn-icon-radius, .25rem);
+    width: var(--qui-btn-icon-size, 2.75em);
+}
+
+.btn-close,
+input.btn-close,
+.qui-button.btn-close {
+    border-radius: var(--qui-btn-close-radius, var(--qui-btn-icon-radius, .25rem));
 }
 
 .btn-icon svg,
@@ -536,6 +555,8 @@ input[type="reset"].btn-large,
     height: 1em;
 }
 
-.btn-rounded {
+.btn-rounded,
+input.btn-rounded,
+.qui-button.btn-rounded {
     border-radius: 999px;
 }

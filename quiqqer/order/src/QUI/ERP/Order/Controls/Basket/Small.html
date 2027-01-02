@@ -3,7 +3,7 @@
 <div class="quiqqer-order-basket-small-articles">
     {assign var=pos value=1}
     {foreach $products as $product}
-    <div class="quiqqer-order-basket-small-articles-article" data-pos="{$pos}">
+    <div class="quiqqer-order-basket-small-articles-article" data-name="article" data-pos="{$pos}">
 
         <div class="quiqqer-order-basket-small-articles-article-image">
             {image src=$product.imageSrc width=100}
@@ -11,6 +11,7 @@
 
         <div class="quiqqer-order-basket-small-articles-article-content">
             <span class="quiqqer-order-basket-small-articles-article-delete fa fa-fw fa-trash"
+                  data-name="remove-product" data-product-id="{$product.id|escape:'html'}"
                   title="{locale group='quiqqer/template-cologne' var='template.basket.removeProductFromBasket'}"></span>
 
             <h2 class="quiqqer-order-basket-small-articles-article-content-header">

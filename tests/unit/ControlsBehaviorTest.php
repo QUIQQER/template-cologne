@@ -316,12 +316,19 @@ class ControlsBehaviorTest extends TestCase
     public function testCategoriesRendersAndCachesMenu(): void
     {
         $assigned = [];
-        $Engine = $this->useEngine($assigned, 'rendered-menu');
-        $Engine->expects($this->once())->method('fetch');
-        $Start = $this->createMock(Site::class);
-        $Project = $this->createMock(Project::class);
-        $Project->expects($this->once())->method('get')->with(5)->willReturn($Start);
-        $Current = $this->createMock(Site::class);
+        $renders = 0;
+        $this->useEngine($assigned, '', static function () use (&$renders): string {
+            return ++$renders === 1 ? 'rendered-menu' : 'updated-menu';
+        });
+        // The control serializes its attributes into the key. Keep invocation counts out of it.
+        $Start = $this->createStub(Site::class);
+        $Project = $this->createStub(Project::class);
+        $Project->method('get')->willReturn($Start);
+        $Current = $this->createStub(Site::class);
+        $Project->method('getName')->willReturn('phpunit-cologne-menu');
+        $Project->method('getLang')->willReturn('en');
+        $Start->method('getProject')->willReturn($Project);
+        $Start->method('getId')->willReturn(5);
         $Current->method('getCachePath')->willReturn('/phpunit/current-site');
         $Packages = $this->createMock(PackageManager::class);
         $Packages->method('isInstalled')->with('quiqqer/order')->willReturn(false);
@@ -332,13 +339,16 @@ class ControlsBehaviorTest extends TestCase
             'startId' => 5,
             'showBasketButton' => true
         ]);
-        $cacheName = QUI\Menu\EventHandler::menuCacheName() . '/megaMenu/' . md5(
-            '/phpunit/current-site' . serialize($Control->getAttributes())
-        );
+        $cacheName = Categories::cachePath($Project);
         $this->cacheNames[] = $cacheName;
         QUI\Cache\Manager::clear($cacheName);
 
         self::assertSame('rendered-menu', $Control->getBody());
+        self::assertSame('rendered-menu', $Control->getBody());
+        self::assertSame(1, $renders);
+        QUI\TemplateCologne\EventHandler::onSiteSave($Start);
+        self::assertSame('updated-menu', $Control->getBody());
+        self::assertSame(2, $renders);
         self::assertSame($Start, $assigned['Site']);
         self::assertSame($Project, $assigned['Project']);
         self::assertFalse($assigned['showBasketButton']);

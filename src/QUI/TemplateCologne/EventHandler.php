@@ -9,6 +9,7 @@ namespace QUI\TemplateCologne;
 use QUI;
 use Smarty;
 use QUI\ERP\Products\Product\ViewFrontend;
+use QUI\Events\Editor\EditorGetSettingsEvent;
 use QUI\Smarty\Collector;
 
 /**
@@ -18,6 +19,76 @@ use QUI\Smarty\Collector;
  */
 class EventHandler
 {
+    private static function usesCologne(QUI\Projects\Project $Project): bool
+    {
+        $template = $Project->getTemplate();
+        if (!$template) {
+            return false;
+        }
+
+        if ($template === 'quiqqer/template-cologne') {
+            return true;
+        }
+
+        try {
+            $parent = QUI::getPackage($template)->getTemplateParent();
+        } catch (QUI\Exception) {
+            return false;
+        }
+
+        return $parent?->getName() === 'quiqqer/template-cologne';
+    }
+
+    public static function onQuiqqerMenuMobileMenuCreate(
+        QUI\Control $Menu,
+        QUI\Interfaces\Projects\Site $Site
+    ): void {
+        if (
+            ($Menu instanceof QUI\Menu\SlideOut || $Menu instanceof QUI\Menu\SlideOutAdvanced)
+            && self::usesCologne($Site->getProject())
+        ) {
+            // Move the existing controls here on open to keep their IDs and event handlers.
+            $Menu->appendHTML('<div data-name="mobile-nav-actions"></div>');
+        }
+    }
+
+    public static function onEditorGetSettings(EditorGetSettingsEvent $Event): void
+    {
+        $Project = $Event->Project;
+        $settings = $Event->getSettings();
+        if (!self::usesCologne($Project) || !is_array($settings['cssFiles'] ?? null)) {
+            return;
+        }
+
+        $classes = preg_split('/\s+/', (string)($settings['bodyClass'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $classes[] = 'default-content';
+        $settings['bodyClass'] = implode(' ', array_unique($classes));
+
+        // A reused editor configuration can still contain the previous project colors.
+        $prefix = 'data:text/css;base64,';
+        $marker = '/* template-cologne project colors */';
+        foreach ($settings['cssFiles'] as $index => $file) {
+            if (!is_string($file) || !str_starts_with($file, $prefix)) {
+                continue;
+            }
+
+            $stylesheet = base64_decode(substr($file, strlen($prefix)), true);
+            if ($stylesheet !== false && str_starts_with($stylesheet, $marker)) {
+                unset($settings['cssFiles'][$index]);
+            }
+        }
+
+        $settings['cssFiles'] = array_values($settings['cssFiles']);
+        $css = Utils::getProjectColorCss($Project);
+        if ($css !== '') {
+            // Let the editor and child template override these defaults.
+            $defaults = $marker . ':where(:root) {' . $css . '}';
+            array_unshift($settings['cssFiles'], $prefix . base64_encode($defaults));
+        }
+
+        $Event->setSettings($settings);
+    }
+
     /**
      * Clear system cache on project save
      *
@@ -33,9 +104,12 @@ class EventHandler
      *
      * @return void
      */
-    public static function onSiteSave(): void
+    public static function onSiteSave(QUI\Interfaces\Projects\Site $Site): void
     {
-        QUI\Cache\Manager::clear('quiqqer/templateCologne');
+        $Project = $Site->getProject();
+        QUI\Cache\Manager::clear(Utils::siteCachePath($Site, $Project));
+        QUI\Cache\Manager::clear(Utils::sharedCachePath($Project));
+        QUI\Cache\Manager::clear(Controls\Menu\Categories::cachePath($Project));
     }
 
     /**
@@ -85,9 +159,16 @@ class EventHandler
      */
     public static function onSmartyInit(Smarty $Smarty): void
     {
-        $Smarty->registerClass('QUI\TemplateCologne\Utils', '\QUI\TemplateCologne\Utils');
-        $Smarty->registerClass('QUI\Bricks\Manager', '\QUI\Bricks\Manager');
-        $Smarty->registerPlugin('modifier', 'sizeof', 'sizeof');
-        $Smarty->registerPlugin('modifier', 'is_numeric', 'is_numeric');
+        foreach (['QUI\TemplateCologne\Utils', 'QUI\Bricks\Manager'] as $name) {
+            if (!isset($Smarty->registered_classes[$name])) {
+                $Smarty->registerClass($name, '\\' . $name);
+            }
+        }
+
+        foreach (['sizeof', 'is_numeric'] as $name) {
+            if (!isset($Smarty->registered_plugins['modifier'][$name])) {
+                $Smarty->registerPlugin('modifier', $name, $name);
+            }
+        }
     }
 }

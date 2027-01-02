@@ -12,7 +12,10 @@
                 {assign var=t value=$Brick->setAttribute('showTitle', 'true')}
             {/if}
             {$Brick->addCSSClass('template-footer-bricks-entry clear-fix')}
+            {capture assign=brickContent}
             {$Brick->create()}
+            {/capture}
+            {fetch template="template/brick.html" Brick=$Brick content=$brickContent footer=true}
         {/foreach}
     </div>
 </div>

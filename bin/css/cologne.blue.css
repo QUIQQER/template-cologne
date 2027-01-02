@@ -1,9 +1,14 @@
 a {
-    color: #3986dd;
+    --_cologne-link: var(--qui-colors-link, var(--theme--qui-link-color, #3986dd));
+    --_cologne-link-hover: var(--qui-colors-link--hover, var(--theme--qui-link-color--hover, var(--_cologne-link)));
+    color: var(--_cologne-link);
     text-decoration: none;
 }
 
-a:hover,
+a:hover {
+    color: var(--_cologne-link-hover);
+}
+
 .quiqqer-order-basketButton.basket-style-compact:hover .quiqqer-order-basketButton-icon-custom,
 .quiqqer-order-basketButton.basket-style-compact:active .quiqqer-order-basketButton-icon-custom,
 .search-button:hover,
@@ -14,7 +19,6 @@ a:hover,
 .lcs-button:active,
 .shop-category-menu-button:hover,
 .quiqqer-menu-megaMenu-list-item > a:hover,
-.cologne-header-nav .quiqqer-menu-megaMenu-list-item.quiqqer-menu-megaMenu-list-item--current a,
 .product-data-more-tabs-tab.active,
 .qui-contextitem-container .qui-contextitem-icon,
 .quiqqer-fupc-category-items-item--active span:nth-child(2),

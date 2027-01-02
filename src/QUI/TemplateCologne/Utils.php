@@ -11,6 +11,7 @@ use QUI\Database\Exception;
 use QUI\ERP\Order\CancellationPolicy\CancellationFormHelper;
 use QUI\ERP\Shipping\Shipping;
 use QUI\ERP\StockManagement\StockManager;
+use QUI\Projects\Colors;
 use QUI\Projects\Project;
 use QUI\TemplateCologne\Controls\Payments;
 use ReflectionClass;
@@ -65,6 +66,35 @@ class Utils
         return false;
     }
 
+    public static function getNavigationLogo(mixed $source): ?QUI\Projects\Media\Image
+    {
+        if (!is_string($source) || $source === '' || !QUI\Projects\Media\Utils::isMediaUrl($source)) {
+            return null;
+        }
+
+        try {
+            $Image = QUI\Projects\Media\Utils::getImageByUrl($source);
+            return $Image instanceof QUI\Projects\Media\Image && $Image->isActive() ? $Image : null;
+        } catch (QUI\Exception) {
+            return null;
+        }
+    }
+
+    public static function getConfiguredLogoWidth(Project $Project): int|false
+    {
+        return filter_var(
+            $Project->getConfig('templateCologne.settings.logoWidth'),
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+    }
+
+    public const ORDER_SITE_TYPES = [
+        'quiqqer/order:types/orderingProcess',
+        'quiqqer/order:types/shoppingCart',
+        'quiqqer/order-simple-checkout:types/simpleCheckout'
+    ];
+
     /**
      * Returns config. If a cache exists, it will be returned.
      *
@@ -90,18 +120,20 @@ class Utils
 
         $showNav = (bool)$Template->getAttribute('template-header');
         $showFooter = (bool)$Template->getAttribute('template-footer');
-        $cacheName = md5($Site->getId() . $Project->getName() . $Project->getLang());
-        $cacheName .= '/h' . (int)$showNav . 'f' . (int)$showFooter;
+        // A parent save can change the resolved layout without clearing this child's cache.
+        $layout = $Site->getAttribute('layout');
+        $cacheName = self::siteCachePath($Site, $Project);
+        $cacheName .= '/h' . (int)$showNav . 'f' . (int)$showFooter . '/settings-v11';
+        $cacheName .= '/' . md5((string)$layout);
 
         try {
-            $cachedConfig = QUI\Cache\Manager::get(
-                'quiqqer/templateCologne/' . $cacheName
-            );
-
-            if (is_array($cachedConfig)) {
-                return $cachedConfig;
-            }
+            $cachedConfig = QUI\Cache\Manager::get($cacheName);
         } catch (QUI\Exception) {
+            $cachedConfig = null;
+        }
+
+        if (is_array($cachedConfig)) {
+            return self::withSharedData($cachedConfig, $Project, $Site);
         }
 
         $config = [];
@@ -111,11 +143,9 @@ class Utils
         /**
          * Logo height
          */
-        $logoHeight = 60;
-
-        if (intval($Project->getConfig('templateCologne.settings.logoHeight'))) {
-            $logoHeight = intval($Project->getConfig('templateCologne.settings.logoHeight'));
-        }
+        $logoHeight = (int)$Project->getConfig('templateCologne.settings.logoHeight');
+        $logoHeight = $logoHeight > 0 ? $logoHeight : 60;
+        $logoWidth = self::getConfiguredLogoWidth($Project);
 
         /**
          * no header?
@@ -132,7 +162,7 @@ class Utils
         $minimalDesign = false;
         $siteType = 'no-sidebar';
 
-        switch ($Site->getAttribute('layout')) {
+        switch ($layout) {
             case 'layout/startPage':
                 $header = $Project->getConfig('templateCologne.settings.headerStartPage');
                 $pageTitle = $Project->getConfig('templateCologne.settings.pageTitleStartPage');
@@ -141,6 +171,7 @@ class Utils
                 $siteType = 'layout-start-page';
                 break;
 
+            case 'layout/fullWidth':
             case 'layout/noSidebar':
                 $header = $Project->getConfig('templateCologne.settings.headerNoSidebar');
                 $pageTitle = $Project->getConfig('templateCologne.settings.pageTitleNoSidebar');
@@ -154,7 +185,7 @@ class Utils
                 $pageTitle = $Project->getConfig('templateCologne.settings.pageTitleNoSidebarThin');
                 $pageShortDesc = $Project->getConfig('templateCologne.settings.shortDescNoSidebarThin');
                 $showBreadcrumb = $Project->getConfig('templateCologne.settings.showBreadcrumbNoSidebarThin');
-                $siteType = 'layout-no-sidebar';
+                $siteType = 'layout-no-sidebar layout-no-sidebar-thin';
                 break;
 
             case 'layout/rightSidebar':
@@ -174,13 +205,7 @@ class Utils
                 break;
         }
 
-        $orderSiteTypes = [
-            'quiqqer/order:types/orderingProcess',
-            'quiqqer/order:types/shoppingCart',
-            'quiqqer/order-simple-checkout:types/simpleCheckout'
-        ];
-
-        $isOrderSite = in_array($Site->getAttribute('type'), $orderSiteTypes, true);
+        $isOrderSite = in_array($Site->getAttribute('type'), self::ORDER_SITE_TYPES, true);
 
         if ($isOrderSite) {
             switch ($Project->getConfig('templateCologne.settings.checkoutAppearance')) {
@@ -255,14 +280,12 @@ class Utils
         $showCategoryMenu = $showNav && $Project->getConfig('templateCologne.settings.showCategoryMenu');
 
         if ($showCategoryMenu) {
-            $CategoriesMenu = new QUI\TemplateCologne\Controls\Menu\Categories([
+            $config['categoryOptions'] = [
                 'showDescFor' => $Project->getConfig('templateCologne.settings.showCategoryShortFor'),
                 'startId' => $Project->getConfig('templateCologne.settings.categoryStartId'),
                 'showBasketButton' => !$isOrderSite
                     && $Project->getConfig('templateCologne.settings.showBasketButton')
-            ]);
-
-            $config['CategoriesMenu'] = QUI\ControlUtils::parse($CategoriesMenu);
+            ];
         }
 
         /***
@@ -283,19 +306,7 @@ class Utils
             }
         }
 
-        /**
-         * Menu appearance and smooth scroll
-         */
-        $showNavAfterScrollSetting = intval($Project->getConfig('templateCologne.settings.showNavAfterScroll'));
-        $showNavAfterScroll = 0;
-        $showMenuSmooth = false; // smooth animation
-        // if true menu will be no longer fixed when user scrolls to menu initial position
         $setMenuPosBackOnInit = false;
-
-        if ($showNavAfterScrollSetting && $showNavAfterScrollSetting > 0) {
-            $showNavAfterScroll = $showNavAfterScrollSetting;
-            $showMenuSmooth = true;
-        }
 
         if ($Project->getConfig('templateCologne.settings.setMenuPosBackOnInit')) {
             $setMenuPosBackOnInit = true;
@@ -308,33 +319,94 @@ class Utils
             $pageCustomClass .= ' templateCologne__' . $pageCustomClass;
         }
 
-        $urlToRevocationForm = false;
+        // predefined footer
+        $config += self::getPredefinedFooter($Project);
 
-        /**
-         * Language and currency settings
-         */
-        switch ($Project->getConfig('templateCologne.settings.currencyLangSwitch.controlType')) {
-            case 'onlyCurrency':
-                $showTopbarLanguageSwitch = false;
-                $showTopbarCurrencySwitch = true;
-                break;
+        $config['navInitialTransparent'] = $header === 'afterNav'
+            && $showNav
+            && filter_var($Project->getConfig('templateCologne.settings.navInitialTransparent'), FILTER_VALIDATE_BOOLEAN);
+        $config['header'] = $header;
+        $config['logoHeight'] = $logoHeight;
+        $config['logoWidth'] = $logoWidth;
+        $config['pageTitle'] = $pageTitle;
+        $config['settings.pageShortDesc'] = $pageShortDesc;
+        $config['showBreadcrumb'] = $showBreadcrumb;
+        $config['minimalDesign'] = $minimalDesign;
+        $config['showTopBar'] = $showTopBar;
+        $config['showNav'] = $showNav;
+        $config += self::getOverlineSettings($Project);
+        $config['showFooter'] = $showFooter;
+        $config += self::getPageAppearance($Project, $showFooter);
+        $config['settingsCSS'] = '<style data-no-cache="1">' . $settingsCSS . '</style>';
+        $config['typeClass'] = 'type-' . str_replace(['/', ':'], '-', $Site->getAttribute('type'));
+        $config['minimalDesignClass'] = $minimalDesign ? 'type-minimal-design' : '';
+        $config['siteType'] = $siteType;
+        $config['pageCustomClass'] = $pageCustomClass;
+        $config['basketStyle'] = $basketStyle;
+        $config['basketAction'] = $basketAction['value'];
+        $config['basketMobileAction'] = $basketMobileAction['value'];
+        $config['showCategoryMenu'] = $showCategoryMenu;
+        $config['homeLink'] = $homeLink;
+        $config['homeLinkText'] = $homeLinkText;
+        $config['useSlideOutMenu'] = true; // for now is always true because quiqqer use currently only SlideOut nav
+        $config['setMenuPosBackOnInit'] = $setMenuPosBackOnInit;
+        $config += self::getNavigationSettings(
+            $Project,
+            $showFooter,
+            $Site->getAttribute('templateCologne.showNavAfterScroll')
+        );
+        $config['menuBreakPoint'] = $menuBreakPoint;
 
-            case 'onlyLang':
-                $showTopbarLanguageSwitch = true;
-                $showTopbarCurrencySwitch = false;
-                break;
+        QUI\Cache\Manager::set($cacheName, $config);
 
-            case 'disabled':
-                $showTopbarLanguageSwitch = false;
-                $showTopbarCurrencySwitch = false;
-                break;
+        return self::withSharedData($config, $Project, $Site);
+    }
 
-            case 'currencyAndLang':
-            default:
-                $showTopbarLanguageSwitch = true;
-                $showTopbarCurrencySwitch = true;
-                break;
+    public static function siteCachePath(QUI\Interfaces\Projects\Site $Site, Project $Project): string
+    {
+        return 'quiqqer/templateCologne/' . md5($Site->getId() . $Project->getName() . $Project->getLang());
+    }
+
+    public static function sharedCachePath(Project $Project): string
+    {
+        return 'quiqqer/templateCologne/shared/' . md5($Project->getName() . '/' . $Project->getLang());
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @return array<string, mixed>
+     */
+    private static function withSharedData(array $config, Project $Project, QUI\Interfaces\Projects\Site $Site): array
+    {
+        // The image can be inherited from a parent that changed since the page was cached.
+        $config['navInitialTransparent'] = $config['navInitialTransparent'] && $Site->getAttribute('image_emotion');
+
+        if (isset($config['categoryOptions'])) {
+            $Menu = new Controls\Menu\Categories($config['categoryOptions']);
+            $config['CategoriesMenu'] = QUI\ControlUtils::parse($Menu);
+            unset($config['categoryOptions']);
         }
+
+        $key = self::sharedCachePath($Project) . '/links';
+
+        try {
+            $links = QUI\Cache\Manager::get($key);
+        } catch (QUI\Exception) {
+            $links = null;
+        }
+
+        if (!is_array($links)) {
+            $links = self::getSharedLinks($Project);
+            QUI\Cache\Manager::set($key, $links);
+        }
+
+        return $config + $links;
+    }
+
+    /** @return array<string, mixed> */
+    private static function getSharedLinks(Project $Project): array
+    {
+        $urlToRevocationForm = false;
 
         if (
             $Project->getConfig('templateCologne.settings.showRevocationFormLink')
@@ -352,45 +424,250 @@ class Utils
             }
         }
 
-        // predefined footer
-        $config += self::getPredefinedFooter($Project);
+        return [
+            'urlList' => self::getFooterLinks($Project),
+            'urlToRevocationForm' => $urlToRevocationForm
+        ];
+    }
 
-        $config['header'] = $header;
-        $config['logoHeight'] = $logoHeight;
-        $config['pageTitle'] = $pageTitle;
-        $config['settings.pageShortDesc'] = $pageShortDesc;
-        $config['showBreadcrumb'] = $showBreadcrumb;
-        $config['minimalDesign'] = $minimalDesign;
-        $config['showTopBar'] = $showTopBar;
-        $config['showNav'] = $showNav;
-        $config['showFooter'] = $showFooter;
-        $config['settingsCSS'] = '<style data-no-cache="1">' . $settingsCSS . '</style>';
-        $config['typeClass'] = 'type-' . str_replace(['/', ':'], '-', $Site->getAttribute('type'));
-        $config['minimalDesignClass'] = $minimalDesign ? 'type-minimal-design' : '';
-        $config['siteType'] = $siteType;
-        $config['pageCustomClass'] = $pageCustomClass;
-        $config['basketStyle'] = $basketStyle;
-        $config['basketAction'] = $basketAction['value'];
-        $config['basketMobileAction'] = $basketMobileAction['value'];
-        $config['showCategoryMenu'] = $showCategoryMenu;
-        $config['homeLink'] = $homeLink;
-        $config['homeLinkText'] = $homeLinkText;
-        $config['useSlideOutMenu'] = true; // for now is always true because quiqqer use currently only SlideOut nav
-        $config['showNavAfterScroll'] = $showNavAfterScroll;
-        $config['showMenuSmooth'] = $showMenuSmooth;
-        $config['setMenuPosBackOnInit'] = $setMenuPosBackOnInit;
-        $config['showTopbarLanguageSwitch'] = $showTopbarLanguageSwitch;
-        $config['showTopbarCurrencySwitch'] = $showTopbarCurrencySwitch;
-        $config['menuBreakPoint'] = $menuBreakPoint;
-        $config['urlToRevocationForm'] = $urlToRevocationForm;
+    /** @return array<string, string> */
+    public static function getOverlineSettings(Project $Project): array
+    {
+        $style = $Project->getConfig('templateCologne.settings.overline.style');
+        $color = $Project->getConfig('templateCologne.settings.overline.textColor');
+        $styles = [
+            'line',
+            'dot',
+            'bar',
+            'number',
+            'line-number',
+            'badge',
+            'badge-dot',
+            'badge-ghost',
+            'underline',
+            'slash',
+            'hash',
+            'hash-fa',
+            'plain',
+        ];
 
-        // set cache
-        QUI\Cache\Manager::set(
-            'quiqqer/templateCologne/' . $cacheName,
-            $config
-        );
+        return [
+            'overlineStyle' => in_array($style, $styles, true) ? $style : 'line',
+            'overlineColor' => $color === 'primary' ? 'primary' : 'neutral'
+        ];
+    }
+
+    /** @return array<string, string|bool> */
+    public static function getBreadcrumbAttributes(Project $Project): array
+    {
+        $prefix = 'templateCologne.settings.breadcrumb.';
+        $attributes = ['paddingBlock' => 'var(--qui-cologne-breadcrumb-spacing)'];
+        $showTitle = $Project->getConfig($prefix . 'showTitle');
+        if (in_array($showTitle, ['enable', 'disable'], true)) {
+            $attributes['showTitle'] = $showTitle === 'enable';
+        }
+
+        $options = [
+            'fontSize' => ['xs', 's', 'normal', 'lg', 'xl'],
+            'lastItemStyle' => ['none', 'primary', 'bold', 'primary-bold']
+        ];
+        foreach ($options as $name => $allowed) {
+            $value = $Project->getConfig($prefix . $name);
+            if (in_array($value, $allowed, true)) {
+                $attributes[$name] = $value;
+            }
+        }
+
+        foreach (['titleText', 'firstItemText'] as $name) {
+            $value = self::breadcrumbText($Project->getConfig($prefix . $name), $Project->getLang());
+            if ($value !== '') {
+                $attributes[$name] = $value;
+            }
+        }
+
+        $separator = $Project->getConfig($prefix . 'separator');
+        if (is_string($separator) && trim($separator) !== '') {
+            $attributes['separator'] = trim($separator);
+        }
+
+        return $attributes;
+    }
+
+    private static function breadcrumbText(mixed $value, string $language): string
+    {
+        if (!is_string($value)) {
+            return '';
+        }
+
+        $translations = json_decode($value, true);
+        if (is_array($translations)) {
+            $value = $translations[$language] ?? '';
+        }
+
+        return is_string($value) ? trim($value) : '';
+    }
+
+    /** @return array<string, string> */
+    public static function getPageAppearance(Project $Project, bool $showFooter): array
+    {
+        $prefix = 'templateCologne.settings.';
+        $appearance = $Project->getConfig($prefix . 'breadcrumb.appearance');
+        $spacing = $Project->getConfig($prefix . 'breadcrumb.spacing');
+        $config = [
+            'breadcrumbAppearance' => match ($appearance) {
+                'none', 'subtle-surface', 'pill-surface', 'pill-border' => $appearance,
+                default => 'default'
+            },
+            'breadcrumbSpacing' => match ($spacing) {
+                'disabled' => '0',
+                'small' => '0.5rem',
+                'large' => '2rem',
+                default => '1rem'
+            },
+            'footerBackgroundImage' => ''
+        ];
+
+        $prefix .= 'footer.backgroundImage';
+        if (!$showFooter || !in_array($Project->getConfig($prefix . 'Enabled'), [true, 1, '1'], true)) {
+            return $config;
+        }
+
+        $image = $Project->getConfig($prefix);
+        if (!is_string($image) || trim($image) === '') {
+            return $config;
+        }
+
+        $position = $Project->getConfig($prefix . 'Position');
+        $config['footerBackgroundImage'] = trim($image);
+        $config['footerBackgroundFit'] = $Project->getConfig($prefix . 'Fit') === 'contain' ? 'contain' : 'cover';
+        $config['footerBackgroundPosition'] = match ($position) {
+            'left top', 'center top', 'right top',
+            'left center', 'right center',
+            'left bottom', 'center bottom', 'right bottom' => $position,
+            default => 'center center'
+        };
 
         return $config;
+    }
+
+    /** @return array<string, bool|string|int|array<string, array{url: string, icon: string}>> */
+    public static function getNavigationSettings(
+        Project $Project,
+        bool $showFooter,
+        mixed $siteThreshold = null
+    ): array {
+        $config = [];
+        $lang = $Project->getLang();
+        $controlType = $Project->getConfig('templateCologne.settings.currencyLangSwitch.controlType');
+        $showLanguage = !in_array($controlType, ['onlyCurrency', 'disabled'], true)
+            && count($Project->getLanguages()) > 1;
+        $config['showTopbarCurrencySwitch'] = !in_array($controlType, ['onlyLang', 'disabled'], true);
+        $languagePosition = $Project->getConfig('templateCologne.settings.currencyLangSwitch.languagePosition');
+        $config['showFooterLanguageSwitch'] = $showFooter && $showLanguage
+            && in_array($languagePosition, ['footer', 'both'], true);
+        $config['showTopbarLanguageSwitch'] = $showLanguage && $languagePosition !== 'footer';
+
+        $display = $Project->getConfig('templateCologne.settings.currencyLangSwitch.languageDisplay');
+        $config['languageDisplay'] = match ($display) {
+            'flag', 'text', 'flagAndText' => $display,
+            default => 'default'
+        };
+        $config['languageButtonShowFlag'] = $display !== 'text';
+        $config['languageButtonText'] = in_array($display, ['text', 'flagAndText'], true)
+            ? 'abbreviation'
+            : false;
+
+        $socialMode = $Project->getConfig('templateCologne.settings.social.nav');
+        $config['useTopbarSocialContent'] = !in_array($socialMode, ['configured', 'disabled'], true);
+        $footerSocial = $showFooter && filter_var(
+            $Project->getConfig('templateCologne.settings.social.show.footer'),
+            FILTER_VALIDATE_BOOLEAN
+        );
+        $links = $footerSocial || $socialMode === 'configured' ? self::getNavigationSocialLinks($Project) : [];
+        $config['navigationSocialLinks'] = $socialMode === 'configured' ? $links : [];
+        $config['footerSocialLinks'] = $footerSocial ? $links : [];
+
+        $navStyle = $Project->getConfig('templateCologne.settings.navStyle');
+        $config['navStyle'] = in_array($navStyle, ['defaultWithBigButtons', 'pill'], true)
+            ? $navStyle
+            : 'default';
+
+        $accountPosition = $Project->getConfig('templateCologne.settings.accountPosition');
+        $config['accountPosition'] = in_array($accountPosition, ['before', 'after', 'disabled'], true)
+            ? $accountPosition
+            : 'topbar';
+
+        // Project zero uses the menu position below the banner and top bar. An explicit site zero starts at the first pixel.
+        $showNavAfterScroll = max(0, (int)$Project->getConfig('templateCologne.settings.showNavAfterScroll'));
+        $navFromTop = false;
+
+        if ((is_string($siteThreshold) || is_int($siteThreshold)) && ctype_digit(trim((string)$siteThreshold))) {
+            $showNavAfterScroll = (int)$siteThreshold;
+            $navFromTop = $showNavAfterScroll === 0;
+        }
+
+        $showMenuSmooth = $showNavAfterScroll > 0;
+        $toTopBarStyle = $Project->getConfig('templateCologne.settings.toTopBarStyle');
+
+        if (!in_array($toTopBarStyle, ['default', 'outline', 'outline-light', 'badge', 'dashed', 'stacked'], true)) {
+            $toTopBarStyle = 'default';
+        }
+
+        $config['showToTopBar'] = $showFooter && filter_var(
+            $Project->getConfig('templateCologne.settings.showToTopBar'),
+            FILTER_VALIDATE_BOOL
+        );
+        $config['toTopBarStyle'] = $toTopBarStyle;
+        $config['navFromTop'] = $navFromTop;
+        $config['showNavAfterScroll'] = $showNavAfterScroll;
+        $config['showMenuSmooth'] = $showMenuSmooth;
+
+        $config['navAutoHide'] = filter_var(
+            $Project->getConfig('templateCologne.settings.navAutoHide'),
+            FILTER_VALIDATE_BOOL
+        );
+        $titles = json_decode((string)$Project->getConfig('templateCologne.settings.logoTitle'), true);
+        $config['logoTitle'] = is_string($titles[$lang] ?? null) ? trim($titles[$lang]) : '';
+
+        return $config;
+    }
+
+    /** @return array<string, array{url: string, icon: string}> */
+    private static function getNavigationSocialLinks(Project $Project): array
+    {
+        $icons = [
+            'Facebook' => 'fa-square-facebook',
+            'X' => 'fa-x-twitter',
+            'Instagram' => 'fa-instagram',
+            'LinkedIn' => 'fa-linkedin',
+            'Pinterest' => 'fa-pinterest',
+            'YouTube' => 'fa-youtube',
+            'TikTok' => 'fa-tiktok',
+            'WhatsApp' => 'fa-whatsapp',
+            'Telegram' => 'fa-telegram',
+            'GitHub' => 'fa-github',
+            'GitLab' => 'fa-gitlab'
+        ];
+        $links = [];
+        $seenUrls = [];
+        foreach ($icons as $name => $icon) {
+            $url = trim((string)$Project->getConfig('templateCologne.settings.social.' . strtolower($name)));
+            if (
+                isset($seenUrls[$url])
+                || !preg_match('~^https?://~i', $url)
+                || !filter_var($url, FILTER_VALIDATE_URL)
+                || preg_match('/[\x00-\x20\x7f"<>]/', $url)
+                || str_contains($url, '\\')
+                || parse_url($url, PHP_URL_USER) !== null
+            ) {
+                continue;
+            }
+
+            $seenUrls[$url] = true;
+            $links[$name] = ['url' => $url, 'icon' => $icon];
+        }
+
+        return $links;
     }
 
     /**
@@ -425,6 +702,74 @@ class Utils
             $shortText['title'] = $title;
         }
 
+        /** Featured products */
+        $featuredProducts = [];
+
+        if ($Project->getConfig('templateCologne.settings.predefinedFooter.featuredProducts')) {
+            $FeaturedProduct = new QUI\ProductBricks\Controls\FeaturedProducts([
+                'featured1.categoryId' => $Project->getConfig(
+                    'templateCologne.settings.predefinedFooter.featuredProducts.category'
+                )
+            ]);
+
+            $featuredProducts['controlParsed'] = QUI\ControlUtils::parse($FeaturedProduct);
+
+            $titles = json_decode(
+                $Project->getConfig(
+                    'templateCologne.settings.predefinedFooter.featuredProducts.title'
+                ),
+                true
+            );
+
+            $title = false;
+
+            if (isset($titles[$lang])) {
+                $title = $titles[$lang];
+            }
+
+            $featuredProducts['title'] = $title;
+        }
+
+        /** Predefined footer: Payments Control */
+        $paymentsData = [];
+
+        if (
+            $Project->getConfig('templateCologne.settings.predefinedFooter.payments')
+            && class_exists('\QUI\ERP\Accounting\Payments\Payments')
+        ) {
+            $PaymentsControl = new Payments([
+                'template' => $Project->getConfig('templateCologne.settings.predefinedFooter.payments.layout')
+            ]);
+
+            $paymentsData['controlParsed'] = QUI\ControlUtils::parse($PaymentsControl);
+
+            $titles = json_decode(
+                $Project->getConfig(
+                    'templateCologne.settings.predefinedFooter.payments.title'
+                ),
+                true
+            );
+
+            $title = false;
+
+            if (isset($titles[$lang])) {
+                $title = $titles[$lang];
+            }
+
+            $paymentsData['title'] = $title;
+        }
+
+        return [
+            'shortText' => $shortText,
+            'featuredProducts' => $featuredProducts,
+            'paymentsData' => $paymentsData
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function getFooterLinks(Project $Project): array
+    {
+        $lang = $Project->getLang();
         /** Predefined footer: url list */
         $urlList = [];
 
@@ -570,69 +915,7 @@ class Utils
             }
         }
 
-        /** Featured products */
-        $featuredProducts = [];
-
-        if ($Project->getConfig('templateCologne.settings.predefinedFooter.featuredProducts')) {
-            $FeaturedProduct = new QUI\ProductBricks\Controls\FeaturedProducts([
-                'featured1.categoryId' => $Project->getConfig(
-                    'templateCologne.settings.predefinedFooter.featuredProducts.category'
-                )
-            ]);
-
-            $featuredProducts['controlParsed'] = QUI\ControlUtils::parse($FeaturedProduct);
-
-            $titles = json_decode(
-                $Project->getConfig(
-                    'templateCologne.settings.predefinedFooter.featuredProducts.title'
-                ),
-                true
-            );
-
-            $title = false;
-
-            if (isset($titles[$lang])) {
-                $title = $titles[$lang];
-            }
-
-            $featuredProducts['title'] = $title;
-        }
-
-        /** Predefined footer: Payments Control */
-        $paymentsData = [];
-
-        if (
-            $Project->getConfig('templateCologne.settings.predefinedFooter.payments')
-            && class_exists('\QUI\ERP\Accounting\Payments\Payments')
-        ) {
-            $PaymentsControl = new Payments([
-                'template' => $Project->getConfig('templateCologne.settings.predefinedFooter.payments.layout')
-            ]);
-
-            $paymentsData['controlParsed'] = QUI\ControlUtils::parse($PaymentsControl);
-
-            $titles = json_decode(
-                $Project->getConfig(
-                    'templateCologne.settings.predefinedFooter.payments.title'
-                ),
-                true
-            );
-
-            $title = false;
-
-            if (isset($titles[$lang])) {
-                $title = $titles[$lang];
-            }
-
-            $paymentsData['title'] = $title;
-        }
-
-        return [
-            'shortText' => $shortText,
-            'urlList' => $urlList,
-            'featuredProducts' => $featuredProducts,
-            'paymentsData' => $paymentsData
-        ];
+        return $urlList;
     }
 
     /**
@@ -748,6 +1031,177 @@ class Utils
         $StockView->setProduct($Product);
 
         return $StockView;
+    }
+
+    public static function getFooterGridClasses(QUI\Bricks\Brick $Brick): string
+    {
+        $grid = [];
+        foreach ($Brick->getAttribute('classes') as $class) {
+            if (preg_match('/^(?:mobile-)?grid-[0-9]+$/D', $class)) {
+                $grid[] = $class;
+            }
+        }
+
+        if (!$Brick->hasCSSClass('grid-*')) {
+            $grid[] = 'grid-100';
+        }
+
+        return implode(' ', $grid);
+    }
+
+    public static function getHeaderTextStyle(Project $Project, QUI\Interfaces\Projects\Site $Site): string
+    {
+        $color = match ($Site->getAttribute('templateCologne.header.textColor.enable')) {
+            'useSiteSetting' => $Site->getAttribute('templateCologne.header.textColor.color'),
+            'useDefaultColor' => '',
+            default => $Project->getConfig('templateCologne.settings.header.textColor')
+        };
+        $color = self::toCssColor($color);
+        $alignment = $Project->getConfig('templateCologne.settings.header.textAlign');
+        // Child stylesheets may still set a fixed foreground on the header container.
+        $style = $color === '' ? '' : "color: var(--qui-cologne-page-header-text-color, $color);";
+        if (in_array($alignment, ['left', 'center', 'right'], true)) {
+            $style .= "text-align: var(--qui-cologne-page-header-text-align, $alignment);";
+            // Move the capped text block as well as the text inside it.
+            if ($alignment !== 'left') {
+                $style .= '--_q-controlConf-header-margin-left: auto;';
+            }
+            if ($alignment === 'center') {
+                $style .= '--_q-controlConf-header-margin-right: auto;';
+            }
+        }
+
+        return $style;
+    }
+
+    public static function getSeparatorStyle(QUI\Bricks\Brick $Brick, string $position): string
+    {
+        $style = '';
+        foreach (['width', 'height'] as $dimension) {
+            $value = $Brick->getSetting("brickSeparator$position.$dimension");
+            if (is_string($value) && preg_match('/^\d+(?:\.\d+)?(?:px|%|em|rem|vw|vh)$/D', $value)) {
+                $style .= "--qui-cologne-separator-$dimension: $value;";
+            }
+        }
+
+        return $style;
+    }
+
+    public static function getVerticalSpacing(mixed $value): string
+    {
+        return match ($value) {
+            'disabled' => '0',
+            'small' => 'calc(var(--qui-cologne-row-spacer) * 0.5)',
+            'base' => 'var(--qui-cologne-row-spacer)',
+            'medium' => 'calc(var(--qui-cologne-row-spacer) * 2)',
+            'large' => 'calc(var(--qui-cologne-row-spacer) * 3)',
+            'extraLarge' => 'calc(var(--qui-cologne-row-spacer) * 5)',
+            default => ''
+        };
+    }
+
+    public static function getBrickSpacing(QUI\Bricks\Brick $Brick): string
+    {
+        $style = '';
+        foreach (['Top', 'Bottom'] as $side) {
+            $spacing = self::getVerticalSpacing($Brick->getSetting('verticalSpacing' . $side));
+            if ($spacing !== '') {
+                $style .= 'padding-' . strtolower($side) . ": $spacing;";
+            }
+        }
+
+        return $style;
+    }
+
+    public static function filterFooterSocialLinks(array $links, string $html): array
+    {
+        if (!$links || trim($html) === '') {
+            return $links;
+        }
+
+        $document = new \DOMDocument();
+        $document->loadHTML($html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        $urls = [];
+        foreach ($document->getElementsByTagName('a') as $anchor) {
+            $urls[trim($anchor->getAttribute('href'))] = true;
+        }
+
+        return array_filter($links, static fn(array $link): bool => !isset($urls[$link['url']]));
+    }
+
+    public static function getBrickColors(QUI\Bricks\Brick $Brick): string
+    {
+        $style = '';
+        foreach (['BgColor' => 'background-color', 'TextColor' => 'color'] as $setting => $property) {
+            $mode = $Brick->getSetting('enableBrick' . $setting);
+            if ($mode === 'enable.useBrickSetting') {
+                $value = $Brick->getSetting('brick' . $setting);
+            } elseif ($mode === 'enable.useTemplateSetting') {
+                $Site = $Brick->getAttribute('Site');
+                $Project = $Site instanceof QUI\Interfaces\Projects\Site
+                    ? $Site->getProject()
+                    : QUI::getProjectManager()->getProject((string)$Brick->getAttribute('project'));
+                $value = $Project->getConfig('templateCologne.settings.bricks.' . lcfirst($setting));
+            } else {
+                continue;
+            }
+
+            $color = self::toCssColor($value);
+            if ($color !== '') {
+                $style .= $property . ': ' . $color . ';';
+            }
+        }
+
+        return $style;
+    }
+
+    public static function getProjectColorCss(Project $Project): string
+    {
+        $colors = [
+            'cologne-primary-contrast' => 'colorMainContrast',
+            'cologne-buttonColor' => 'buttonFontColor',
+            'nav-background' => 'navBackground',
+            'nav-fixed-background' => 'navFixedBackground',
+            'nav-link' => 'navLink',
+            'nav-link-hover' => 'navLinkHover',
+            'nav-hover-background' => 'navHoverBackground',
+            'nav-initial-link' => 'navInitialLink',
+            'nav-initial-link-hover' => 'navInitialLinkHover',
+            'nav-initial-hover-background' => 'navInitialHoverBackground',
+            'footer-link' => 'colorFooterLink',
+            'footer-link-hover' => 'colorFooterLinkHover'
+        ];
+
+        $css = '';
+        // Core also publishes a default palette after a reset. Keep Cologne's component defaults then.
+        if ($Project->getConfig('quiqqer.colors.palette')) {
+            foreach (['primary', 'secondary', 'light', 'dark', 'background'] as $role) {
+                $css .= "    --_q-controlConf-cologne-$role: var(--qui-project-color-$role);\n";
+            }
+        }
+
+        foreach ($colors as $property => $setting) {
+            $color = self::toCssColor($Project->getConfig('templateCologne.settings.' . $setting));
+            if ($color !== '') {
+                $css .= "    --_q-controlConf-$property: $color;\n";
+            }
+        }
+
+        return $css;
+    }
+
+    public static function toCssColor(mixed $value): string
+    {
+        if (!is_string($value) || $value === '') {
+            return '';
+        }
+
+        if (method_exists(Colors::class, 'toCss')) {
+            return Colors::toCss($value);
+        }
+
+        // Older Core versions only support plain hex colors.
+        return preg_match('/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/iD', $value) ? $value : '';
     }
 
     /**

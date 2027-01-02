@@ -24,7 +24,7 @@
 }
 
 .lcs-button.lcs-button__no-hover:hover .lcs-button-currency-code.text-muted {
-    color: #9ba3ad;
+    color: var(--qui-colors-text-muted, var(--text-muted));
 }
 
 .lcs-button.lcs-button__no-hover .fa {

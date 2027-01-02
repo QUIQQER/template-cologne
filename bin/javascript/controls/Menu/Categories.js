@@ -12,9 +12,10 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
     'Locale',
     'package/quiqqer/menu/bin/SlideOut',
     'package/quiqqer/order/bin/frontend/controls/basket/Button',
+    'package/quiqqer/template-cologne/bin/javascript/MiniBasketRemoval',
     'package/quiqqer/template-cologne/bin/javascript/Motion'
 
-], function (QUI, QUIControl, QUILocale, SlideOut, BasketBtn, Motion) {
+], function (QUI, QUIControl, QUILocale, SlideOut, BasketBtn, MiniBasketRemoval, Motion) {
     "use strict";
 
     const orderSiteTypes = [
@@ -67,22 +68,32 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
 
             var Elm               = this.getElm(),
                 self              = this,
-                basketButtonExist = false,
                 showBasket        = !!this.getAttribute('show-basket-button');
 
-            this.Slideout.on('beforeopen', function () {
+            const wrapper = Elm.getParent('.slideout-menu');
+            this.disconnectBasket?.();
+            if (this.Wrapper !== wrapper || !showBasket || orderSiteTypes.includes(globalThis.QUIQQER_SITE?.type)) {
+                this.releaseBasket?.();
+            }
+            this.Wrapper = wrapper;
 
-                if (
-                    !showBasket ||
-                    basketButtonExist ||
-                    orderSiteTypes.includes(globalThis.QUIQQER_SITE?.type)
-                ) {
+            const slideout = this.Slideout;
+            const beforeOpen = () => {
+                if (!showBasket || orderSiteTypes.includes(globalThis.QUIQQER_SITE?.type)) {
+                    self.releaseBasket?.();
                     return;
+                }
+                if (self.BasketBtnContainer) {
+                    if (wrapper.contains(self.BasketBtnContainer)) {
+                        return;
+                    }
+                    self.releaseBasket();
                 }
 
                 var BasketButton = self.createBasketButton();
 
                 if (!BasketButton.mayBeDisplayed()) {
+                    BasketButton.destroy();
                     return;
                 }
 
@@ -103,12 +114,22 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
                     }
                 });
 
-                self.Wrapper.setStyle('height', 'calc(100vh - ' + self.BasketBtnContainer.getSize().y + 'px)');
+                const previousHeight = wrapper.style.height;
+                wrapper.setStyle('height', 'calc(100vh - ' + self.BasketBtnContainer.getSize().y + 'px)');
+                self.releaseBasket = () => {
+                    BasketButton.destroy();
+                    self.BasketBtnContainer.remove();
+                    self.BasketBtnContainer = null;
+                    wrapper.style.height = previousHeight;
+                    self.releaseBasket = null;
+                };
+            };
 
-                basketButtonExist = true;
-            });
+            slideout.on('beforeopen', beforeOpen);
+            this.disconnectBasket = () => slideout.off?.('beforeopen', beforeOpen);
 
-            var openButtons = document.getElements('.shop-category-menu-button');
+            // Older child templates still rely on the direct category binding.
+            const openButtons = document.getElements('.shop-category-menu-button:not([data-name="menu-toggle"])');
 
             if (openButtons) {
                 openButtons.each(function (Button) {
@@ -117,9 +138,6 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
             }
 
             this.Slideout.on('close', this.resetMenu);
-
-            // control wrapper
-            this.Wrapper = Elm.getParent('.slideout-menu');
 
             // first level menu
             this.FirstLevel = Elm.getElement('.categories-menu-list-level-1');
@@ -278,6 +296,10 @@ define('package/quiqqer/template-cologne/bin/javascript/controls/Menu/Categories
                 },
                 showMiniBasketOnMouseOver: 0,
                 events                   : {
+                    onShowBasketEnd: basket => MiniBasketRemoval.open(basket),
+                    onDestroy: function() {
+                        MiniBasketRemoval.close(this);
+                    },
                     onCreate: function (Basket) {
                         var BasketNode = Basket.getElm();
 

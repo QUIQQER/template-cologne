@@ -25,6 +25,12 @@ $templateSettings = QUI\TemplateCologne\Utils::getConfig([
     'Site' => $Site
 ]);
 
+$templateSettings = QUI\TemplateCologne\BreadcrumbSettings::apply(
+    $Site,
+    QUI::getRewrite()->getPath(),
+    $templateSettings
+);
+
 /**
  * Menu
  */
@@ -42,35 +48,18 @@ if (isset($templateSettings['homeLinkText']) && $templateSettings['homeLinkText'
     $menuParams['startText'] = $templateSettings['homeLinkText'];
 }
 
-$enableIndependentMenu = $Project->getConfig('templateCologne.settings.enableIndependentMenu');
-$independentMenuId = $Project->getConfig('templateCologne.settings.menuId');
-
-// menu setting may be multilingual: JSON {lang: menuId}; a language without
-// its own menu falls back to the default language. A plain menu id (old
-// format) applies to all languages.
-$menuLanguages = json_decode((string)$independentMenuId, true);
-
-if (is_array($menuLanguages)) {
-    $independentMenuId = $menuLanguages[$Project->getLang()] ?? '';
-
-    if (empty($independentMenuId)) {
-        $defaultLanguage = $Project->getAttribute('default_lang');
-
-        if (is_string($defaultLanguage) || is_int($defaultLanguage)) {
-            $independentMenuId = $menuLanguages[$defaultLanguage] ?? '';
-        }
-    }
-}
-
-if ($enableIndependentMenu && $independentMenuId) {
-    $menuParams['menuId'] = $independentMenuId;
+$loggedIn = QUI::getUsers()->isAuth(QUI::getUserBySession());
+$menuId = QUI\TemplateCologne\IndependentMenu::getProjectMenuId($Project, $loggedIn);
+if ($menuId !== null) {
+    $menuParams['menuId'] = $menuId;
     $menuParams['showFirstLevelIcons'] = $Project->getConfig('templateCologne.settings.showFirstLevelIcons');
     $menuParams['showStart'] = false;
 }
 
-// Site own / independent menu
-if ($Site->getAttribute('templateCologne.independentMenuId')) {
-    $menuParams['menuId'] = $Site->getAttribute('templateCologne.independentMenuId');
+$inherit = filter_var($Project->getConfig('templateCologne.settings.inheritIndependentMenu'), FILTER_VALIDATE_BOOL);
+$siteMenuId = QUI\TemplateCologne\IndependentMenu::getSiteMenuId($Site, $loggedIn, $inherit);
+if ($siteMenuId !== null) {
+    $menuParams['menuId'] = $siteMenuId;
 }
 
 $Menu = new QUI\Menu\MegaMenu($menuParams);
@@ -94,10 +83,10 @@ $InitialBasketPrice = new QUI\ERP\Money\Price(0, QUI\ERP\Currency\Handler::getRu
 
 $Logo = $Project->getMedia()->getLogoImage();
 $logoHeight = $templateSettings['logoHeight'];
-$logoWidth = false;
+$logoWidth = $templateSettings['logoWidth'] ?? false;
 
 try {
-    if ($Logo) {
+    if ($Logo && !$logoWidth) {
         $logoWidth = $Logo->getResizeSize(false, $logoHeight)['width'];
     }
 } catch (QUI\Exception $Exception) {
@@ -105,6 +94,19 @@ try {
 }
 
 $templateSettings['Logo'] = $Logo;
+if ($Logo && $templateSettings['showNav']) {
+    $templateSettings['navigationLogoVariants'] = [
+        'dark' => QUI\TemplateCologne\Utils::getNavigationLogo(
+            $Project->getConfig('templateCologne.settings.logoDark')
+        ),
+        'transparent' => $templateSettings['navInitialTransparent']
+            ? QUI\TemplateCologne\Utils::getNavigationLogo(
+                $Project->getConfig('templateCologne.settings.navInitialTransparentLogo')
+            )
+            : null
+    ];
+}
+
 $templateSettings['logoHeight'] = $logoHeight;
 $templateSettings['logoWidth'] = $logoWidth;
 $templateSettings['initialBasketPrice'] = $InitialBasketPrice->getDisplayPrice();
@@ -135,11 +137,23 @@ $Flags = new QUI\Bricks\Controls\LanguageSwitches\Flags([
 //$LangCurrencySwitch = new \QUI\TemplateCologne\Controls\LangCurrencySwitch();
 $LangCurrencySwitch = null;
 
+$breadcrumbAttributes = QUI\TemplateCologne\Utils::getBreadcrumbAttributes($Project);
+$templateSettings['Breadcrumb'] = new QUI\Controls\Breadcrumb($breadcrumbAttributes);
+$templateSettings['breadcrumbShowTitle'] = $breadcrumbAttributes['showTitle'] ?? false;
+
 // array to assign
 $templateSettings['BricksManager'] = QUI\Bricks\Manager::init();
 $templateSettings['Project'] = $Project;
+$templateSettings['Site'] = $Site;
+$templateSettings['headerTextStyle'] = QUI\TemplateCologne\Utils::getHeaderTextStyle($Project, $Site);
 $templateSettings['Menu'] = $Menu;
 $templateSettings['productPage'] = $productPage;
+$templateSettings['includeDemoCss'] = !$productPage
+    && $Site->getAttribute('type') !== 'quiqqer/products:types/product'
+    && filter_var(
+        $Project->getConfig('templateCologne.settings.includeDemoStyling'),
+        FILTER_VALIDATE_BOOLEAN
+    );
 $templateSettings['Flags'] = $Flags;
 $templateSettings['LangCurrencySwitch'] = $LangCurrencySwitch;
 $templateSettings['countLanguages'] = \count($Project->getLanguages());
@@ -153,7 +167,14 @@ $templateSettings['Search'] = new QUI\ERP\Products\Search\Controls\SuggestLazy([
     'globalsearch' => true
 ]);
 
-if (!empty($templateSettings['showTopBar'])) {
+$searchMode = $Project->getConfig('templateCologne.settings.search');
+$templateSettings['productSearchMode'] = match ($searchMode) {
+    'hide', 'inputAndIcon' => $searchMode,
+    default => 'input'
+};
+$templateSettings['hideProductSearch'] = true;
+
+if (!empty($templateSettings['showTopBar']) && $searchMode !== 'hide') {
     $searchSites = $Project->getSites([
         'where' => ['type' => QUI\ERP\Products\Search\FrontendSearch::SITETYPE_SEARCH],
         'limit' => 1

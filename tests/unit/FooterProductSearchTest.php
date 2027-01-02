@@ -113,7 +113,7 @@ final class FooterProductSearchTest extends TestCase
             }
         );
 
-        $Method = new ReflectionMethod(Utils::class, 'getPredefinedFooter');
+        $Method = new ReflectionMethod(Utils::class, 'getSharedLinks');
         $footer = $Method->invoke(null, $Project);
 
         return $footer['urlList']['productSearch'];

@@ -17,27 +17,36 @@
         const COUNT_LANGUAGES = "{$countLanguages}";
         const SHOW_CATEGORY_MENU = "{$showCategoryMenu}";
         const MENU_BREAK_POINT = "{$menuBreakPoint}";
+        const COLOGNE_NAV_AUTO_HIDE = {if $Template->getAttribute('navAutoHide')}true{else}false{/if};
         const SHOW_MENU_AFTER_SCROLL_POS = "{$showNavAfterScroll}"; // The number of pixels from top which the menu will be displayed.
-        const SHOW_MENU_SMOOTH = "{$showMenuSmooth}"; // if true menu slides from top (animation)
+        const COLOGNE_NAV_FROM_TOP = !!"{$navFromTop}";
+        const SHOW_MENU_SMOOTH = !!"{$showMenuSmooth}"; // if true menu slides from top (animation)
         const SET_MENU_POS_BACK_ON_INIT = !!"{$setMenuPosBackOnInit}"; // if true menu slides from top (animation)
-        const SCROLL_OFFSET = 80;
     </script>
 
     {fetch template="template/head/styles.html" Template=$Template}
     {template_event name="quiqqer::template-cologne::header::afterCSSStyles" Template=$Template}
+    {template_event name="quiqqer::template::header::afterCSSstyles" Template=$Template}
 
     {$settingsCSS}
     {template_event name="quiqqer::template-cologne::header::afterSettingsCSS" Template=$Template}
+    {template_event name="quiqqer::template::header::afterSettingsCSS" Template=$Template}
 
     {template_event name="quiqqer::template-cologne::header::end" Template=$Template}
     {template_event name="quiqqer::template::header::end" Template=$Template}
 </head>
-<body class="page-{$Site->getId()} {$typeClass} {$siteType} {$minimalDesignClass} {$pageCustomClass}">
+<body data-tpl-overline="{$overlineStyle|escape:'html'}" data-tpl-overline-color="{$overlineColor|escape:'html'}" class="page-{$Site->getId()} {$typeClass} {$siteType} {$minimalDesignClass} {$pageCustomClass}">
 {template_event name="quiqqer::template::body::begin" Template=$Template}
 {template_event name="quiqqer::template-cologne::body::begin" Template=$Template}
 
 {if $useSlideOutMenu}
 <div class="slideout-panel">
+{/if}
+{if $Template->getAttribute('showNav') || $Template->getAttribute('showTopBar')}
+    {assign var=topBanner value=$BricksManager->getBricksByArea('topBanner', $Site)}
+    {if !empty($topBanner)}
+        {fetch template="template/brickBand.html" bricks=$topBanner area="topBanner"}
+    {/if}
 {/if}
 {* small top bar *}
 {if $Template->getAttribute('showTopBar')}
@@ -52,6 +61,9 @@
     Template=$Template
     Logo=$Logo
     Menu=$Menu
+    BricksManager=$BricksManager
+    Site=$Site
+    Project=$Project
     showCategoryMenu=$showCategoryMenu
     createBasketButton=$createBasketButton
     basketStyle=$basketStyle
@@ -66,6 +78,7 @@
     {$CategoriesMenu}
 {/if}
 
+{template_event name="quiqqer::template::body::afterMenu" Template=$Template}
 {template_event name="quiqqer::template-cologne::body::beforePage" Template=$Template}
 
 {fetch template="template/page.html"

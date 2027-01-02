@@ -1,25 +1,48 @@
 {* <!-- Shop category menu / mobile menu --> *}
-<div class="shop-category-menu-button-wrapper {if !$showCategoryMenu}hide-on-desktop{/if}"
-     {if $showCategoryMenu}title="{locale group='quiqqer/template-cologne' var='categoryMenu.openButton.title'}"{/if}>
-    <span class="shop-category-menu-button">
-        <span class="fa fa-bars"></span>
-    </span>
+{locale group="quiqqer/menu" var="frontend.megaMenu.mobileBtnOpener.text" assign=menuLabel}
+{if $showCategoryMenu}
+    {locale group="quiqqer/template-cologne" var="categoryMenu.title" assign=categoryLabel}
+{/if}
+<div class="shop-category-menu-button-wrapper {if !$showCategoryMenu}hide-on-desktop{/if}">
+    <button type="button" class="shop-category-menu-button" data-name="menu-toggle"
+            aria-label="{$menuLabel|escape:'html'}" aria-expanded="false"
+            {if $showCategoryMenu}data-category-label="{$categoryLabel|escape:'html'}"{/if}>
+        <span class="fa fa-bars" aria-hidden="true"></span>
+    </button>
 </div>
 
 {* <!-- Logo --> *}
 <div class="cologne-header-logo template-column">
+    {assign var=logoHtml value=''}
     {if $Logo}
         {image image=$Logo class="cologne-header-logo__img logo" alt="" title="" aria-hidden="true"
                width=$Template->getAttribute('logoWidth')|escape:'html'|default:false
                height=$Template->getAttribute('logoHeight')|escape:'html'|default:false
                assign=logoHtml}
-        {assign var=Home value=$Project->get(1)}
-        {assign var=homeUrl value=$Home->getUrlRewritten()}
-        {if $logoHtml && $homeUrl}
-            <a href="{$homeUrl|escape:'html'}" class="cologne-header-logo-link"
-               aria-label="{$Home->getAttribute('title')|trim|default:$Project->getTitle()|escape:'html'}">
+    {/if}
+    {assign var=Home value=$Project->get(1)}
+    {assign var=homeUrl value=$Home->getUrlRewritten()}
+    {assign var=logoTitle value=$Template->getAttribute('logoTitle')|default:''}
+    {if $homeUrl}
+        <a href="{$homeUrl|escape:'html'}" class="cologne-header-logo-link"
+           aria-label="{$Home->getAttribute('title')|trim|default:$Project->getTitle()|escape:'html'}"{if $logoTitle !== ''} title="{$logoTitle|escape:'html'}"{/if}>
+            {if $logoHtml|trim}
                 {$logoHtml}
-            </a>
-        {/if}
+            {else}
+                {$Home->getAttribute('title')|trim|default:$Project->getTitle()|escape:'html'}
+            {/if}
+            {if $logoHtml|trim && $Template->getAttribute('navigationLogoVariants')}
+                {foreach $Template->getAttribute('navigationLogoVariants') as $variant => $VariantLogo}
+                    {if $VariantLogo}
+                        {image image=$VariantLogo class="cologne-header-logo__img logo" alt="" title="" aria-hidden="true"
+                               height=$Template->getAttribute('logoHeight')|escape:'html'|default:false
+                               assign=variantHtml}
+                        {if $variantHtml|trim}
+                            <span data-logo-variant="{$variant|escape:'html'}" hidden>{$variantHtml}</span>
+                        {/if}
+                    {/if}
+                {/foreach}
+            {/if}
+        </a>
     {/if}
 </div>

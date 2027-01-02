@@ -32,6 +32,7 @@ class EventHandlerTest extends TestCase
         $Smarty = new Smarty();
 
         EventHandler::onSmartyInit($Smarty);
+        EventHandler::onSmartyInit($Smarty);
 
         self::assertSame(
             '\\QUI\\TemplateCologne\\Utils',
@@ -43,6 +44,36 @@ class EventHandlerTest extends TestCase
         );
         self::assertArrayHasKey('sizeof', $Smarty->registered_plugins['modifier']);
         self::assertArrayHasKey('is_numeric', $Smarty->registered_plugins['modifier']);
+    }
+
+    public function testSmartyInitializationPreservesIndependentRegistrations(): void
+    {
+        $classes = ['QUI\TemplateCologne\Utils', 'QUI\Bricks\Manager'];
+
+        foreach ($classes as $existing) {
+            foreach (['sizeof', 'is_numeric'] as $modifier) {
+                $Smarty = new Smarty();
+                $Smarty->registerClass($existing, \stdClass::class);
+                $Smarty->registerPlugin('modifier', $modifier, 'strlen');
+
+                EventHandler::onSmartyInit($Smarty);
+                EventHandler::onSmartyInit($Smarty);
+
+                foreach ($classes as $name) {
+                    self::assertSame(
+                        $name === $existing ? \stdClass::class : '\\' . $name,
+                        $Smarty->registered_classes[$name]
+                    );
+                }
+
+                foreach (['sizeof', 'is_numeric'] as $name) {
+                    self::assertSame(
+                        $name === $modifier ? 'strlen' : $name,
+                        $Smarty->registered_plugins['modifier'][$name][0]
+                    );
+                }
+            }
+        }
     }
 
     public function testBuyNowButtonIsNotAddedWithoutProject(): void

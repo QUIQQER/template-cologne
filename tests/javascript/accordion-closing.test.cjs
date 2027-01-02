@@ -7,7 +7,7 @@ const {Script} = require('node:vm');
 
 // Isolate Cologne's anchor listeners, including cancellation during the initial page load.
 const source = readFileSync(join(__dirname, '../../bin/javascript/init.js'), 'utf8');
-const startup = source.slice(source.indexOf('const initialHash'), source.indexOf('    require(['));
+const startup = source.slice(source.indexOf('const initialHash'), source.indexOf('    function startupFailed('));
 const anchors = source.match(/^        function (?:focusTarget|initScrollToAnchor)\(.*?^        }/gms);
 assert.equal(anchors.length, 2);
 const script = new Script(`'use strict';\n${startup}\n${anchors.join('\n')}\ninitScrollToAnchor(null)`);

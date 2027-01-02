@@ -1,0 +1,382 @@
+/* Only inherit explicit shades. Utilities mix defaults where the local base color is known. */
+:where(:root) {
+    --qui-colors-primary-25: var(--theme--qui-colors-primary-25);
+    --qui-colors-primary-50: var(--theme--qui-colors-primary-50);
+    --qui-colors-primary-100: var(--theme--qui-colors-primary-100);
+    --qui-colors-primary-200: var(--theme--qui-colors-primary-200);
+    --qui-colors-primary-300: var(--theme--qui-colors-primary-300);
+    --qui-colors-primary-400: var(--theme--qui-colors-primary-400);
+    --qui-colors-primary-500: var(--theme--qui-colors-primary-500);
+    --qui-colors-primary-600: var(--theme--qui-colors-primary-600);
+    --qui-colors-primary-700: var(--theme--qui-colors-primary-700);
+    --qui-colors-primary-800: var(--theme--qui-colors-primary-800);
+    --qui-colors-primary-900: var(--theme--qui-colors-primary-900);
+    --qui-colors-primary-950: var(--theme--qui-colors-primary-950);
+
+    --qui-colors-secondary-25: var(--theme--qui-colors-secondary-25);
+    --qui-colors-secondary-50: var(--theme--qui-colors-secondary-50);
+    --qui-colors-secondary-100: var(--theme--qui-colors-secondary-100);
+    --qui-colors-secondary-200: var(--theme--qui-colors-secondary-200);
+    --qui-colors-secondary-300: var(--theme--qui-colors-secondary-300);
+    --qui-colors-secondary-400: var(--theme--qui-colors-secondary-400);
+    --qui-colors-secondary-500: var(--theme--qui-colors-secondary-500);
+    --qui-colors-secondary-600: var(--theme--qui-colors-secondary-600);
+    --qui-colors-secondary-700: var(--theme--qui-colors-secondary-700);
+    --qui-colors-secondary-800: var(--theme--qui-colors-secondary-800);
+    --qui-colors-secondary-900: var(--theme--qui-colors-secondary-900);
+    --qui-colors-secondary-950: var(--theme--qui-colors-secondary-950);
+
+    --qui-colors-success-25: var(--theme--qui-colors-success-25);
+    --qui-colors-success-50: var(--theme--qui-colors-success-50);
+    --qui-colors-success-100: var(--theme--qui-colors-success-100);
+    --qui-colors-success-200: var(--theme--qui-colors-success-200);
+    --qui-colors-success-300: var(--theme--qui-colors-success-300);
+    --qui-colors-success-400: var(--theme--qui-colors-success-400);
+    --qui-colors-success-500: var(--theme--qui-colors-success-500);
+    --qui-colors-success-600: var(--theme--qui-colors-success-600);
+    --qui-colors-success-700: var(--theme--qui-colors-success-700);
+    --qui-colors-success-800: var(--theme--qui-colors-success-800);
+    --qui-colors-success-900: var(--theme--qui-colors-success-900);
+    --qui-colors-success-950: var(--theme--qui-colors-success-950);
+
+    --qui-colors-danger-25: var(--theme--qui-colors-danger-25);
+    --qui-colors-danger-50: var(--theme--qui-colors-danger-50);
+    --qui-colors-danger-100: var(--theme--qui-colors-danger-100);
+    --qui-colors-danger-200: var(--theme--qui-colors-danger-200);
+    --qui-colors-danger-300: var(--theme--qui-colors-danger-300);
+    --qui-colors-danger-400: var(--theme--qui-colors-danger-400);
+    --qui-colors-danger-500: var(--theme--qui-colors-danger-500);
+    --qui-colors-danger-600: var(--theme--qui-colors-danger-600);
+    --qui-colors-danger-700: var(--theme--qui-colors-danger-700);
+    --qui-colors-danger-800: var(--theme--qui-colors-danger-800);
+    --qui-colors-danger-900: var(--theme--qui-colors-danger-900);
+    --qui-colors-danger-950: var(--theme--qui-colors-danger-950);
+
+    --qui-colors-warning-25: var(--theme--qui-colors-warning-25);
+    --qui-colors-warning-50: var(--theme--qui-colors-warning-50);
+    --qui-colors-warning-100: var(--theme--qui-colors-warning-100);
+    --qui-colors-warning-200: var(--theme--qui-colors-warning-200);
+    --qui-colors-warning-300: var(--theme--qui-colors-warning-300);
+    --qui-colors-warning-400: var(--theme--qui-colors-warning-400);
+    --qui-colors-warning-500: var(--theme--qui-colors-warning-500);
+    --qui-colors-warning-600: var(--theme--qui-colors-warning-600);
+    --qui-colors-warning-700: var(--theme--qui-colors-warning-700);
+    --qui-colors-warning-800: var(--theme--qui-colors-warning-800);
+    --qui-colors-warning-900: var(--theme--qui-colors-warning-900);
+    --qui-colors-warning-950: var(--theme--qui-colors-warning-950);
+
+    --qui-colors-info-25: var(--theme--qui-colors-info-25);
+    --qui-colors-info-50: var(--theme--qui-colors-info-50);
+    --qui-colors-info-100: var(--theme--qui-colors-info-100);
+    --qui-colors-info-200: var(--theme--qui-colors-info-200);
+    --qui-colors-info-300: var(--theme--qui-colors-info-300);
+    --qui-colors-info-400: var(--theme--qui-colors-info-400);
+    --qui-colors-info-500: var(--theme--qui-colors-info-500);
+    --qui-colors-info-600: var(--theme--qui-colors-info-600);
+    --qui-colors-info-700: var(--theme--qui-colors-info-700);
+    --qui-colors-info-800: var(--theme--qui-colors-info-800);
+    --qui-colors-info-900: var(--theme--qui-colors-info-900);
+    --qui-colors-info-950: var(--theme--qui-colors-info-950);
+
+    --qui-colors-gray-25: var(--theme--qui-colors-gray-25);
+    --qui-colors-gray-50: var(--theme--qui-colors-gray-50);
+    --qui-colors-gray-100: var(--theme--qui-colors-gray-100);
+    --qui-colors-gray-200: var(--theme--qui-colors-gray-200);
+    --qui-colors-gray-300: var(--theme--qui-colors-gray-300);
+    --qui-colors-gray-400: var(--theme--qui-colors-gray-400);
+    --qui-colors-gray-500: var(--theme--qui-colors-gray-500);
+    --qui-colors-gray-600: var(--theme--qui-colors-gray-600);
+    --qui-colors-gray-700: var(--theme--qui-colors-gray-700);
+    --qui-colors-gray-800: var(--theme--qui-colors-gray-800);
+    --qui-colors-gray-900: var(--theme--qui-colors-gray-900);
+    --qui-colors-gray-950: var(--theme--qui-colors-gray-950);
+
+    --qui-colors-light-25: var(--theme--qui-colors-light-25);
+    --qui-colors-light-50: var(--theme--qui-colors-light-50);
+    --qui-colors-light-100: var(--theme--qui-colors-light-100);
+    --qui-colors-light-200: var(--theme--qui-colors-light-200);
+    --qui-colors-light-300: var(--theme--qui-colors-light-300);
+    --qui-colors-light-400: var(--theme--qui-colors-light-400);
+    --qui-colors-light-500: var(--theme--qui-colors-light-500);
+    --qui-colors-light-600: var(--theme--qui-colors-light-600);
+    --qui-colors-light-700: var(--theme--qui-colors-light-700);
+    --qui-colors-light-800: var(--theme--qui-colors-light-800);
+    --qui-colors-light-900: var(--theme--qui-colors-light-900);
+    --qui-colors-light-950: var(--theme--qui-colors-light-950);
+
+    --qui-colors-dark-25: var(--theme--qui-colors-dark-25);
+    --qui-colors-dark-50: var(--theme--qui-colors-dark-50);
+    --qui-colors-dark-100: var(--theme--qui-colors-dark-100);
+    --qui-colors-dark-200: var(--theme--qui-colors-dark-200);
+    --qui-colors-dark-300: var(--theme--qui-colors-dark-300);
+    --qui-colors-dark-400: var(--theme--qui-colors-dark-400);
+    --qui-colors-dark-500: var(--theme--qui-colors-dark-500);
+    --qui-colors-dark-600: var(--theme--qui-colors-dark-600);
+    --qui-colors-dark-700: var(--theme--qui-colors-dark-700);
+    --qui-colors-dark-800: var(--theme--qui-colors-dark-800);
+    --qui-colors-dark-900: var(--theme--qui-colors-dark-900);
+    --qui-colors-dark-950: var(--theme--qui-colors-dark-950);
+}
+
+/* Project shades take precedence over the local palette. */
+
+.bg-body { background-color: var(--qui-colors-background); }
+.text-soft,
+.link-soft { color: var(--qui-colors-text-soft); }
+
+.link-soft:is(:hover, :focus) {
+    color: var(--qui-colors-text-muted);
+    text-decoration: underline;
+}
+
+/* Primary */
+.bg-primary-25 { background-color: var(--qui-colors-primary-25, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 5%, white)); }
+.text-primary-25 { color: var(--qui-colors-primary-25, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 5%, white)); }
+.bg-primary-50 { background-color: var(--qui-colors-primary-50, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 10%, white)); }
+.text-primary-50 { color: var(--qui-colors-primary-50, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 10%, white)); }
+.bg-primary-100 { background-color: var(--qui-colors-primary-100, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 20%, white)); }
+.text-primary-100 { color: var(--qui-colors-primary-100, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 20%, white)); }
+.bg-primary-200 { background-color: var(--qui-colors-primary-200, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 40%, white)); }
+.text-primary-200 { color: var(--qui-colors-primary-200, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 40%, white)); }
+.bg-primary-300 { background-color: var(--qui-colors-primary-300, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 60%, white)); }
+.text-primary-300 { color: var(--qui-colors-primary-300, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 60%, white)); }
+.bg-primary-400 { background-color: var(--qui-colors-primary-400, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 80%, white)); }
+.text-primary-400 { color: var(--qui-colors-primary-400, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 80%, white)); }
+.bg-primary-500 { background-color: var(--qui-colors-primary-500, var(--qui-colors-primary, #2164ae)); }
+.text-primary-500 { color: var(--qui-colors-primary-500, var(--qui-colors-primary, #2164ae)); }
+.bg-primary-600 { background-color: var(--qui-colors-primary-600, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 90%, black)); }
+.text-primary-600 { color: var(--qui-colors-primary-600, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 90%, black)); }
+.bg-primary-700 { background-color: var(--qui-colors-primary-700, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 80%, black)); }
+.text-primary-700 { color: var(--qui-colors-primary-700, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 80%, black)); }
+.bg-primary-800 { background-color: var(--qui-colors-primary-800, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 70%, black)); }
+.text-primary-800 { color: var(--qui-colors-primary-800, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 70%, black)); }
+.bg-primary-900 { background-color: var(--qui-colors-primary-900, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 60%, black)); }
+.text-primary-900 { color: var(--qui-colors-primary-900, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 60%, black)); }
+.bg-primary-950 { background-color: var(--qui-colors-primary-950, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 50%, black)); }
+.text-primary-950 { color: var(--qui-colors-primary-950, color-mix(in srgb, var(--qui-colors-primary, #2164ae) 50%, black)); }
+.bg-primary { background-color: var(--qui-colors-primary, #2164ae); }
+.text-primary { color: var(--qui-colors-primary, #2164ae); }
+
+/* Secondary */
+.bg-secondary-25 { background-color: var(--qui-colors-secondary-25, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 5%, white)); }
+.text-secondary-25 { color: var(--qui-colors-secondary-25, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 5%, white)); }
+.bg-secondary-50 { background-color: var(--qui-colors-secondary-50, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 10%, white)); }
+.text-secondary-50 { color: var(--qui-colors-secondary-50, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 10%, white)); }
+.bg-secondary-100 { background-color: var(--qui-colors-secondary-100, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 20%, white)); }
+.text-secondary-100 { color: var(--qui-colors-secondary-100, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 20%, white)); }
+.bg-secondary-200 { background-color: var(--qui-colors-secondary-200, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 40%, white)); }
+.text-secondary-200 { color: var(--qui-colors-secondary-200, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 40%, white)); }
+.bg-secondary-300 { background-color: var(--qui-colors-secondary-300, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 60%, white)); }
+.text-secondary-300 { color: var(--qui-colors-secondary-300, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 60%, white)); }
+.bg-secondary-400 { background-color: var(--qui-colors-secondary-400, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 80%, white)); }
+.text-secondary-400 { color: var(--qui-colors-secondary-400, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 80%, white)); }
+.bg-secondary-500 { background-color: var(--qui-colors-secondary-500, var(--qui-colors-secondary, #6c757d)); }
+.text-secondary-500 { color: var(--qui-colors-secondary-500, var(--qui-colors-secondary, #6c757d)); }
+.bg-secondary-600 { background-color: var(--qui-colors-secondary-600, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 90%, black)); }
+.text-secondary-600 { color: var(--qui-colors-secondary-600, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 90%, black)); }
+.bg-secondary-700 { background-color: var(--qui-colors-secondary-700, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 80%, black)); }
+.text-secondary-700 { color: var(--qui-colors-secondary-700, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 80%, black)); }
+.bg-secondary-800 { background-color: var(--qui-colors-secondary-800, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 70%, black)); }
+.text-secondary-800 { color: var(--qui-colors-secondary-800, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 70%, black)); }
+.bg-secondary-900 { background-color: var(--qui-colors-secondary-900, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 60%, black)); }
+.text-secondary-900 { color: var(--qui-colors-secondary-900, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 60%, black)); }
+.bg-secondary-950 { background-color: var(--qui-colors-secondary-950, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 50%, black)); }
+.text-secondary-950 { color: var(--qui-colors-secondary-950, color-mix(in srgb, var(--qui-colors-secondary, #6c757d) 50%, black)); }
+.bg-secondary { background-color: var(--qui-colors-secondary, #6c757d); }
+.text-secondary { color: var(--qui-colors-secondary, #6c757d); }
+
+/* Success */
+.bg-success-25 { background-color: var(--qui-colors-success-25, color-mix(in srgb, var(--qui-colors-success, #28a745) 5%, white)); }
+.text-success-25 { color: var(--qui-colors-success-25, color-mix(in srgb, var(--qui-colors-success, #28a745) 5%, white)); }
+.bg-success-50 { background-color: var(--qui-colors-success-50, color-mix(in srgb, var(--qui-colors-success, #28a745) 10%, white)); }
+.text-success-50 { color: var(--qui-colors-success-50, color-mix(in srgb, var(--qui-colors-success, #28a745) 10%, white)); }
+.bg-success-100 { background-color: var(--qui-colors-success-100, color-mix(in srgb, var(--qui-colors-success, #28a745) 20%, white)); }
+.text-success-100 { color: var(--qui-colors-success-100, color-mix(in srgb, var(--qui-colors-success, #28a745) 20%, white)); }
+.bg-success-200 { background-color: var(--qui-colors-success-200, color-mix(in srgb, var(--qui-colors-success, #28a745) 40%, white)); }
+.text-success-200 { color: var(--qui-colors-success-200, color-mix(in srgb, var(--qui-colors-success, #28a745) 40%, white)); }
+.bg-success-300 { background-color: var(--qui-colors-success-300, color-mix(in srgb, var(--qui-colors-success, #28a745) 60%, white)); }
+.text-success-300 { color: var(--qui-colors-success-300, color-mix(in srgb, var(--qui-colors-success, #28a745) 60%, white)); }
+.bg-success-400 { background-color: var(--qui-colors-success-400, color-mix(in srgb, var(--qui-colors-success, #28a745) 80%, white)); }
+.text-success-400 { color: var(--qui-colors-success-400, color-mix(in srgb, var(--qui-colors-success, #28a745) 80%, white)); }
+.bg-success-500 { background-color: var(--qui-colors-success-500, var(--qui-colors-success, #28a745)); }
+.text-success-500 { color: var(--qui-colors-success-500, var(--qui-colors-success, #28a745)); }
+.bg-success-600 { background-color: var(--qui-colors-success-600, color-mix(in srgb, var(--qui-colors-success, #28a745) 90%, black)); }
+.text-success-600 { color: var(--qui-colors-success-600, color-mix(in srgb, var(--qui-colors-success, #28a745) 90%, black)); }
+.bg-success-700 { background-color: var(--qui-colors-success-700, color-mix(in srgb, var(--qui-colors-success, #28a745) 80%, black)); }
+.text-success-700 { color: var(--qui-colors-success-700, color-mix(in srgb, var(--qui-colors-success, #28a745) 80%, black)); }
+.bg-success-800 { background-color: var(--qui-colors-success-800, color-mix(in srgb, var(--qui-colors-success, #28a745) 70%, black)); }
+.text-success-800 { color: var(--qui-colors-success-800, color-mix(in srgb, var(--qui-colors-success, #28a745) 70%, black)); }
+.bg-success-900 { background-color: var(--qui-colors-success-900, color-mix(in srgb, var(--qui-colors-success, #28a745) 60%, black)); }
+.text-success-900 { color: var(--qui-colors-success-900, color-mix(in srgb, var(--qui-colors-success, #28a745) 60%, black)); }
+.bg-success-950 { background-color: var(--qui-colors-success-950, color-mix(in srgb, var(--qui-colors-success, #28a745) 50%, black)); }
+.text-success-950 { color: var(--qui-colors-success-950, color-mix(in srgb, var(--qui-colors-success, #28a745) 50%, black)); }
+.bg-success { background-color: var(--qui-colors-success, #28a745); }
+.text-success { color: var(--qui-colors-success, #28a745); }
+
+/* Danger */
+.bg-danger-25 { background-color: var(--qui-colors-danger-25, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 5%, white)); }
+.text-danger-25 { color: var(--qui-colors-danger-25, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 5%, white)); }
+.bg-danger-50 { background-color: var(--qui-colors-danger-50, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 10%, white)); }
+.text-danger-50 { color: var(--qui-colors-danger-50, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 10%, white)); }
+.bg-danger-100 { background-color: var(--qui-colors-danger-100, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 20%, white)); }
+.text-danger-100 { color: var(--qui-colors-danger-100, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 20%, white)); }
+.bg-danger-200 { background-color: var(--qui-colors-danger-200, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 40%, white)); }
+.text-danger-200 { color: var(--qui-colors-danger-200, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 40%, white)); }
+.bg-danger-300 { background-color: var(--qui-colors-danger-300, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 60%, white)); }
+.text-danger-300 { color: var(--qui-colors-danger-300, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 60%, white)); }
+.bg-danger-400 { background-color: var(--qui-colors-danger-400, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 80%, white)); }
+.text-danger-400 { color: var(--qui-colors-danger-400, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 80%, white)); }
+.bg-danger-500 { background-color: var(--qui-colors-danger-500, var(--qui-colors-danger, #dc4139)); }
+.text-danger-500 { color: var(--qui-colors-danger-500, var(--qui-colors-danger, #dc4139)); }
+.bg-danger-600 { background-color: var(--qui-colors-danger-600, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 90%, black)); }
+.text-danger-600 { color: var(--qui-colors-danger-600, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 90%, black)); }
+.bg-danger-700 { background-color: var(--qui-colors-danger-700, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 80%, black)); }
+.text-danger-700 { color: var(--qui-colors-danger-700, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 80%, black)); }
+.bg-danger-800 { background-color: var(--qui-colors-danger-800, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 70%, black)); }
+.text-danger-800 { color: var(--qui-colors-danger-800, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 70%, black)); }
+.bg-danger-900 { background-color: var(--qui-colors-danger-900, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 60%, black)); }
+.text-danger-900 { color: var(--qui-colors-danger-900, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 60%, black)); }
+.bg-danger-950 { background-color: var(--qui-colors-danger-950, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 50%, black)); }
+.text-danger-950 { color: var(--qui-colors-danger-950, color-mix(in srgb, var(--qui-colors-danger, #dc4139) 50%, black)); }
+.bg-danger { background-color: var(--qui-colors-danger, #dc4139); }
+.text-danger { color: var(--qui-colors-danger, #dc4139); }
+
+/* Warning */
+.bg-warning-25 { background-color: var(--qui-colors-warning-25, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 5%, white)); }
+.text-warning-25 { color: var(--qui-colors-warning-25, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 5%, white)); }
+.bg-warning-50 { background-color: var(--qui-colors-warning-50, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 10%, white)); }
+.text-warning-50 { color: var(--qui-colors-warning-50, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 10%, white)); }
+.bg-warning-100 { background-color: var(--qui-colors-warning-100, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 20%, white)); }
+.text-warning-100 { color: var(--qui-colors-warning-100, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 20%, white)); }
+.bg-warning-200 { background-color: var(--qui-colors-warning-200, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 40%, white)); }
+.text-warning-200 { color: var(--qui-colors-warning-200, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 40%, white)); }
+.bg-warning-300 { background-color: var(--qui-colors-warning-300, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 60%, white)); }
+.text-warning-300 { color: var(--qui-colors-warning-300, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 60%, white)); }
+.bg-warning-400 { background-color: var(--qui-colors-warning-400, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 80%, white)); }
+.text-warning-400 { color: var(--qui-colors-warning-400, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 80%, white)); }
+.bg-warning-500 { background-color: var(--qui-colors-warning-500, var(--qui-colors-warning, #ffd147)); }
+.text-warning-500 { color: var(--qui-colors-warning-500, var(--qui-colors-warning, #ffd147)); }
+.bg-warning-600 { background-color: var(--qui-colors-warning-600, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 90%, black)); }
+.text-warning-600 { color: var(--qui-colors-warning-600, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 90%, black)); }
+.bg-warning-700 { background-color: var(--qui-colors-warning-700, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 80%, black)); }
+.text-warning-700 { color: var(--qui-colors-warning-700, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 80%, black)); }
+.bg-warning-800 { background-color: var(--qui-colors-warning-800, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 70%, black)); }
+.text-warning-800 { color: var(--qui-colors-warning-800, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 70%, black)); }
+.bg-warning-900 { background-color: var(--qui-colors-warning-900, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 60%, black)); }
+.text-warning-900 { color: var(--qui-colors-warning-900, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 60%, black)); }
+.bg-warning-950 { background-color: var(--qui-colors-warning-950, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 50%, black)); }
+.text-warning-950 { color: var(--qui-colors-warning-950, color-mix(in srgb, var(--qui-colors-warning, #ffd147) 50%, black)); }
+.bg-warning { background-color: var(--qui-colors-warning, #ffd147); }
+.text-warning { color: var(--qui-colors-warning, #ffd147); }
+
+/* Info */
+.bg-info-25 { background-color: var(--qui-colors-info-25, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 5%, white)); }
+.text-info-25 { color: var(--qui-colors-info-25, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 5%, white)); }
+.bg-info-50 { background-color: var(--qui-colors-info-50, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 10%, white)); }
+.text-info-50 { color: var(--qui-colors-info-50, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 10%, white)); }
+.bg-info-100 { background-color: var(--qui-colors-info-100, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 20%, white)); }
+.text-info-100 { color: var(--qui-colors-info-100, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 20%, white)); }
+.bg-info-200 { background-color: var(--qui-colors-info-200, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 40%, white)); }
+.text-info-200 { color: var(--qui-colors-info-200, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 40%, white)); }
+.bg-info-300 { background-color: var(--qui-colors-info-300, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 60%, white)); }
+.text-info-300 { color: var(--qui-colors-info-300, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 60%, white)); }
+.bg-info-400 { background-color: var(--qui-colors-info-400, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 80%, white)); }
+.text-info-400 { color: var(--qui-colors-info-400, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 80%, white)); }
+.bg-info-500 { background-color: var(--qui-colors-info-500, var(--qui-colors-info, #51a1c0)); }
+.text-info-500 { color: var(--qui-colors-info-500, var(--qui-colors-info, #51a1c0)); }
+.bg-info-600 { background-color: var(--qui-colors-info-600, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 90%, black)); }
+.text-info-600 { color: var(--qui-colors-info-600, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 90%, black)); }
+.bg-info-700 { background-color: var(--qui-colors-info-700, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 80%, black)); }
+.text-info-700 { color: var(--qui-colors-info-700, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 80%, black)); }
+.bg-info-800 { background-color: var(--qui-colors-info-800, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 70%, black)); }
+.text-info-800 { color: var(--qui-colors-info-800, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 70%, black)); }
+.bg-info-900 { background-color: var(--qui-colors-info-900, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 60%, black)); }
+.text-info-900 { color: var(--qui-colors-info-900, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 60%, black)); }
+.bg-info-950 { background-color: var(--qui-colors-info-950, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 50%, black)); }
+.text-info-950 { color: var(--qui-colors-info-950, color-mix(in srgb, var(--qui-colors-info, #51a1c0) 50%, black)); }
+.bg-info { background-color: var(--qui-colors-info, #51a1c0); }
+.text-info { color: var(--qui-colors-info, #51a1c0); }
+
+/* Gray */
+.bg-gray-25 { background-color: var(--qui-colors-gray-25, color-mix(in srgb, var(--qui-colors-gray, #606975) 5%, white)); }
+.text-gray-25 { color: var(--qui-colors-gray-25, color-mix(in srgb, var(--qui-colors-gray, #606975) 5%, white)); }
+.bg-gray-50 { background-color: var(--qui-colors-gray-50, color-mix(in srgb, var(--qui-colors-gray, #606975) 10%, white)); }
+.text-gray-50 { color: var(--qui-colors-gray-50, color-mix(in srgb, var(--qui-colors-gray, #606975) 10%, white)); }
+.bg-gray-100 { background-color: var(--qui-colors-gray-100, color-mix(in srgb, var(--qui-colors-gray, #606975) 20%, white)); }
+.text-gray-100 { color: var(--qui-colors-gray-100, color-mix(in srgb, var(--qui-colors-gray, #606975) 20%, white)); }
+.bg-gray-200 { background-color: var(--qui-colors-gray-200, color-mix(in srgb, var(--qui-colors-gray, #606975) 40%, white)); }
+.text-gray-200 { color: var(--qui-colors-gray-200, color-mix(in srgb, var(--qui-colors-gray, #606975) 40%, white)); }
+.bg-gray-300 { background-color: var(--qui-colors-gray-300, color-mix(in srgb, var(--qui-colors-gray, #606975) 60%, white)); }
+.text-gray-300 { color: var(--qui-colors-gray-300, color-mix(in srgb, var(--qui-colors-gray, #606975) 60%, white)); }
+.bg-gray-400 { background-color: var(--qui-colors-gray-400, color-mix(in srgb, var(--qui-colors-gray, #606975) 80%, white)); }
+.text-gray-400 { color: var(--qui-colors-gray-400, color-mix(in srgb, var(--qui-colors-gray, #606975) 80%, white)); }
+.bg-gray-500 { background-color: var(--qui-colors-gray-500, var(--qui-colors-gray, #606975)); }
+.text-gray-500 { color: var(--qui-colors-gray-500, var(--qui-colors-gray, #606975)); }
+.bg-gray-600 { background-color: var(--qui-colors-gray-600, color-mix(in srgb, var(--qui-colors-gray, #606975) 90%, black)); }
+.text-gray-600 { color: var(--qui-colors-gray-600, color-mix(in srgb, var(--qui-colors-gray, #606975) 90%, black)); }
+.bg-gray-700 { background-color: var(--qui-colors-gray-700, color-mix(in srgb, var(--qui-colors-gray, #606975) 80%, black)); }
+.text-gray-700 { color: var(--qui-colors-gray-700, color-mix(in srgb, var(--qui-colors-gray, #606975) 80%, black)); }
+.bg-gray-800 { background-color: var(--qui-colors-gray-800, color-mix(in srgb, var(--qui-colors-gray, #606975) 70%, black)); }
+.text-gray-800 { color: var(--qui-colors-gray-800, color-mix(in srgb, var(--qui-colors-gray, #606975) 70%, black)); }
+.bg-gray-900 { background-color: var(--qui-colors-gray-900, color-mix(in srgb, var(--qui-colors-gray, #606975) 60%, black)); }
+.text-gray-900 { color: var(--qui-colors-gray-900, color-mix(in srgb, var(--qui-colors-gray, #606975) 60%, black)); }
+.bg-gray-950 { background-color: var(--qui-colors-gray-950, color-mix(in srgb, var(--qui-colors-gray, #606975) 50%, black)); }
+.text-gray-950 { color: var(--qui-colors-gray-950, color-mix(in srgb, var(--qui-colors-gray, #606975) 50%, black)); }
+.bg-gray { background-color: var(--qui-colors-gray, #606975); }
+.text-gray { color: var(--qui-colors-gray, #606975); }
+
+/* Light */
+.bg-light-25 { background-color: var(--qui-colors-light-25, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 5%, white)); }
+.text-light-25 { color: var(--qui-colors-light-25, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 5%, white)); }
+.bg-light-50 { background-color: var(--qui-colors-light-50, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 10%, white)); }
+.text-light-50 { color: var(--qui-colors-light-50, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 10%, white)); }
+.bg-light-100 { background-color: var(--qui-colors-light-100, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 20%, white)); }
+.text-light-100 { color: var(--qui-colors-light-100, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 20%, white)); }
+.bg-light-200 { background-color: var(--qui-colors-light-200, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 40%, white)); }
+.text-light-200 { color: var(--qui-colors-light-200, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 40%, white)); }
+.bg-light-300 { background-color: var(--qui-colors-light-300, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 60%, white)); }
+.text-light-300 { color: var(--qui-colors-light-300, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 60%, white)); }
+.bg-light-400 { background-color: var(--qui-colors-light-400, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 80%, white)); }
+.text-light-400 { color: var(--qui-colors-light-400, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 80%, white)); }
+.bg-light-500 { background-color: var(--qui-colors-light-500, var(--qui-colors-light, #e5e5e5)); }
+.text-light-500 { color: var(--qui-colors-light-500, var(--qui-colors-light, #e5e5e5)); }
+.bg-light-600 { background-color: var(--qui-colors-light-600, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 90%, black)); }
+.text-light-600 { color: var(--qui-colors-light-600, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 90%, black)); }
+.bg-light-700 { background-color: var(--qui-colors-light-700, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 80%, black)); }
+.text-light-700 { color: var(--qui-colors-light-700, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 80%, black)); }
+.bg-light-800 { background-color: var(--qui-colors-light-800, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 70%, black)); }
+.text-light-800 { color: var(--qui-colors-light-800, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 70%, black)); }
+.bg-light-900 { background-color: var(--qui-colors-light-900, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 60%, black)); }
+.text-light-900 { color: var(--qui-colors-light-900, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 60%, black)); }
+.bg-light-950 { background-color: var(--qui-colors-light-950, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 50%, black)); }
+.text-light-950 { color: var(--qui-colors-light-950, color-mix(in srgb, var(--qui-colors-light, #e5e5e5) 50%, black)); }
+.bg-light { background-color: var(--qui-colors-light, #e5e5e5); }
+.text-light { color: var(--qui-colors-light, #e5e5e5); }
+
+/* Dark */
+.bg-dark-25 { background-color: var(--qui-colors-dark-25, color-mix(in srgb, var(--qui-colors-dark, #393f46) 5%, white)); }
+.text-dark-25 { color: var(--qui-colors-dark-25, color-mix(in srgb, var(--qui-colors-dark, #393f46) 5%, white)); }
+.bg-dark-50 { background-color: var(--qui-colors-dark-50, color-mix(in srgb, var(--qui-colors-dark, #393f46) 10%, white)); }
+.text-dark-50 { color: var(--qui-colors-dark-50, color-mix(in srgb, var(--qui-colors-dark, #393f46) 10%, white)); }
+.bg-dark-100 { background-color: var(--qui-colors-dark-100, color-mix(in srgb, var(--qui-colors-dark, #393f46) 20%, white)); }
+.text-dark-100 { color: var(--qui-colors-dark-100, color-mix(in srgb, var(--qui-colors-dark, #393f46) 20%, white)); }
+.bg-dark-200 { background-color: var(--qui-colors-dark-200, color-mix(in srgb, var(--qui-colors-dark, #393f46) 40%, white)); }
+.text-dark-200 { color: var(--qui-colors-dark-200, color-mix(in srgb, var(--qui-colors-dark, #393f46) 40%, white)); }
+.bg-dark-300 { background-color: var(--qui-colors-dark-300, color-mix(in srgb, var(--qui-colors-dark, #393f46) 60%, white)); }
+.text-dark-300 { color: var(--qui-colors-dark-300, color-mix(in srgb, var(--qui-colors-dark, #393f46) 60%, white)); }
+.bg-dark-400 { background-color: var(--qui-colors-dark-400, color-mix(in srgb, var(--qui-colors-dark, #393f46) 80%, white)); }
+.text-dark-400 { color: var(--qui-colors-dark-400, color-mix(in srgb, var(--qui-colors-dark, #393f46) 80%, white)); }
+.bg-dark-500 { background-color: var(--qui-colors-dark-500, var(--qui-colors-dark, #393f46)); }
+.text-dark-500 { color: var(--qui-colors-dark-500, var(--qui-colors-dark, #393f46)); }
+.bg-dark-600 { background-color: var(--qui-colors-dark-600, color-mix(in srgb, var(--qui-colors-dark, #393f46) 90%, black)); }
+.text-dark-600 { color: var(--qui-colors-dark-600, color-mix(in srgb, var(--qui-colors-dark, #393f46) 90%, black)); }
+.bg-dark-700 { background-color: var(--qui-colors-dark-700, color-mix(in srgb, var(--qui-colors-dark, #393f46) 80%, black)); }
+.text-dark-700 { color: var(--qui-colors-dark-700, color-mix(in srgb, var(--qui-colors-dark, #393f46) 80%, black)); }
+.bg-dark-800 { background-color: var(--qui-colors-dark-800, color-mix(in srgb, var(--qui-colors-dark, #393f46) 70%, black)); }
+.text-dark-800 { color: var(--qui-colors-dark-800, color-mix(in srgb, var(--qui-colors-dark, #393f46) 70%, black)); }
+.bg-dark-900 { background-color: var(--qui-colors-dark-900, color-mix(in srgb, var(--qui-colors-dark, #393f46) 60%, black)); }
+.text-dark-900 { color: var(--qui-colors-dark-900, color-mix(in srgb, var(--qui-colors-dark, #393f46) 60%, black)); }
+.bg-dark-950 { background-color: var(--qui-colors-dark-950, color-mix(in srgb, var(--qui-colors-dark, #393f46) 50%, black)); }
+.text-dark-950 { color: var(--qui-colors-dark-950, color-mix(in srgb, var(--qui-colors-dark, #393f46) 50%, black)); }
+.bg-dark { background-color: var(--qui-colors-dark, #393f46); }
+.text-dark { color: var(--qui-colors-dark, #393f46); }

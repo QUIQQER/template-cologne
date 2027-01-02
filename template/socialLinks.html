@@ -1,0 +1,6 @@
+{foreach $links as $name => $link}
+    <a href="{$link.url|escape:'html'}" {if $navigation}class="topbar-social-link" data-name="configured-social-link"{/if}
+       target="_blank" rel="noopener noreferrer" aria-label="{$name|escape:'html'}">
+        <span class="fa-brands {$link.icon|escape:'html'}" aria-hidden="true"></span>
+    </a>
+{/foreach}

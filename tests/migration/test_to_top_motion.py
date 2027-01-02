@@ -31,14 +31,26 @@ class ToTopMotion(unittest.TestCase):
                     for selectors, declarations in rules
                 ))
 
+    def test_footer_bar_and_pointer_states(self):
+        styles = css("style") + css("footer")
+        self.assertRegex(styles, r"\.toTop \{[^}]*pointer-events: none;")
+        self.assertRegex(styles, r"\.toTop__show \{[^}]*pointer-events: auto;")
+        footer = (ROOT / "template/footer/footer.html").read_text()
+        self.assertIn("getAttribute('showToTopBar')", footer)
+        self.assertIn('data-name="toTopBar"', footer)
+        for variant in ["badge", "dashed", "stacked"]:
+            self.assertIn(".toTopBar--" + variant, styles)
+        for variant in ["primary-outline", "light-outline"]:
+            self.assertIn("btn-" + variant, footer)
+
     def test_jump_and_preference_change(self):
         template = (ROOT / "template/footer/toTop.html").read_text()
         self.assertIn('href="#top" class="toTop" data-name="toTop"', template)
         scripts = ROOT / "bin/javascript"
         init = (scripts / "init.js").read_text()
-        start = init.index("const toTop =")
-        closing = "\n        }\n"
-        handler = init[start:init.index(closing, start) + len(closing)]
+        start = init.index("const Header =")
+        handler = init[start:init.index("initScrollToAnchor(", start)]
+        handler += init[init.index("function focusTarget("):init.index("function initScrollToAnchor(")]
         motion = (scripts / "Motion.js").read_text()
         harness = """
         const assert = require('node:assert/strict');
@@ -52,19 +64,25 @@ class ToTopMotion(unittest.TestCase):
         };
         const calls = [];
         const window = {
+            innerHeight: 600,
+            innerWidth: 800,
             matchMedia: query => {
                 assert.equal(query, '(prefers-reduced-motion: no-preference)');
                 return media;
             },
             scroll: options => calls.push(options),
-            addEventListener() {},
+            addEventListener(name, callback) {
+                if (name === 'pageshow') this.restore = callback;
+            },
             removeEventListener() {}
         };
         const document = {documentElement: {style: {scrollBehavior: ''}}};
+        document.body = {focus() { document.activeElement = this; }};
+        const getComputedStyle = node => node.style;
         const define = (_, deps, factory) => Motion = factory();
         """
         checks = """
-        function bind(selector) {
+        function bind(selector, withBar = false) {
             let update, click;
             const attributes = {};
             const link = {
@@ -74,12 +92,32 @@ class ToTopMotion(unittest.TestCase):
                 setAttribute: (name, value) => attributes[name] = value,
                 removeAttribute: name => delete attributes[name],
                 addEventListener: (name, fn) => {
-                    if (name === 'click') click = fn;
+                    if (name === 'click') click = event => fn({...event, currentTarget: link});
                 },
                 blur: () => document.activeElement = null
             };
-            document.querySelector = query => query === selector ? link : null;
-            let y = 300;
+            let top = 600;
+            let barClick;
+            let intersect;
+            window.IntersectionObserver = class {
+                constructor(callback) { intersect = callback; }
+                observe(node) { assert.equal(node, bar); }
+            };
+            const bar = {
+                style: {visibility: 'visible', pointerEvents: 'auto'},
+                closest: () => null,
+                getBoundingClientRect: () => ({top, bottom: top + 50, left: 0, right: 800, height: 50}),
+                focus: () => document.activeElement = bar,
+                addEventListener: (name, handler) => { barClick = handler; },
+                getAttribute: () => null,
+                hasAttribute: () => false
+            };
+            link.focus = () => document.activeElement = link;
+            document.querySelector = query => {
+                if (query === selector) return link;
+                return withBar && query.includes('toTopBar') ? bar : null;
+            };
+            let y = 0;
             const QUI = {
                 getScroll: () => ({y}),
                 addEvent(name, fn) {
@@ -90,8 +128,11 @@ class ToTopMotion(unittest.TestCase):
             HANDLER
             assert.equal(attributes.tabindex, '-1');
             assert.equal(attributes['aria-hidden'], 'true');
-            y = 301;
+            y = 300;
             update();
+            assert.equal(attributes.toTop__show, false);
+            y = 301;
+            window.restore();
             assert.equal(attributes.toTop__show, true);
             assert.equal(attributes['aria-hidden'], 'false');
             assert.equal(attributes.tabindex, undefined);
@@ -109,6 +150,28 @@ class ToTopMotion(unittest.TestCase):
                 click({...native, [key]: true});
             }
             click({...native, button: 1});
+            if (withBar) {
+                document.activeElement = link;
+                top = 599;
+                bar.style.visibility = 'hidden';
+                update();
+                assert.equal(attributes.toTop__show, true);
+                bar.style.visibility = 'visible';
+                bar.style.pointerEvents = 'none';
+                update();
+                assert.equal(attributes.toTop__show, true);
+                bar.style.pointerEvents = 'auto';
+                intersect();
+                assert.equal(attributes.toTop__show, false);
+                assert.equal(attributes.tabindex, '-1');
+                assert.equal(document.activeElement, bar);
+                barClick({button: 0, currentTarget: bar, preventDefault() {}});
+                assert.equal(document.activeElement, document.body);
+                bar.focus();
+                top = 600;
+                update();
+                assert.equal(document.activeElement, link);
+            }
             let prevented = false;
             document.activeElement = link;
             click({button: 0, preventDefault: () => prevented = true});
@@ -119,7 +182,7 @@ class ToTopMotion(unittest.TestCase):
             }
             y = 0;
             update();
-            assert.equal(document.activeElement, null);
+            assert.equal(document.activeElement, document.body);
             assert.equal(attributes.toTop__show, false);
             assert.equal(attributes['aria-hidden'], 'true');
             assert.equal(attributes.tabindex, '-1');
@@ -127,9 +190,12 @@ class ToTopMotion(unittest.TestCase):
         bind('a[data-name="toTop"][href="#top"]');
         media.matches = true;
         bind('a.toTop[href="#top"]');
+        bind('a[data-name="toTop"][href="#top"]', true);
         assert.deepEqual(calls, [
             {top: 0, behavior: 'instant'},
             {top: 0, behavior: 'smooth'},
+            {top: 0, behavior: 'instant'},
+            {top: 0, behavior: 'instant'},
             {top: 0, behavior: 'instant'}
         ]);
         """

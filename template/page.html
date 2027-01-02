@@ -1,11 +1,19 @@
-{if $header == 'afterNav' && $Template->getAttribute('showNav') && $Site->getAttribute('image_emotion')}
-    {fetch template="template/page/pageHeader.html" pageTitle=$pageTitle}
+{template_event name="quiqqer::template::body::pageBegin" Template=$Template}
+{assign var=breadcrumbAfterMenu value=($Template->getAttribute('breadcrumbPosition') === 'afterMenu')}
+{if $showBreadcrumb && $breadcrumbAfterMenu}
+    {fetch template="template/page/breadcrumbSlot.html" pageTitle=$pageTitle Site=$Site Template=$Template}
+{/if}
+
+{if $header == 'afterNav' && $Template->getAttribute('showNav')}
+    {fetch template="template/page/pageHeader.html" pageTitle=$pageTitle Site=$Site Template=$Template
+        headerTextStyle=$Template->getAttribute('headerTextStyle')}
 {/if}
 
 {template_event name="quiqqer::template-cologne::body::afterHeader" Template=$Template}
+{template_event name="quiqqer::template::body::afterHeader" Template=$Template}
 
-{if $showBreadcrumb}
-    {fetch template="template/page/breadcrumb.html" pageTitle=$pageTitle Template=$Template}
+{if $showBreadcrumb && !$breadcrumbAfterMenu}
+    {fetch template="template/page/breadcrumbSlot.html" pageTitle=$pageTitle Site=$Site Template=$Template}
 {/if}
 {if $Template->getAttribute('minimalDesign')}
     {fetch template="template/page/titleBar.html" pageTitle=$pageTitle Template=$Template}
@@ -13,27 +21,11 @@
 
 {template_event name="quiqqer::template-cologne::body::afterBreadcrumb" Template=$Template}
 
+{template_event name="quiqqer::template::body::beforeHeaderSuffix" Template=$Template}
 {assign var=headerSuffix value=$BricksManager->getBricksByArea('headerSuffix', $Site)}
-{foreach $headerSuffix as $Brick}
-    {assign var=brickFullWidth value=''}
-    {if $Brick->getSetting( 'general.fullWidth' )}
-        {assign var=brickFullWidth value='brick-full-width'}
-    {/if}
+{fetch template="template/brickBand.html" bricks=$headerSuffix area="headerSuffix"}
 
-    {assign var=brickNoPadding value=""}
-    {if $Brick->getSetting('general.noSpacing')}
-        {assign var=brickNoPadding value="brick-no-spacing"}
-    {/if}
-
-    {assign var=classes value=QUI\TemplateCologne\Utils::convertBrickCSSClass($Brick->getAttribute('classes'))}
-
-    <section class="template-brick-container template-brick-headerSuffix brick-id-{$Brick->getAttribute('id')} {$classes}">
-        <div class="template-grid-container template-grid-row {$brickFullWidth} {$brickNoPadding}">
-            {$Brick->create()}
-        </div>
-    </section>
-{/foreach}
-
+{template_event name="quiqqer::template::body::beforeMain" Template=$Template}
 {template_event name="quiqqer::template-cologne::body::beforeMain" Template=$Template}
 {assign var=layoutType value=$Template->getLayoutType()}
 {assign var=hasSidebarLayout value=($layoutType == 'layout/leftSidebar' || $layoutType == 'layout/rightSidebar')}
@@ -42,7 +34,7 @@
 {else}
 <main id="cologne-main" tabindex="-1" class="cologne-main">
 {/if}
-    <div class="cologne-grid-container">
+    <div class="cologne-grid-container{if $layoutType == 'layout/fullWidth'} cologne-grid-container--full-width{/if}">
         {$Template->getLayout()}
     </div>
 {if $hasSidebarLayout}
@@ -51,6 +43,7 @@
 </main>
 {/if}
 {template_event name="quiqqer::template-cologne::body::afterMain" Template=$Template}
+{template_event name="quiqqer::template::body::afterMain" Template=$Template}
 
 {assign var=footerPrefix value=$BricksManager->getBricksByArea('footerPrefix', $Site)}
 {foreach $footerPrefix as $Brick}
@@ -64,15 +57,20 @@
         {assign var=brickNoPadding value="brick-no-spacing"}
     {/if}
 
+    {assign var=spacing value=QUI\TemplateCologne\Utils::getBrickSpacing($Brick)}
     {assign var=classes value=QUI\TemplateCologne\Utils::convertBrickCSSClass($Brick->getAttribute('classes'))}
 
     <section class="template-brick-container template-brick-footerPrefix brick-id-{$Brick->getAttribute('id')} {$classes}">
-        <div class="template-grid-container template-grid-row {$brickFullWidth} {$brickNoPadding}">
+        {capture assign=brickContent}
+        <div class="template-grid-container template-grid-row {$brickFullWidth} {$brickNoPadding}"{if $spacing} style="{$spacing|escape:'html'}"{/if}>
             {$Brick->create()}
         </div>
+        {/capture}
+        {fetch template="template/brick.html" Brick=$Brick content=$brickContent}
     </section>
 {/foreach}
 
+{template_event name="quiqqer::template::body::beforeFooter" Template=$Template}
 {template_event name="quiqqer::template-cologne::body::beforeFooter" Template=$Template}
 
 {fetch template="template/footer/footer.html"
@@ -86,3 +84,4 @@
 }
 
 {template_event name="quiqqer::template-cologne::body::afterFooter" Template=$Template}
+{template_event name="quiqqer::template::body::pageEnd" Template=$Template}

@@ -19,13 +19,16 @@
         {if !$hidePrice}
         <div class="cologne-productList-product-details-content-price">
             {if $Product->getAttribute('hasVariablePrice')}
-                <div class="cologne-productList-product-details-content-regular">
-                    {locale
-                        group="quiqqer/erp"
-                        var="price.starting.from"
-                        price={control control="QUI\ERP\Products\Controls\Price" Price=$Product->getPrice()}
-                    }
-                </div>
+                {assign var=Price value=$Product->getPrice()}
+                {if $Price}
+                    <div class="cologne-productList-product-details-content-regular">
+                        {locale
+                            group="quiqqer/erp"
+                            var="price.starting.from"
+                            price={control control="QUI\ERP\Products\Controls\Price" Price=$Price}
+                        }
+                    </div>
+                {/if}
             {else}
                 {assign var=OfferPrice value=$this->getProductOldPriceDisplay($Product)}
                 {if $OfferPrice}
@@ -34,9 +37,12 @@
                 </div>
                 {/if}
 
-                <div class="cologne-productList-product-details-content-regular">
-                    {$Product->getPriceDisplay()->create()}
-                </div>
+                {assign var=PriceDisplay value=$Product->getPriceDisplay()}
+                {if $PriceDisplay}
+                    <div class="cologne-productList-product-details-content-regular">
+                        {$PriceDisplay->create()}
+                    </div>
+                {/if}
             {/if}
         </div>
         {/if}
