@@ -16,7 +16,7 @@ final class SkillProviderTest extends TestCase
             dirname(__DIR__, 2) . '/skills/content/quiqqer_template_cologne_create_landingpage.md'
         );
         self::assertIsString($skill);
-        foreach ([
+        $requirements = [
             'Do not set `noindex,nofollow` merely because a page is a draft.',
             'Preserve existing publishing and indexing decisions.',
             'Preview desktop and mobile layouts',
@@ -26,7 +26,8 @@ final class SkillProviderTest extends TestCase
             'previews again after corrections and repeat the comparison',
             'name each unavailable preview',
             'incomplete until both views have been inspected'
-        ] as $requirement) {
+        ];
+        foreach ($requirements as $requirement) {
             self::assertStringContainsString($requirement, $skill);
         }
     }

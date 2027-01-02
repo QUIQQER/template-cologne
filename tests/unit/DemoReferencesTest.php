@@ -19,14 +19,16 @@ final class DemoReferencesTest extends TestCase
 
         $home = '/data/project/sites/site[@identifier="home"]';
         $category = $home . '/children/site[@identifier="products"]/attributes';
-        self::assertSame('${media:categoryMain}', $xpath->evaluate(
+        $image = $xpath->evaluate(
             'string(' . $category . '/attribute[@name="image_emotion"])'
-        ));
+        );
+        self::assertSame('${media:categoryMain}', $image);
 
-        foreach ([
+        $targets = [
             'brick.startpageHeader' => 'products',
             'brick.footer.logoAndSocial' => 'home'
-        ] as $identifier => $target) {
+        ];
+        foreach ($targets as $identifier => $target) {
             $brick = 'brick[@identifier="' . $identifier . '"]';
             self::assertCount(1, $xpath->query($home . '/bricks/area/' . $brick));
             $content = $xpath->evaluate('string(/data/bricks/' . $brick . '/attributes/attribute[@name="content"])');
@@ -68,12 +70,13 @@ final class DemoReferencesTest extends TestCase
             XML;
         self::assertTrue($demo->loadXML($xml, LIBXML_NONET));
 
-        self::assertSame([
+        $expected = [
             'media:missing',
             'siteurl:missing',
             'placement:leftSidebar',
             'areas:typo'
-        ], $this->problems(new DOMXPath($demo), ['extension']));
+        ];
+        self::assertSame($expected, $this->problems(new DOMXPath($demo), ['extension']));
     }
 
     /**
