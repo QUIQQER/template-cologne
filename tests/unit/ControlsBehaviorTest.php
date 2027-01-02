@@ -329,6 +329,7 @@ class ControlsBehaviorTest extends TestCase
         $Project->method('getLang')->willReturn('en');
         $Start->method('getProject')->willReturn($Project);
         $Start->method('getId')->willReturn(5);
+        $Current->method('getId')->willReturn(6);
         $Current->method('getCachePath')->willReturn('/phpunit/current-site');
         $Packages = $this->createMock(PackageManager::class);
         $Packages->method('isInstalled')->with('quiqqer/order')->willReturn(false);
@@ -352,6 +353,13 @@ class ControlsBehaviorTest extends TestCase
         self::assertSame($Start, $assigned['Site']);
         self::assertSame($Project, $assigned['Project']);
         self::assertFalse($assigned['showBasketButton']);
+
+        $Other = $this->createStub(Site::class);
+        $Other->method('getId')->willReturn(7);
+        $Other->method('getCachePath')->willReturn('/phpunit/current-site');
+        $Control->setAttribute('Site', $Other);
+        $Control->getBody();
+        self::assertSame(3, $renders);
     }
 
     /**

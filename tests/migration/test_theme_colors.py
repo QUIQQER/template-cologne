@@ -45,6 +45,44 @@ def contrast(foreground, background):
 
 
 class ThemeColorsTest(unittest.TestCase):
+    def test_product_tabs_follow_themed_surface_text_and_border(self):
+        tabs = PRODUCTS.split("article .product-data-more {", 1)[1]
+        root = tabs.split("}", 1)[0]
+        buttons = tabs.split("button.product-data-more-tabs-tab {", 1)[1].split("}", 1)[0]
+        active = tabs.split("button.product-data-more-tabs-tab.active {", 1)[1].split("}", 1)[0]
+        panels = tabs.split(".product-data-more .product-data-more-sheets {", 1)[1].split("}", 1)[0]
+        self.assertIn("color: var(--qui-colors-text, var(--theme--qui-colors-text, inherit));", root)
+        for rule in (buttons, panels):
+            self.assertIn("background: var(--qui-colors-surface);", rule)
+        self.assertIn("border-bottom-color: var(--qui-colors-surface);", active)
+        self.assertIn("border: 1px solid var(--qui-border-color);", active)
+        self.assertIn("border-color: var(--qui-border-color);", panels)
+        self.assertIn("border-bottom: 1px solid var(--qui-border-color);", tabs)
+        self.assertIn("color: var(--qui-colors-text, var(--theme--qui-colors-text, #333));", tabs)
+        self.assertEqual(resolve_token("--qui-colors-surface", {}), "#fff")
+        self.assertEqual(resolve_token("--qui-border-color", {}), "#ddd")
+        dark = {"--theme--qui-colors-surface": "#202938", "--theme--qui-border-color": "#94a3b8"}
+        self.assertEqual(resolve_token("--qui-colors-surface", dark), "#202938")
+        self.assertEqual(resolve_token("--qui-border-color", dark), "#94a3b8")
+        self.assertGreaterEqual(contrast((255, 255, 255), (32, 41, 56)), 4.5)
+
+    def test_product_tab_arrows_contrast_on_dark_surface_over_light_page(self):
+        arrows = PRODUCTS.split("button.product-data-more-prev, button.product-data-more-next {", 1)[1].split("}", 1)[0]
+        self.assertIn("color: inherit;", arrows)
+        background = re.search(r"background: ([^;]+);", arrows).group(1)
+        palette = {
+            "--theme--qui-colors-surface": "#202938",
+            "--theme--qui-colors-text": "#ffffff",
+            "--arrow-background": background,
+        }
+        surface = resolve_token("--arrow-background", palette)
+        if surface in ("none", "transparent"):
+            surface = resolve_token("--qui-colors-background", palette)
+        foreground = bytes.fromhex(palette["--theme--qui-colors-text"][1:])
+        rgb = (255, 255, 255) if surface == "#fff" else bytes.fromhex(surface[1:])
+        self.assertGreaterEqual(contrast(foreground, rgb), 3)
+        self.assertEqual(surface, palette["--theme--qui-colors-surface"])
+
     def test_button_border_width_follows_theme(self):
         self.assertEqual(resolve_token("--qui-btn-borderWidth", {}), "1px")
         self.assertEqual(resolve_token("--qui-btn-borderWidth", {"--theme--qui-btn-borderWidth": "3px"}), "3px")

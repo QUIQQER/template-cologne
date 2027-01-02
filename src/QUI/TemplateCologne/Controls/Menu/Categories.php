@@ -16,6 +16,7 @@ use QUI\Menu\EventHandler;
 use QUI\Projects\Site\Utils;
 
 use function dirname;
+use function ksort;
 use function md5;
 use function serialize;
 
@@ -72,16 +73,16 @@ class Categories extends QUI\Control
         }
 
         $cache = self::cachePath($Project) . '/';
-        $cachePath = '';
+        $Current = $this->getSite();
+        $cachePath = method_exists($Current, 'getCachePath')
+            ? $Current->getCachePath()
+            : null;
 
-        if (method_exists($this->getSite(), 'getCachePath')) {
-            $cachePath = $this->getSite()->getCachePath();
-        }
-
-        // Project and site are already represented by their stable cache paths.
+        // Use stable identifiers instead of serializing the project and site objects.
         $attributes = $this->getAttributes();
         unset($attributes['Project'], $attributes['Site']);
-        $cache .= md5($cachePath . serialize($attributes));
+        ksort($attributes);
+        $cache .= md5(serialize([$Current->getId(), $cachePath, $attributes]));
 
         try {
             return QUI\Cache\Manager::get($cache);

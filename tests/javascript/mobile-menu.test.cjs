@@ -246,6 +246,7 @@ function setup(variant, withCategories = true, legacy = false, extra = {}) {
     const attributes = new Map(legacy ? [] : [['aria-label', 'Menu']]);
     const button = {
         tagName: legacy ? 'SPAN' : 'BUTTON',
+        focus() {},
         parentElement: {title: withCategories ? 'Categories' : ''},
         dataset: legacy ? {} : {name: 'menu-toggle', categoryLabel: withCategories ? 'Categories' : undefined},
         getAttribute: name => attributes.get(name),
@@ -455,6 +456,25 @@ test('Mobile social links appear once after the menu opens and skip empty links'
                 assert.deepEqual(bars.map(bar => bar.links), links.length ? [links] : []);
             }
         }
+    }
+});
+
+test('Closing a social-only mobile menu restores focus without stealing outside focus', async () => {
+    const link = {target: '_blank'};
+    const slot = {contains: node => node === link};
+    for (const focus of [link, {}]) {
+        const {button, media, navigation, attributes} = setup('SlideOut', true, false, {
+            focus,
+            '[data-name="mobile-nav-actions"]': slot
+        });
+        const statesAtFocus = [];
+        button.focus = () => statesAtFocus.push(attributes.get('aria-expanded'));
+        media.resize(375);
+        await button.click();
+        assert.equal(attributes.get('aria-expanded'), 'true');
+        navigation.Slideout.close();
+        assert.equal(attributes.get('aria-expanded'), 'false');
+        assert.deepEqual(statesAtFocus, focus === link ? ['false'] : []);
     }
 });
 

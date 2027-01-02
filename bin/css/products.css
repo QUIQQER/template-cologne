@@ -1375,19 +1375,20 @@ button.quiqqer-products-productList-resultInfo-clearbtn:focus-visible {
 
 /* product data more */
 article .product-data-more {
+    color: var(--qui-colors-text, var(--theme--qui-colors-text, inherit));
     margin-top: 2rem;
     margin-bottom: 2rem;
 }
 
 .product-data-more-tabsContainer .product-data-more-tabs {
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid var(--qui-border-color);
     min-width: 100%;
     width: auto;
 }
 
 li.product-data-more-tabs-tab,
 button.product-data-more-tabs-tab {
-    background: #fff;
+    background: var(--qui-colors-surface);
     border-color: transparent;
     margin-bottom: -1px;
 }
@@ -1399,18 +1400,18 @@ button.product-data-more-tabs-tab {
 
 li.product-data-more-tabs-tab.active,
 button.product-data-more-tabs-tab.active {
-    border: 1px solid #ddd;
-    border-bottom-color: #fff;
+    border: 1px solid var(--qui-border-color);
+    border-bottom-color: var(--qui-colors-surface);
     color: inherit;
 }
 
 .product-data-more button.product-data-more-tabs-tab.active {
-    color: var(--qui-colors-text, #333);
+    color: var(--qui-colors-text, var(--theme--qui-colors-text, #333));
 }
 
 button.product-data-more-prev,
 button.product-data-more-next {
-    background: none;
+    background: var(--qui-colors-surface);
     border: 0;
     color: inherit;
     padding: 0;
@@ -1429,8 +1430,8 @@ button.product-data-more-next {
 }
 
 .product-data-more .product-data-more-sheets {
-    background: #fff;
-    border-color: #ddd;
+    background: var(--qui-colors-surface);
+    border-color: var(--qui-border-color);
     border-top: none;
 }
 

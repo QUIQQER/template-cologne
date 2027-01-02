@@ -49,13 +49,24 @@ Preserve intentional choices about language and currency. Respect `hideProductSe
 
 Compare [Product.html](../quiqqer/products/src/QUI/ERP/Products/Controls/Products/Product.html) and [ProductVariant.html](../quiqqer/products/src/QUI/ERP/Products/Controls/Products/ProductVariant.html). Both use the shared [ProductTabs control](../src/QUI/TemplateCologne/Controls/ProductTabs.php). Use the parent's invocation and keep the surrounding product events.
 
+Check each effective template independently. A child can replace the product while inheriting the variant. If the child only adds a notice, move it into the current parent structure and keep these hooks.
+
+- Keep `data-name="product"` on the outer article in both templates. Check that the product control finds the current article after switching variants.
+- In Product.html, keep the conditional `$userInputFields` loop in `product-data-fieldlist`, including the multiple-field class condition and `{$Field->getView()->create()}` for each field. Test zero, one and several inputs. Check that each input appears once and retains its value when added to the basket.
+- In ProductVariant.html, preserve the separate `$productAttributeGroups` and `$productAttributeList` loops. Test each alone and together. Use the variant's own field lists.
+- In both files, keep `buttons::begin` and `buttons::end` around `$buttonsHtml`. Place `{template_event name="quiqqer::products::product::buttons::after" Product=$Product}` outside the button container and before ProductTabs. Keep `middle` after ProductTabs and `middle-2` after the product field sliders. Check each event once per render with the current product, including when there are no tabs or sliders.
+
 Before replacing a copied tab block, list all child field IDs, translated notices, files and conditional content inside it. Verify the placement of each notice with the field enabled, disabled and absent. Check a product with an empty description, a value of zero, several populated fields, and a variant with inherited content. Verify that changing variants does not leave duplicate IDs, stale panels or extra keyboard handlers.
 
 ### Theme and focus
 
 For a synthetic test, override only `bin/css/cologne.blue.css` in the child. Match the parent selector `.product-data-more button.product-data-more-tabs-tab.active` and set its color to navy. Verify that the parent `products.css` loads before the child palette and that the active button's computed color is `rgb(0, 0, 128)` with both cold and warm caches. Remove the override, rebuild the bundles and verify the original color returns.
 
-Selectors limited to `li.product-data-more-tabs-tab` miss the new button elements. Extend child rules to the button selector and check the active, inactive and focused states. Preserve legacy selectors where both versions are supported. Verify text contrast against the actual background, including translucent layers and textures. A missing texture can change the result.
+Selectors limited to `li.product-data-more-tabs-tab` miss the new button elements. Extend child rules to `button.product-data-more-tabs-tab` and its `.active` state. Preserve legacy selectors where both versions are supported.
+
+For a dark palette, replace the navy test rule with theme values on the root. Set `--theme--qui-colors-surface` to `#202938`, `--theme--qui-colors-text` to `#fff` and `--theme--qui-border-color` to `#94a3b8`. Check the computed values on both product types. The tabs, active lower edge, arrow buttons and panel container should share the surface. Keep the page background white and narrow the viewport until the arrows appear. Verify that both icons and their focus outlines remain visible. Check the inactive and active labels, keyboard focus, arrows, description, details and files. If a child stylesheet replaces products.css, port the parent rules for these surfaces and borders. Check later palette rules for fixed colors.
+
+Repeat with the light palette and with the child's actual theme switch. Verify text contrast against the actual background, including translucent layers and textures. A missing texture can change the result.
 
 ### Scripts and layout
 

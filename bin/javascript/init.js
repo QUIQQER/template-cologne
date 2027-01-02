@@ -692,6 +692,7 @@
             const accountParent = account?.parentElement;
             const accountNext = account?.nextSibling;
             let activeMenu;
+            let mobileSlot;
             let pending;
 
             function addSocialLinks(slot) {
@@ -719,14 +720,17 @@
             }
 
             function restoreActions() {
-                if (!actions || actions.parentElement === actionsParent) {
+                if (!mobileSlot) {
                     return;
                 }
 
                 const focus = document.activeElement;
-                const restoreFocus = !focus || focus === document.body || actions.contains(focus);
-                // The adjacent account may still be outside the group on mobile.
-                actionsParent.insertBefore(actions, actionsNext === account ? null : actionsNext);
+                const restoreFocus = !focus || focus === document.body || mobileSlot.contains(focus);
+                mobileSlot = null;
+                if (actions && actions.parentElement !== actionsParent) {
+                    // The adjacent account may still be outside the group on mobile.
+                    actionsParent.insertBefore(actions, actionsNext === account ? null : actionsNext);
+                }
                 if (restoreFocus && !Button.disabled) {
                     Button.focus({preventScroll: true});
                 }
@@ -833,6 +837,7 @@
                         if (mobile.matches) {
                             const slot = document.querySelector('[data-name="mobile-nav-actions"]');
                             if (slot) {
+                                mobileSlot = slot;
                                 if (actions) {
                                     slot.prepend(actions);
                                 }
@@ -844,9 +849,9 @@
                             observed.add(slideout);
                             slideout.on('close', function() {
                                 if (activeMenu === slideout) {
-                                    restoreActions();
                                     activeMenu = null;
                                     Button.setAttribute('aria-expanded', 'false');
+                                    restoreActions();
                                 }
                             });
                         }

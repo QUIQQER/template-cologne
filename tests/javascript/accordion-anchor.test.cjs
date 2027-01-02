@@ -673,6 +673,19 @@ test('only the second README link triggers template scrolling to the same anchor
     assert.equal(f.scrolls.length, 1);
 });
 
+test('New-tab links retain native activation and focus even with a matching fragment', () => {
+    const focus = {target: '_blank'};
+    const f = fixture({initialFocus: focus});
+    for (const href of ['https://other.test/faq#answer', '#answer']) {
+        assert.equal(f.click(href, {target: '_blank'}), false);
+        assert.equal(f.document.activeElement, focus);
+    }
+    assert.deepEqual(f.history, []);
+    assert.deepEqual(f.scrolls, []);
+    assert.equal(f.click('#answer'), true);
+    assert.equal(f.document.activeElement, f.target);
+});
+
 test('opt-out, malformed fragment and external URL keep native navigation', () => {
     const f = fixture();
     assert.equal(f.click('#answer', {'data-qui-disableTemplateScroll': '1'}), false);
