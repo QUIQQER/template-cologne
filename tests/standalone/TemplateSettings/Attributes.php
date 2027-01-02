@@ -1,21 +1,23 @@
 <?php
 
-class Attributes
-{
-    public array $attributes = [];
-
-    public function setAttributes(array $attributes): void
+namespace {
+    class Attributes
     {
-        $this->attributes = $attributes;
-    }
+        public array $attributes = [];
 
-    public function getAttribute(string $key): mixed
-    {
-        return $this->attributes[$key] ?? null;
-    }
+        public function setAttributes(array $attributes): void
+        {
+            $this->attributes = $attributes;
+        }
 
-    public function setAttribute(string $key, mixed $value): void
-    {
-        $this->attributes[$key] = $value;
+        public function getAttribute(string $key): mixed
+        {
+            return $this->attributes[$key] ?? null;
+        }
+
+        public function setAttribute(string $key, mixed $value): void
+        {
+            $this->attributes[$key] = $value;
+        }
     }
 }

@@ -1,29 +1,31 @@
 <?php
 
-final class Page extends Attributes implements QUI\Interfaces\Projects\Site
-{
-    public function __construct(public int $id, private Project $project, public array $parent = [])
+namespace {
+    final class Page extends Attributes implements QUI\Interfaces\Projects\Site
     {
-    }
-
-    public function getId(): int
-    {
-        return $this->id;
-    }
-
-    public function getParent(): Page|false
-    {
-        if (!$this->parent) {
-            return false;
+        public function __construct(public int $id, private Project $project, public array $parent = [])
+        {
         }
 
-        $parent = new Page(1, $this->project);
-        $parent->attributes = $this->parent;
-        return $parent;
-    }
+        public function getId(): int
+        {
+            return $this->id;
+        }
 
-    public function getProject(): Project
-    {
-        return $this->project;
+        public function getParent(): Page|false
+        {
+            if (!$this->parent) {
+                return false;
+            }
+
+            $parent = new Page(1, $this->project);
+            $parent->attributes = $this->parent;
+            return $parent;
+        }
+
+        public function getProject(): Project
+        {
+            return $this->project;
+        }
     }
 }
